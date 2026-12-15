@@ -300,9 +300,308 @@ Approval Date: [Date]
 \section{{Brain (FAU)}}
 \label{sec:section4}
 
-\subsection{{[Subsection Title]}}
+Here, we report on the final state of the ExaBrain library, which enables high
+resolution full human brain finite element simulations with a nonlinear
+poro-viscoelastic material model \citep{comellas2020modeling}. We summarize the
+developments since the last reporting period (D2.4) and the status of the WP2.3
+tasks, KPI~4 and milestones MS9 and MS14. The final code is available in the
+public branch \texttt{dealii-X\_FAU\_final} of the ExaBrain repository.
 
-\subsection{{[Subsection Title]}}
+\subsection{{Full brain simulations at MRI resolution}}
+In D2.4 we identified the memory consumption of the linear solver as the main
+bottleneck and stated that one more refinement step of the coarse full brain
+mesh is required to match the maximum MRI resolution. This step has been taken.
+The improvements that made it possible are:
+\begin{itemize}
+  \item \texttt{parallel::distributed} triangulation (D2.4) combined with hybrid
+        MPI/OpenMP execution (8 MPI ranks with 9 OpenMP threads each per node
+        of the NHR@FAU system ``Fritz'');
+  \item a nested-dissection DoF ordering based on the node graph, reuse of the
+        MUMPS analysis phase across all factorizations, single-precision BLR
+        factorization, and a tunable MUMPS memory relaxation;
+  \item an adaptive version of the MUMPS-BLR preconditioned FGMRES solver
+        (BLR-Newt): the BLR factorization is no longer recomputed at fixed
+        intervals but only when the preconditioner exceeds a maximum age, when
+        the number of FGMRES iterations becomes too large, or when FGMRES
+        fails to converge; on stagnation of the Newton iteration the linear
+        tolerance is tightened. This answers the open question of D2.4
+        on how often the preconditioner should be reused;
+  \item optimizations of the system assembly (local Newton scheme for the
+        viscous internal variables in double precision with a single
+        automatic-differentiation step, cached evaluations, compiler
+        optimization).
+\end{itemize}
+With these improvements, a full brain simulation on the MRI-resolution mesh
+(901\,384 Q2P1 elements, 24.3e+6 DoFs, 167 time steps) runs on 8 compute nodes
+in about 8.8\,h with a maximum memory of 174\,GiB per node (of 256\,GB). Thanks
+to the adaptive reuse, only 58 BLR factorizations were required for 523 linear
+solves, i.e.\ one factorization about every third time step. Compared to the
+largest system that could be solved at the beginning of the project (644\,916
+DoFs, D2.2), this is a resolution increase by a factor of about 38, i.e.\ KPI~4
+(10x resolution increase) is fulfilled for the brain simulator.
+
+To quantify the improvements, we repeated the benchmark of D2.3 (compression
+of a cylindrical specimen, 24\,576 Q2P1 elements, 644\,916 DoFs, 12 time
+steps) with the final code on the same system and with the same parameter
+file (Figure~\ref{fig:brain_bench}). On a single node, the total wall time
+dropped from 2\,059\,s (D2.3, BLR-Newt) to 283\,s with hybrid MPI/OpenMP
+(8 MPI ranks $\times$ 9 threads) and to 212\,s with 64 MPI ranks, i.e.\ by a
+factor of 7 to 10. While the D2.3 version did not scale beyond 4 nodes, the
+final version keeps scaling up to 8 nodes (103\,s), which is a factor of 10
+faster than the best D2.3 result (1\,074\,s on 4 nodes). A run that recomputes
+the BLR factorization in every time step, as the D2.3 version did, takes
+378\,s on one node: the adaptive reuse of the preconditioner contributes a
+factor of 1.3, the remaining factor of 5.4 results from the faster assembly
+(1\,329\,s $\to$ 146\,s) and the faster factorization. The hybrid setup is
+somewhat slower on one node than 64 MPI ranks, but needs far less memory
+(Figure~\ref{fig:brain_memory}). For the next refinement level
+(5.04e+6 DoFs, 8 nodes), the wall time dropped from 15\,150\,s (D2.3, 512 MPI
+ranks) to 791\,s with a maximum memory of 43.7\,GiB per node.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{brain_bench_xlarge.pdf}
+\caption{Benchmark of D2.3 (644\,916 DoFs, 12 time steps) on ``Fritz'':
+D2.3 code versions with different linear solvers and the final code
+(BLR-Newt). (a) Total wall time over the number of compute nodes (best D2.3
+run per node count). (b) Wall time split into assembly, FGMRES, BLR
+factorization and other parts for BLR-Newt; ``final MPI'': 64 MPI ranks on
+one node, ``final every step'': BLR factorization in every time step as in
+D2.3, ``final'': 8 MPI ranks $\times$ 9 OpenMP threads per node. The final
+runs include one additional very short step at the end time.}
+\label{fig:brain_bench}
+\end{figure}
+
+Since memory was the main bottleneck in D2.3 and D2.4,
+Figure~\ref{fig:brain_memory} compares the peak memory per compute node. On
+the benchmark, the final code with 64 MPI ranks per node needs about as much
+memory as the D2.3 version (59\,GiB vs.\ 63\,GB on one node). The hybrid
+MPI/OpenMP setup, with fewer MPI processes and therefore less replicated data
+and fewer MUMPS work spaces, reduces the memory per node by a factor of 2.6
+to 3.4 on 1 to 8 nodes. For full brain meshes of comparable size (3.13e+6 and
+3.28e+6 DoFs on 2 nodes), the peak memory per node dropped from about
+175\,GB to 60\,GiB as a result of all improvements listed above. The
+MRI-resolution mesh with 7.4 times more DoFs requires 174\,GiB per node on
+8 nodes and therefore fits into the 256\,GB of a ``Fritz'' node.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{brain_bench_memory.pdf}
+\caption{Peak memory per compute node on ``Fritz'', D2.3 code version
+(BLR-Newt, 64 MPI ranks per node) and final code. (a) Benchmark of
+Figure~\ref{fig:brain_bench}; open marker: final code with 64 MPI ranks.
+(b) Full brain meshes; the D2.3 value refers to a coarse full brain
+indentation, the final values to another load case on the coarse and the
+MRI-resolution mesh. D2.3 values were taken from Figures~3 and~4 of D2.3
+(total memory in GB, BLR accuracy $10^{-6}$) and divided by the number of
+nodes; final values are the maximum resident memory of a node (high-water
+mark).}
+\label{fig:brain_memory}
+\end{figure}
+
+Writing the visualization output was reorganized to one file per MPI rank
+without collective MPI-IO. For the MRI-resolution mesh on 8 nodes (64 MPI
+ranks), this reduced the time per output from 31\,s to 3.3\,s. Results are
+identical on different platforms (Linux cluster and macOS) to all printed
+digits.
+
+\subsection{{Solver configuration and software environment}}
+The BLR-Newt solver uses MUMPS through deal.II's \texttt{SparseDirectMUMPS}
+interface, extended by a thin wrapper that keeps the MUMPS instance alive
+between factorizations, so that the analysis phase (ordering and symbolic
+factorization) is performed only once per simulation and only the numerical
+factorization is repeated. Table~\ref{tab:mumps} lists the MUMPS settings,
+Table~\ref{tab:fgmres} the parameters of the outer FGMRES solver and of the
+adaptive reuse.
+
+\begin{table}[h!]
+\centering
+\small
+\caption{MUMPS settings of the BLR preconditioner.}
+\label{tab:mumps}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|l|>{\raggedright\arraybackslash}p{0.5\textwidth}|}
+\hline
+\textbf{Parameter} & \textbf{Value} & \textbf{Meaning} \\ \hline
+ICNTL(35), ICNTL(36) & 2, 1 & BLR factorization with compression of the
+  update blocks (UCFS) \\ \hline
+CNTL(7) & $10^{-6}$ & BLR compression threshold \\ \hline
+ICNTL(37) & 1 & compression of the contribution blocks \\ \hline
+ICNTL(47) & 1 & factorization in single precision \\ \hline
+CNTL(1) & $10^{-5}$ & relative pivoting threshold (pivoting practically off) \\ \hline
+ICNTL(6), ICNTL(10) & 0, 0 & no maximum transversal, no iterative refinement \\ \hline
+ICNTL(28), ICNTL(7) & 1, 1 & sequential analysis with user-provided
+  nested-dissection ordering (node graph, METIS) \\ \hline
+ICNTL(58) & 2 & efficient symbolic factorization \\ \hline
+ICNTL(48) & 1 & tree parallelism with OpenMP threads \\ \hline
+ICNTL(14) & 20 (40) & memory relaxation in \% (40 for the spatula
+  retraction) \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\small
+\caption{Parameters of the outer FGMRES solver and of the adaptive reuse of the
+BLR preconditioner (default values of the parameter file).}
+\label{tab:fgmres}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.45\textwidth}|l|}
+\hline
+\textbf{Parameter} & \textbf{Value} \\ \hline
+FGMRES restart length / maximum iterations & 30 / 120 \\ \hline
+Linear tolerance (relative to the nonlinear residual) & $10^{-6}$, tight $10^{-8}$ \\ \hline
+Maximum age of the factorization & 3 time steps \\ \hline
+Refactorization in the next time step above & 15 FGMRES iterations \\ \hline
+Newton stagnation ratio (switch to tight tolerance) & 0.25 \\ \hline
+\end{tabular}
+\end{table}
+
+To use all features, the following environment is required (versions used
+on ``Fritz''):
+\begin{itemize}
+  \item deal.II 9.8.0-pre (development version, revision \texttt{95600ced65})
+        with MPI, p4est 2.8.7, Trilinos and MUMPS;
+  \item MUMPS 5.9.1 built with OpenMP, METIS 5.1.0 and ParMETIS 4.0.3, in
+        single and double precision. The tree parallelism (ICNTL(48))
+        requires the OpenMP build; without it, ICNTL(48)=0 must be used.
+        The D2.3 version used MUMPS 5.8.0 without OpenMP;
+  \item Trilinos 13.4.1 (Sacado for automatic differentiation, Epetra linear
+        algebra);
+  \item OpenMPI 5.0.8 with GCC 11.5, jemalloc 5.3 as memory allocator, one
+        MPI rank per 9 cores with explicit core binding.
+\end{itemize}
+
+\subsection{{Robust nonlinear solver and new load cases}}
+To enable large deformations as they occur in surgical scenarios, the
+nonlinear solver was extended by
+\begin{itemize}
+  \item a local Newton scheme with step reduction for the viscous internal
+        variables;
+  \item automatic time-step reduction on non-convergence with smooth step
+        growth afterwards;
+  \item a safeguard that rejects steps in which the volume ratio at a
+        quadrature point approaches the compaction point of the solid
+        skeleton, and monitoring of correction size and stagnation;
+  \item residual-based (variationally consistent) computation of reaction
+        forces, fluid fluxes and contact pressures, with a split of the
+        reaction force into equilibrium, non-equilibrium, volumetric and fluid
+        parts; global force and mass balance are satisfied to machine
+        precision.
+\end{itemize}
+Material parameters can be assigned per anatomical region of the MRI-based
+mesh, and the meshes are read directly from file. Next to full brain
+indentation with arbitrary indenter direction, the simulator supports
+surgical retraction. As an example, Figure~\ref{fig:spatula} shows the
+retraction of brain tissue with two spatulas inserted into a cortical
+incision. The spatula surfaces are moved apart in opposite directions while
+the brain stem is fixed at its lower end and the remaining surface is drained;
+the mesh is refined locally along the spatulas. The example uses the full brain
+mesh at MRI resolution (897\,047 elements, 24.2e+6 DoFs) with region-specific
+material parameters for nine anatomical regions; the spatulas are moved apart
+by 3\,mm each within 150\,s (100 time steps). With the BLR-Newt solver, the
+simulation ran in 7.1\,h on 8 nodes of ``Fritz'' (64 MPI ranks with 9 threads
+each) with on average 3.75 Newton iterations per time step. Owing to the
+adaptive reuse of the preconditioner, 51 factorizations were needed for 375
+linear solves. The peak memory was 190\,GiB per node.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{spatula_hr.pdf}
+\caption{Spatula retraction on the full brain mesh at MRI resolution (897\,047
+elements, 24.2e+6 DoFs, region-specific material parameters) at the end of the
+retraction ramp (3\,mm per spatula): von Mises stress (logarithmic scale) and
+finite element mesh on a sagittal section through the incision in the deformed
+configuration. White lines separate the anatomical regions: amygdala (Am),
+basal ganglia (BG), brain stem (BS), cerebellum (CB), corona radiata (CR),
+cortex (CX), hippocampus (Hi) and midbrain (Mi); the corpus callosum is not cut
+by this section. Left: full section, the dashed frame marks the detail on the
+right with the local refinement along the spatulas.}
+\label{fig:spatula}
+\end{figure}
+
+\subsection{{Inverse parameter identification}}
+The identification of region-dependent material parameters builds on the
+inverse finite element approach of \citet{hinrichsen2023inverse}, which was
+developed for region-specific hyperelastic parameters of human brain tissue.
+Within dealii-X, we extended it in the following points:
+\begin{itemize}
+  \item the forward problem is the nonlinear poro-viscoelastic model of
+        ExaBrain, solved on the HPC system ``Fritz'' with the adaptive
+        BLR-Newt solver, which reduces the cost of the many forward
+        simulations within the optimization loop;
+  \item the objective function contains, next to the reaction force, the
+        lateral displacement of the specimen surface. Numerical experiments
+        with synthetic data showed that, starting from 128 different initial
+        parameter sets, the correct poro-viscoelastic parameters are
+        recovered in only 12.5\,\% of the fits when the reaction force is used
+        alone, but in 81.3\,\% when the lateral displacement is included
+        (D2.3). This held for relaxation, cyclic, and combined cyclic and
+        relaxation loading, and the extended objective also captured the
+        lateral displacement of pig brain tissue experiments (D2.4);
+  \item the reaction force entering the objective is computed consistently
+        from the residual, which removed a systematic error of the previous
+        traction-based evaluation;
+  \item mesh convergence studies on the specimen geometry (quarter cylinder
+        with local refinement at the loaded edges and higher-order geometry
+        mapping) fix the discretization used in the fits.
+\end{itemize}
+The methodology has been submitted for publication. The identification is now applied to large-strain
+experiments on different regions of the human brain; the resulting
+region-specific parameters will be published separately.
+
+\subsection{{Status of tasks, KPI and milestones}}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.22\textwidth}|>{\raggedright\arraybackslash}p{0.16\textwidth}|>{\raggedright\arraybackslash}p{0.47\textwidth}|}
+\hline
+\textbf{Item} & \textbf{Status} & \textbf{Evidence} \\ \hline
+WP2.3.1 HPC performance & achieved (GPU: not pursued) &
+  Port to NHR@FAU, MUMPS/BLR solvers, distributed triangulation, hybrid
+  MPI/OpenMP, scalable output. GPU acceleration was not pursued since memory
+  in the linear solver proved to be the bottleneck. \\ \hline
+WP2.3.2 Geometry & achieved &
+  MRI-based full brain meshes (coarse and MRI resolution) with anatomical
+  regions, read from file. \\ \hline
+WP2.3.3 Nonlinear routines & achieved &
+  Local Newton, adaptive time stepping, safeguards, adaptive BLR
+  preconditioning. \\ \hline
+WP2.3.4 Inverse identification & achieved &
+  Lateral displacement in objective, poro-viscoelastic forward model on HPC,
+  submitted for publication. \\ \hline
+WP2.3.5 Full-scale brain & achieved &
+  Full brain simulations at MRI resolution, indentation and retraction load
+  cases. \\ \hline
+KPI 4 (10x resolution) & achieved & From 0.64e+6 DoFs (D2.2) to 24.3e+6 DoFs. \\ \hline
+MS9 & achieved (D2.3) & ExaBrain in the dealii-X repository. \\ \hline
+MS14 & achieved & Workflow and V\&V below. \\ \hline
+\end{tabular}
+\end{center}
+
+\subsection{{Workflow and verification and validation (MS14)}}
+The workflow for full brain simulations consists of (i) MRI-based,
+region-labeled hexahedral meshes, (ii) region-dependent parameters from
+inverse identification, (iii) full brain simulations on HPC, and (iv)
+post-processing. It was verified and validated as follows:
+\begin{itemize}
+  \item \emph{Code verification:} identical solutions for the direct and
+        iterative linear solvers, identical results on different platforms,
+        exact global force and mass balance.
+  \item \emph{Solution verification:} mesh convergence studies for the
+        specimen geometries used in the identification.
+  \item \emph{Validation:} identifiability study with synthetic data (D2.3)
+        and identification against porcine (D2.4) and human brain tissue
+        experiments.
+\end{itemize}
+
+\subsection{{Availability}}
+The final code is available in the branch \texttt{dealii-X\_FAU\_final} of the
+ExaBrain repository,
+\begin{center}\url{https://github.com/BRAINIACS-Group/ExaBrain},\end{center}
+which is included in the dealii-X repository under
+\texttt{applications/brain}. The identified parameters will be published open
+access together with the corresponding publications.
 
 
 
@@ -699,6 +998,9 @@ Approval Date: [Date]
 
 \section{{Conclusion}} \label{sec:conclusion}
 
+
+\bibliographystyle{plainnat}
+\bibliography{../common/bibliography.bib}
 
 \label{MyLastPage}
 
