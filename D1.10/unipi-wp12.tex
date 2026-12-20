@@ -16,17 +16,14 @@ systems benefit from block or low-rank approximations.
 \subsection{Distributed meshes and coupling operators}
 
 \paragraph{WP1.2.1. Gmsh and milestone 5.}
-The review of the reader described in D1.1 and D1.4 concluded with the
-\href{https://github.com/dealii/dealii/pull/18759}{merge into deal.II}
-in September 2025. Gmsh partitions the mesh and writes separate files
+In September 2025, deal.II integrated the partitioned mesh reader
+described in D1.1 and D1.4. Gmsh partitions the mesh and writes separate files
 with ghost cells. In deal.II, \texttt{GridIn::read\_partitioned\_msh}
 uses the partitions to construct a fully distributed triangulation.
 This removes the need to repartition a serial mesh in the application.
-The \href{https://github.com/dealii/dealii/tree/cb9dbcaa45/tests/gmsh}{regression
-suite} includes partitioned input and step-40 variants on simplex and
-quadrilateral meshes. The project met milestone 5, as confirmed
-at the first project review. In the final period, we also
-\href{https://github.com/dealii/dealii/pull/20374}{corrected cell offsets}
+The regression suite covers partitioned input and step-40 variants
+on simplex and quadrilateral meshes. The first project review confirmed
+milestone 5. In November 2026, we corrected cell offsets in deal.II
 when serialising fully distributed triangulations for restart.
 
 \paragraph{WP1.2.2. Non-matching meshes and milestone 7.}
@@ -35,14 +32,11 @@ The common infrastructure with RUB uses remote point evaluation and
 partitions. The project demonstrated coupling by penalties and by
 distributed Lagrange multipliers (D1.4, D1.7 and D2.3). The first review
 confirmed milestone 7, led by RUB. Two further contributions remain
-under review in deal.II. The
-\href{https://github.com/dealii/dealii/pull/19525}{coupling interface}
-assembles interpolation and penalty terms on independently distributed
-meshes. The \href{https://github.com/dealii/dealii/pull/18888}{step-80
-tutorial} illustrates immersed fluid--structure interaction. In
-ImmersX we also
-\href{https://github.com/luca-heltai/immersx/pull/328}{extended the assembly}
-to partially supported coupling regions. The sampled support determines
+under review in deal.II. The coupling interface assembles interpolation
+and penalty terms on independently distributed meshes. The step-80
+tutorial illustrates immersed fluid--structure interaction. In
+November 2026, we extended assembly in ImmersX to partially supported
+coupling regions. The sampled support determines
 which multiplier constraints enter both the coupling and its transpose.
 This matters when an embedded vessel crosses a tissue boundary.
 
@@ -60,15 +54,12 @@ or proper orthogonal decomposition.
 
 D1.9 described the implicit hybridizable discontinuous Galerkin method
 and the 37-artery benchmark. \href{https://arxiv.org/abs/2610.40080}{Devi
-et al.} detail the treatment of junctions. We subsequently added
-\href{https://github.com/luca-heltai/metric-flow-x/pull/23}{tabulated inflow
-and terminal traces}, and used the
-\href{https://github.com/luca-heltai/metric-flow-x/pull/120}{derivative supplied by IDA}
-to evaluate mass conservation. In deal.II, we
-\href{https://github.com/dealii/dealii/pull/20307}{fixed the vector minimum
-on empty MPI ranks} and
-\href{https://github.com/dealii/dealii/pull/20260}{extended IDA controls
-and constraint handling}. These operations matter for mixed-dimensional
+et al.} detail the treatment of junctions. In October 2026,
+MetricFlowX gained support for tabulated inflow and terminal traces.
+In November we added a mass conservation check using the derivative
+supplied by IDA. In deal.II, we fixed the vector minimum on empty MPI
+ranks in October and extended IDA controls and constraint handling in
+November. These operations matter for mixed-dimensional
 systems where a rank can own tissue cells and no vascular unknowns.
 
 In the detailed WP2 experiment a network of 9,086 segments supplied
@@ -108,10 +99,10 @@ elimination is
   \widetilde S v = Dv-C\widetilde A^{-1}Bv .
 \]
 ImmersX retains the linearisation during each application of the
-preconditioner. The \href{https://github.com/luca-heltai/immersx/pull/322}{elastodynamics
-solver} uses flexible GMRES with inner multigrid-preconditioned solves.
-In the \href{https://github.com/luca-heltai/immersx/pull/351}{coupled solver}
-we can store the columns of the small approximate Schur operator once
+preconditioner. In November 2026, we added flexible GMRES with inner
+multigrid-preconditioned solves to the elastodynamics solver. The
+coupled solver now
+can store the columns of the small approximate Schur operator once
 per Jacobian and check the inner residual against the original action.
 A size limit bounds the replicated storage. For example, the large
 liver startup case has 256 multiplier unknowns among more than ten
@@ -120,7 +111,7 @@ million coupled unknowns. The tissue matrix stays distributed.
 \begin{table}[htbp]
 \centering\small
 \caption{Coupled liver startup over the same 2\,ms interval, 7.200 to
-7.202\,s, at revision \texttt{b4d85cb6}. The meshes and solver choices
+7.202\,s, using the November 2026 solver. The meshes and solver choices
 change between rows. These runs establish feasibility at different
 sizes and do not constitute a strong-scaling test.}
 \label{tab:unipi-startup}
@@ -136,15 +127,14 @@ Large & Iterative & 10,207,700 & 112 & 3,094.7 \\
 \end{table}
 
 Table~\ref{tab:unipi-startup} compares three spatial resolutions.
-The \href{https://github.com/luca-heltai/immersx/issues/343\#issuecomment-6678827856}{large
-startup test} took two IDA steps and 14 Newton iterations.
+The large startup test took two IDA steps and 14 Newton iterations.
 Its 16 linear solves required 1,689 outer iterations. Startup exercises
 consistent initialisation and the first transient steps. The longer
 Z-Anatomy trajectories reported in D2.5 use different meshes.
 
 \subsection{Effect of the embedded geometry on solver choice}
-We \href{https://github.com/luca-heltai/immersx/pull/347}{implemented two
-preconditioners} for a harmonic reinforcement problem. For the real
+In November 2026, we added two preconditioners to the ImmersX solver
+for harmonic reinforcement. For the real
 block system \(H\), the first applies \(P^{-1}H^T P^{-1}\), with two
 identical diagonal blocks \(K+\omega^2 M+\omega D_{\rm damp}\) in \(P\).
 Here \(K,M,D_{\rm damp}\) denote stiffness, mass and damping. The second
@@ -174,9 +164,8 @@ On the original grid the composed method finished sooner and used less
 memory. The two solutions agreed to \(2.78\times 10^{-6}\) in relative
 Euclidean norm. When only the fibre grid changed, BLR reached the target
 within the hour and the composed method reached the time limit.
-The \href{https://github.com/luca-heltai/immersx/issues/338\#issuecomment-6667808717}{comparison}
-shows why a user needs both options. Available memory and the embedded
-geometry can change the preferred solver.
+The preferred solver therefore depends on both available memory and
+the embedded geometry.
 
 \paragraph{Status at month 27.}
 WP1.2.1 and the coupling framework of WP1.2.2 met milestones 5
