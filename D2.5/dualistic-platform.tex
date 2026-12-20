@@ -1,0 +1,173 @@
+\begingroup
+\setlength{\emergencystretch}{3em}
+\clubpenalty=10000
+\widowpenalty=10000
+\renewcommand{\arraystretch}{1.2}
+\setlength{\belowcaptionskip}{5pt}
+D2.7 described how a user could configure and launch one executable or
+one CORAL graph. Users wanted to reuse an executable as a stage in a
+larger experiment. In the final period, August to December 2026,
+Dualistic and eXact lab extended the platform so that the output of one
+simulation can become the input of several others. The Virtual Human
+workflow exercises this change. A single systemic solve supplies both
+liver and brain, while the pulmonary calculation can proceed independently
+from the same cardiac recording.
+
+\subsection{From user feedback to a working pipeline}
+
+\paragraph{WP2.6.1 and WP2.6.2. Workflow analysis and editor.}
+The two paths identified in D2.6 remain available. A domain scientist
+can edit parameters of an existing application. A workflow author can
+connect typed inputs and outputs on the canvas. The editor now asks
+the selected backend which nodes, parameters and ports it supports.
+An author can expose selected inputs of a nested stage and save the
+resulting graph. This is how the cardiac profile, model size and two
+time limits become the controls of a multi-organ experiment.
+
+\paragraph{WP2.6.3. Scheduling and data exchange.}
+The Python service supports local execution, direct SSH and Slurm.
+A deployment profile specifies executables, working directories and
+MPI settings. A dependency can express execution order alone or the
+transfer of a named file. For two stages on the same Slurm connection,
+the service can use an \texttt{afterok} dependency when the first stage
+declares no outputs. If the second stage needs a file, the service checks
+the declared output before submitting the consumer. This prevents a
+successful process exit with a missing file from releasing a dependent
+organ solve. Local and remote executable modes also gained MPI support
+(\href{https://github.com/2listic/coral/pull/225}{local launcher},
+\href{https://github.com/2listic/coral/pull/223}{remote launcher}).
+
+\paragraph{WP2.6.4 and milestone 11. Initial deployment.}
+The first review confirmed the initial deployment. D2.7 documented
+the brain and liver executable tests, the step-70 tutorial and the
+SSH/Slurm setup. The improved workflow now runs liver,
+brain and lung solvers. The heart supplies recorded data.
+
+\subsection{WP2.6.5. Extensions delivered in the final period}
+
+The \href{https://github.com/2listic/coral}{CORAL repository} contains
+the editor and orchestration service. The
+\href{https://github.com/2listic/coral-cpp}{C++ runtime} provides the
+plugin interface for compiled functions. The
+\href{https://github.com/2listic/coral-remote-server}{project server}
+supports sharing. Users can inspect a dataset with the
+\href{https://github.com/2listic/coral-visualizer}{ParaView-based
+visualiser}. Changes to the
+\href{https://github.com/2listic/coral-visualizer/pull/37}{editing pipeline}
+reduce repeated mapping during cell selection. A
+\href{https://github.com/2listic/coral-visualizer/pull/46}{direct link}
+opens a VTK dataset relative to the configured data directory.
+Responsiveness on large meshes still depends on the deployment.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Interfaces integrated in CORAL. The links identify the corresponding
+changes. The scientific workflow has its own pinned configuration.}
+\label{tab:coral-revisions}
+\begin{tabularx}{\linewidth}{@{}p{.28\linewidth}p{.18\linewidth}>{\raggedright\arraybackslash}X@{}}
+\hline
+Component & Revision & What the component supplies \\
+\hline
+Version 1 contract and JavaScript mock &
+\href{https://github.com/2listic/coral/commit/5b71ec616b9ab33b32dcdd48e6d13225fb7f4a57}{\texttt{5b71ec61}} &
+Schemas and an executable reference for testing discovery, validation and run status \\
+Python service &
+\href{https://github.com/2listic/coral/pull/276}{\texttt{298589f4}} &
+Stage execution, checks on files, run records and retrieval of outputs \\
+Desktop editor &
+\href{https://github.com/2listic/coral/pull/277}{\texttt{ba1ecb2f}} &
+Construction, submission and reopening of workflows using the advertised registry \\
+Stage inputs &
+\href{https://github.com/2listic/coral/pull/319}{\texttt{bfdce5e7}} &
+Editable values and selected child inputs exposed on a parent stage \\
+\hline
+\end{tabularx}
+\end{table}
+
+The \href{https://github.com/2listic/coral/blob/54825a19/backend/test_public_contract.py}{common
+contract test} passed locally on revision \texttt{54825a19} with both
+the JavaScript mock and the Python orchestrator. It exercises graph
+connections, execution and access to the resulting files. Separate
+development branches contain
+\href{https://github.com/2listic/coral/pull/374}{dashboard editing and playback},
+\href{https://github.com/2listic/coral/pull/375}{authoring through the Model Context Protocol}
+and a \href{https://github.com/2listic/coral/pull/376}{Pi-based assistant}.
+These prototypes remain under review as of 20 December 2026.
+
+\subsection{Milestone 16. Delivery and execution tests}
+
+The project delivered the improved proof of concept to partners and
+tested it on an HPC system. The
+\href{https://github.com/dealii-X/dealii-X/pull/53}{deployment record}
+distinguishes desktop submission, execution by a worker within an HPC
+allocation and replay of archived data. Figure~\ref{fig:coral-desktop}
+shows the desktop after a successful short run.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.97\linewidth]{figures/coral-workflow.png}
+\caption{Archived desktop run. The cardiac node exposes the condition,
+size and time interval. The status bar shows the successful run whose
+four cardiac samples and nine native output collections were checked
+against the selected interval.}
+\label{fig:coral-desktop}
+\end{figure}
+
+\paragraph{Reproducing the desktop check.}
+Use the \href{https://github.com/dealii-X/dealii-X/tree/7360492090601571554ead3ec7b650557d69a409/workflows/virtual-human}{deployment
+instructions at revision \texttt{7360492}}. This revision pins the
+frontend at \texttt{4c60a6a7}. The version 5 data archive contains
+369 verified files and supplies five model sizes for two pressure
+profiles. The following steps exercise the same time-window check
+on that distribution.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item On a Docker host, change to \texttt{workflows/virtual-human}
+in the project checkout. Run \texttt{./start-remote.sh --prepare-only},
+then \texttt{./start-remote.sh}.
+\item Import the graph printed by the launcher. Select the normotensive
+\texttt{tiny} case, enter 0.101 and 0.104 seconds on the cardiac clock,
+validate and run.
+\item Check the first and last times of the cardiac table and each native
+VTK collection. Compare the checksum of the new systemic file with the
+checksums recorded by the liver and brain consumers.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Recorded execution checks. The short windows test the workflow
+and time alignment. The largest size is a dataset name.}
+\label{tab:coral-runs}
+\begin{tabularx}{\linewidth}{@{}p{.24\linewidth}p{.29\linewidth}>{\raggedright\arraybackslash}X@{}}
+\hline
+Execution path & Selected window (s) & Observed result \\
+\hline
+Desktop, tiny & Normal 0.101--0.104 &
+Heart table and nine collections matched both endpoints \\
+HPC worker, tiny & Normal 0.100--0.105 and severe 11.631--11.636 &
+Both completed in about 36 seconds each. Liver and brain read the same
+systemic output \\
+HPC worker, four larger sizes & Normal 0.100--0.101 &
+All completed, including the 217,232-tetrahedron brain mesh \\
+Docker, version 4 & Normal 0.100--0.101 and severe 11.631--11.632 &
+Both tiny runs completed. The transferred deformation matched the 4C
+sample within \(2.4\times 10^{-11}\) \\
+\hline
+\end{tabularx}
+\end{table}
+
+Version 5 corrects the blood and airway diffusivity assignments in
+the pulmonary input. The updated 4C and ExaDG stages completed the
+off-grid intervals 0.1001--0.1011 and 11.6313--11.6323\,s.
+The earlier Docker results in Table~\ref{tab:coral-runs} retain their
+original version number.
+
+\paragraph{Scope of verification.}
+Every interactive window starts a new solve. Replay instead reads
+stored fields from the detailed campaign. For example, the replay
+worker checked 161 normal and 147 severe whole-brain states against
+the solver clock and the material map. Neither these checks nor a short
+worker run measures parallel efficiency. The
+\href{https://github.com/2listic/coral/issues/248}{deployment checklist}
+tracks a further test of closing the desktop during a remote Slurm job
+and retrieving its output after reconnection.
+\par\endgroup
