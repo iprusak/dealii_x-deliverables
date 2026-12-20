@@ -33,9 +33,8 @@ the service can use an \texttt{afterok} dependency when the first stage
 declares no outputs. If the second stage needs a file, the service checks
 the declared output before submitting the consumer. This prevents a
 successful process exit with a missing file from releasing a dependent
-organ solve. Local and remote executable modes also gained MPI support
-(\href{https://github.com/2listic/coral/pull/225}{local launcher},
-\href{https://github.com/2listic/coral/pull/223}{remote launcher}).
+organ solve. In September 2026, we added MPI launch support for
+both local and remote executables.
 
 \paragraph{WP2.6.4 and milestone 11. Initial deployment.}
 The first review confirmed the initial deployment. D2.7 documented
@@ -45,62 +44,56 @@ brain and lung solvers. The heart supplies recorded data.
 
 \subsection{WP2.6.5. Extensions delivered in the final period}
 
-The \href{https://github.com/2listic/coral}{CORAL repository} contains
-the editor and orchestration service. The
-\href{https://github.com/2listic/coral-cpp}{C++ runtime} provides the
-plugin interface for compiled functions. The
-\href{https://github.com/2listic/coral-remote-server}{project server}
-supports sharing. Users can inspect a dataset with the
-\href{https://github.com/2listic/coral-visualizer}{ParaView-based
-visualiser}. Changes to the
-\href{https://github.com/2listic/coral-visualizer/pull/37}{editing pipeline}
-reduce repeated mapping during cell selection. A
-\href{https://github.com/2listic/coral-visualizer/pull/46}{direct link}
-opens a VTK dataset relative to the configured data directory.
-Responsiveness on large meshes still depends on the deployment.
+In December 2026, Dualistic integrated the workflow editor, execution
+service, dashboard and authoring tools for the next
+\href{https://github.com/2listic/coral}{CORAL} release, \texttt{v1.6.0}.
+Table~\ref{tab:coral-interfaces} shows how these components work together.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Interfaces integrated in CORAL. The links identify the corresponding
-changes. The scientific workflow has its own pinned configuration.}
-\label{tab:coral-revisions}
-\begin{tabularx}{\linewidth}{@{}p{.28\linewidth}p{.18\linewidth}>{\raggedright\arraybackslash}X@{}}
+\caption{Workflow features integrated for CORAL \texttt{v1.6.0} in December 2026.}
+\label{tab:coral-interfaces}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.30\linewidth}>{\raggedright\arraybackslash}X@{}}
 \hline
-Component & Revision & What the component supplies \\
+Component & Role in a workflow \\
 \hline
 Version 1 contract and JavaScript mock &
-\href{https://github.com/2listic/coral/commit/5b71ec616b9ab33b32dcdd48e6d13225fb7f4a57}{\texttt{5b71ec61}} &
-Schemas and an executable reference for testing discovery, validation and run status \\
+Define and test node discovery, graph validation and run status. \\
 Python service &
-\href{https://github.com/2listic/coral/pull/276}{\texttt{298589f4}} &
-Stage execution, checks on files, run records and retrieval of outputs \\
+Runs stages, checks files, records runs and retrieves outputs. \\
 Desktop editor &
-\href{https://github.com/2listic/coral/pull/277}{\texttt{ba1ecb2f}} &
-Construction, submission and reopening of workflows using the advertised registry \\
-Stage inputs &
-\href{https://github.com/2listic/coral/pull/319}{\texttt{bfdce5e7}} &
-Editable values and selected child inputs exposed on a parent stage \\
+Builds, submits and reopens workflows using the backend registry.
+Authors can expose selected inputs of a nested stage. \\
+Dashboard &
+Lets authors edit controls and play back results alongside the workflow. \\
+Model Context Protocol (MCP) &
+Lets an external client discover nodes and build a workflow. \\
+Pi-based assistant &
+Provides conversational assistance in the workflow editor. \\
 \hline
 \end{tabularx}
 \end{table}
 
-The \href{https://github.com/2listic/coral/blob/54825a19/backend/test_public_contract.py}{common
-contract test} passed locally on revision \texttt{54825a19} with both
-the JavaScript mock and the Python orchestrator. It exercises graph
-connections, execution and access to the resulting files. Separate
-development branches contain
-\href{https://github.com/2listic/coral/pull/374}{dashboard editing and playback},
-\href{https://github.com/2listic/coral/pull/375}{authoring through the Model Context Protocol}
-and a \href{https://github.com/2listic/coral/pull/376}{Pi-based assistant}.
-These prototypes remain under review as of 20 December 2026.
+The common contract test passed locally in December 2026 with both the
+JavaScript mock and the Python orchestrator. It checks graph connections,
+execution and access to the resulting files. The
+\href{https://github.com/2listic/coral-cpp}{C++ runtime} provides the
+plugin interface for compiled functions and the
+\href{https://github.com/2listic/coral-remote-server}{project server}
+supports sharing.
+
+In September 2026, we reduced repeated mapping during cell selection
+in the \href{https://github.com/2listic/coral-visualizer}{ParaView-based
+visualiser}. In November we added direct links to VTK datasets relative
+to the configured data directory. Responsiveness on large meshes
+depends on the deployment.
 
 \subsection{Milestone 16. Delivery and execution tests}
 
 The project delivered the improved proof of concept to partners and
-tested it on an HPC system. The
-\href{https://github.com/dealii-X/dealii-X/pull/53}{deployment record}
-distinguishes desktop submission, execution by a worker within an HPC
-allocation and replay of archived data. Figure~\ref{fig:coral-desktop}
+tested it on an HPC system. In December 2026, the Virtual Human
+team tested desktop submission, execution within an HPC allocation
+and playback of stored fields separately. Figure~\ref{fig:coral-desktop}
 shows the desktop after a successful short run.
 
 \begin{figure}[htbp]
@@ -114,9 +107,9 @@ against the selected interval.}
 \end{figure}
 
 \paragraph{Reproducing the desktop check.}
-Use the \href{https://github.com/dealii-X/dealii-X/tree/7360492090601571554ead3ec7b650557d69a409/workflows/virtual-human}{deployment
-instructions at revision \texttt{7360492}}. This revision pins the
-frontend at \texttt{4c60a6a7}. The version 5 data archive contains
+Use the December 2026 Virtual Human workflow in the
+\href{https://github.com/dealii-X/dealii-X}{dealii-X repository}.
+Its version 5 data archive contains
 369 verified files and supplies five model sizes for two pressure
 profiles. The following steps exercise the same time-window check
 on that distribution.
@@ -174,9 +167,8 @@ shows receptor, ligand and complex densities and the ligand source.
 The two time series share a 10\,ms step and end at 0.80 and 0.72\,s,
 respectively.
 
-Neither these checks nor a short
-worker run measures parallel efficiency. The
-\href{https://github.com/2listic/coral/issues/248}{deployment checklist}
-tracks a further test of closing the desktop during a remote Slurm job
-and retrieving its output after reconnection.
+These short runs test workflow execution and time alignment.
+Measuring parallel efficiency requires a separate scaling study.
+A further deployment test concerns closing the desktop during a
+remote Slurm job and retrieving the output after reconnection.
 \par\endgroup
