@@ -1,0 +1,165 @@
+\begingroup
+\setlength{\emergencystretch}{3em}
+\clubpenalty=10000
+\widowpenalty=10000
+\renewcommand{\arraystretch}{1.2}
+\setlength{\belowcaptionskip}{5pt}
+From August to December 2026, UNIPI extended the network benchmarks
+of D1.9 to study how two cardiac loading conditions propagate to
+distant organs.
+
+\subsection{From cardiac recordings to organs and cells}
+
+POLIMI (Section~\ref{sec:section3}) supplied two LifeX-iHeart recordings, one normotensive and one
+with severe hypertension. We prescribed the signed aortic valve flow,
+including short intervals of reverse flow, at the inlet of MetricFlowX.
+The systemic model computes pressure. Feeding the computed pressure back
+to the heart would require another cardiac solve. The present experiment
+uses one-way transfers between models, with two-way interaction between
+the vessels and the surrounding tissue inside the immersed liver and
+whole-brain problems.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Transfers in the detailed experiment. Each row identifies the
+data used by the receiving solver and the numerical operation applied
+at that interface.}
+\label{tab:unipi-transfer}
+\begin{tabularx}{\linewidth}{@{}p{.21\linewidth}*{2}{>{\raggedright\arraybackslash}X}@{}}
+\hline
+Receiver & Input & Implementation \\
+\hline
+Cardiomyocyte & Cell displacements from MOX (POLIMI) four-chamber
+electromechanics & UNIBS membrane transport and receptor--ligand
+binding on the moving cell surface \\
+Systemic circulation & Recorded aortic flow converted to SI units &
+MetricFlowX, implicit hybridizable discontinuous Galerkin method \\
+Liver & Hepatic arterial flow, caval pressure and portal reservoir at
+8\,mmHg & ImmersX and MetricFlowX, reduced wall constraint and coupled
+pressure feedback \\
+Whole brain & Scaled middle cerebral artery (M1) flow and jugular
+pressure & ImmersX and MetricFlowX, regional tissue parameters
+supplied through CORAL \\
+Perivascular tissue & Two lumen areas along M1 &
+ExaBrain, conversion to radial displacement and repetition over three beats \\
+Lung and alveolus & Pulmonary root pressures, then local deformation &
+Separate cardiac pulmonary circuit, bilateral 4C model and transfer of
+all nine deformation-gradient entries to ExaDG \\
+\hline
+\end{tabularx}
+\end{table}
+
+The atlas experiment complements the MRI-based load cases described
+by FAU in Section~\ref{sec:section4}. The two cerebral calculations use the last complete beat in each
+recording, starting at 7.200 and 10.182\,s, respectively. A single scale
+factor maps the M1 flow to the regional network in both cases. It gives
+mean inlet flows of 1.200 and 1.273\,mL/s. The perivascular calculation
+uses the area history independently. The pulmonary branch starts from
+pulmonary valve flow and left atrial pressure and uses the cardiac
+pulmonary venous pressure at the venous outlets. This separation prevents
+a systemic arterial trace from being used as pulmonary forcing.
+
+\paragraph{From the heart to the cardiomyocyte.}
+MOX mapped tissue motion from each heart simulation to an idealised
+three-dimensional cardiomyocyte (WP2.2.6). UNIBS then used these
+displacements to solve the reaction and diffusion equations for
+receptors, ligands and bound complexes on the membrane. The cell response does
+not feed back into the cardiac solve.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/unipi-cardiomyocyte.png}
+\caption{Receptor--ligand complexes per $\mu$m$^2$ of reference membrane
+at 0.72\,s from the start of each cycle. Both rows use the same colour
+scale and show the actual displacement. Cell simulations by Mattia
+Serpelloni (UNIBS), driven by MOX (POLIMI) displacements.}
+\label{fig:unipi-cell}
+\end{figure}
+
+Figure~\ref{fig:unipi-cell} separates the effect of mobility from that of
+reaction speed. At instantaneous equilibrium, only receptors move in
+IFK, whereas all three species move in IFKd. The two finite-rate models
+retain full mobility and use mass action under dilute (FRd) or
+non-dilute (FR) conditions. These models test whether binding can keep
+pace with rapid cardiac deformation.
+
+UNIPI integrated all eight UNIBS series into the Virtual Human.
+At 10\,ms intervals, the baseline series contains 81 states through
+0.80\,s and the severe series 73 through 0.72\,s. The comparison uses
+the last time common to both series, which corresponds to different
+fractions of the two cycles.
+
+\subsection{Calibration and verification}
+
+The detailed Z-Anatomy network contains 9,086 segments, 9,707 cylindrical
+cells and 540 peripheral beds. We adjusted peripheral and caval resistances
+to match two means over the final recorded beat. The targets were the
+cardiac model's systemic arterial pressure and its right atrial pressure
+plus 0.6\,mmHg at the intrahepatic caval confluence. The latter offset is
+a modelling assumption. Figure~\ref{fig:unipi-fit} shows the remaining
+variation within each beat.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.88\linewidth]{figures/unipi-pressure.pdf}
+\caption{Systemic arterial and inferior vena cava (IVC) pressures in
+the two calibrated runs. Phase spans the final recorded window, from
+7.200 to 8.000\,s and from 10.909 to 11.636\,s. The severe recording
+ends just before the nominal end of the beat.}
+\label{fig:unipi-fit}
+\end{figure}
+
+The volume-weighted arterial means were 86.095 and 104.349\,mmHg,
+against targets of 86.229 and 104.848\,mmHg. The root mean square
+differences over the waveforms were 4.056 and 4.359\,mmHg.
+The caval means were 6.246 and 5.948\,mmHg, against 6.244 and
+5.951\,mmHg. Agreement of the fitted means therefore leaves measurable
+waveform differences. In the severe case, 17 saved vessel--time samples
+reached or exceeded the local wave speed, a limitation of the subcritical
+boundary treatment.
+
+We checked the signed inlet against both donor recordings and traced
+the boundary data back to the native systemic outputs. The hepatic
+inputs agreed at all 801 and 1,165 sampled times, respectively.
+The hepatic volume balance provides a separate check. Over the last
+complete beat, we compared the change in lumen volume with integrated
+net inflow, normalising the difference by total arterial and portal
+inflow. Using the numerical fluxes gives residuals of $+0.227\%$ and
+$+0.026\%$. Using the physical traces gives $-2.398\%$ and $+35.771\%$.
+The severe discrepancy limits conclusions about hepatic perfusion.
+The two liver calculations also used different fluxes and time
+integration orders. The experiment establishes the transfer of loads
+and identifies a numerical issue to resolve before physiological
+interpretation.
+
+\subsection{Computational cost and reuse}
+
+Both models in Table~\ref{tab:unipi-cost} use SUNDIALS IDA and MUMPS.
+Condensation reduces the liver system from 555,365 to 546,500 rows
+and the whole-brain system from 800,213 to 779,279.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Detailed runs on 32 MPI ranks each. Wall time covers the IDA
+adapter. The last two columns give the number of Jacobian factorizations
+and their share of that time.}
+\label{tab:unipi-cost}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\hline
+Model & Pressure & Model time (s) & Wall time (s) & Count & Share \\
+\hline
+Liver & Normal & 8.000 & 47,200 & 3,548 & 44\% \\
+Liver & Severe & 11.636 & 74,600 & 7,753 & 68\% \\
+Whole brain & Normal & 0.800 & 6,130 & 357 & 46\% \\
+Whole brain & Severe & 0.727 & 5,590 & 347 & 47\% \\
+\hline
+\end{tabular*}
+\end{table}
+
+These fixed-rank timings quantify the cost of factorization.
+In December 2026, we integrated the systemic circulation tutorial
+into MetricFlowX and the liver and whole-brain tutorials into ImmersX.
+Together they document the transfer from the calibrated circulation
+to both organ models. Section~\ref{sec:section7} reports
+separate short tests of the interactive workflow.
+\par\endgroup
