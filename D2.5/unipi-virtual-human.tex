@@ -8,7 +8,7 @@ From August to December 2026, UNIPI extended the network benchmarks
 of D1.9 to study how two cardiac loading conditions propagate to
 distant organs.
 
-\subsection{From a cardiac recording to organ boundary data}
+\subsection{From cardiac recordings to organs and cells}
 
 POLIMI (Section~\ref{sec:section3}) supplied two LifeX-iHeart recordings, one normotensive and one
 with severe hypertension. We prescribed the signed aortic valve flow,
@@ -29,6 +29,9 @@ at that interface.}
 \hline
 Receiver & Input & Implementation \\
 \hline
+Cardiomyocyte & Cell displacements from MOX (POLIMI) four-chamber
+electromechanics & UNIBS membrane transport and receptor--ligand
+binding on the moving cell surface \\
 Systemic circulation & Recorded aortic flow converted to SI units &
 MetricFlowX, implicit hybridizable discontinuous Galerkin method \\
 Liver & Hepatic arterial flow, caval pressure and portal reservoir at
@@ -51,11 +54,40 @@ by FAU in Section~\ref{sec:section4}. The two cerebral calculations use the last
 recording, starting at 7.200 and 10.182\,s, respectively. A single scale
 factor maps the M1 flow to the regional network in both cases. It gives
 mean inlet flows of 1.200 and 1.273\,mL/s. The perivascular calculation
-uses the area history independently. The cardiac deformation also supplies the organ-to-cell input studied by
-POLIMI and UNIBS. The pulmonary branch starts from
+uses the area history independently. The pulmonary branch starts from
 pulmonary valve flow and left atrial pressure and uses the cardiac
 pulmonary venous pressure at the venous outlets. This separation prevents
 a systemic arterial trace from being used as pulmonary forcing.
+
+\paragraph{From the heart to the cardiomyocyte.}
+MOX mapped tissue motion from each heart simulation to an idealised
+three-dimensional cardiomyocyte (WP2.2.6). UNIBS then used these
+displacements to solve the reaction and diffusion equations for
+receptors, ligands and bound complexes on the membrane. The cell response does
+not feed back into the cardiac solve.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/unipi-cardiomyocyte.png}
+\caption{Receptor--ligand complexes per $\mu$m$^2$ of reference membrane
+at 0.72\,s from the start of each cycle. Both rows use the same colour
+scale and show the actual displacement. Cell simulations by Mattia
+Serpelloni (UNIBS), driven by MOX (POLIMI) displacements.}
+\label{fig:unipi-cell}
+\end{figure}
+
+Figure~\ref{fig:unipi-cell} separates the effect of mobility from that of
+reaction speed. At instantaneous equilibrium, only receptors move in
+IFK, whereas all three species move in IFKd. The two finite-rate models
+retain full mobility and use mass action under dilute (FRd) or
+non-dilute (FR) conditions. These models test whether binding can keep
+pace with rapid cardiac deformation.
+
+UNIPI integrated all eight UNIBS series into the Virtual Human.
+At 10\,ms intervals, the baseline series contains 81 states through
+0.80\,s and the severe series 73 through 0.72\,s. The comparison uses
+the last time common to both series, which corresponds to different
+fractions of the two cycles.
 
 \subsection{Calibration and verification}
 
