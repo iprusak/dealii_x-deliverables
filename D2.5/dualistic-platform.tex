@@ -10,20 +10,24 @@
 \newcommand{\coralshot}[2][1]{\includegraphics[width=#1\linewidth]{figures/coral-#2.png}}
 \newcommand{\coralcaption}[2]{\par\begingroup\small\caption{#2}\label{fig:coral-#1}\endgroup}
 
-D2.7 described how to launch one executable or one CORAL graph. From
-August to December 2026 Dualistic and eXact lab extended
-\href{https://github.com/2listic/coral}{Coral} to share results between
-models. In the Virtual Human, one circulation solve now supplies the
-liver, brain and perivascular models.
+\href{https://2listic.github.io/coral/manual/what-is-coral/}{Coral}
+lets scientists connect programs, scripts and library functions in a
+graph, run the calculation and share an interactive dashboard. D2.7
+described the launch of a single executable or graph. From August to
+December 2026 Dualistic and eXact lab extended this approach to coupled
+models. In the \href{https://www.dealii-x.eu/}{dealii-X Virtual Human
+application}, one circulation solve supplies the liver, brain and
+perivascular models.
 
 \subsection{One experiment, two ways to work}
 
-\textbf{WP2.6.1 and WP2.6.2.} A scientist selects a pressure profile, a
-model size and a time window on the dashboard. A workflow author can
-open the same experiment in the graph editor and follow those settings
-to the stages that consume them. Both views use the same saved document.
-A dashboard control refers to an exposed input by its identifier, so
-changing its label or moving it to another panel leaves the connection intact.
+\textbf{WP2.6.1 and WP2.6.2.} In \textbf{Graph editor}, an author connects
+the output of one calculation to the input of another. In
+\textbf{Dashboard editor}, the author selects which inputs to expose and
+which results to plot. A colleague opens \textbf{Dashboard}, selects a
+pressure profile, model size and time window, then chooses
+\textbf{Start run}. Both editors use the same workflow. Renaming a
+control leaves its link to the underlying parameter intact.
 
 \begin{figure}[htbp]
 \centering
@@ -38,10 +42,11 @@ case and launches the job.}
 \subsection{How Coral builds and executes a workflow}
 
 \textbf{WP2.6.5.} In December 2026 the team integrated dashboard
-editing and assisted authoring for Coral \texttt{v1.6.0}. The editor asks which
-operations, nodes and ports the backend supports. Users can connect ports on the
-canvas or review changes proposed by Pi. The backend validates the
-resulting workflow.
+editing and assisted authoring. The active backend advertises the
+operations it supports. Its registry describes each node type, its
+parameters and its named input and output ports. A user can therefore
+inspect a connection before submitting a calculation. The backend
+checks the submitted workflow against the configured software.
 
 \begin{figure}[htbp]
 \centering
@@ -51,35 +56,74 @@ with MCP disabled. The standalone server can reach a backend directly.
 Only the backend dispatches work to the execution host.}
 \end{figure}
 
-\paragraph{Connecting an authoring tool.}
-An external client connects to one authenticated
-\href{https://github.com/2listic/coral/blob/3cc2d88a10920c83237a66a61199facdfd58748f/tools/workflow-mcp/README.md}{Model Context Protocol (MCP) endpoint}
-on the desktop. Pi uses a restricted set of tools in process. Canvas and
-dashboard edits require an editor session. A standalone client can use
-the same tools for backend operations via a command or HTTP. The backend
-determines which source languages it can import.
+\paragraph{Assisted authoring.}
+The desktop assistant uses Pi to inspect the graph and propose edits.
+The author reviews the connections and selects \textbf{Apply to workflow}
+to accept them. An external client can use the authenticated
+\href{https://2listic.github.io/coral/manual/extend/mcp-and-assistant/}{Model Context Protocol (MCP) endpoint}.
+Pi uses a restricted set of tools in process. Canvas and dashboard
+changes need an editor session. A standalone client can query the
+execution service directly. The backend determines which source
+languages it can import.
 
-\paragraph{WP2.6.3. Scheduling and data exchange.}
-The Python orchestrator uses the deployment profile to run stages
-locally, over SSH or through Slurm.
-On one Slurm connection it can use an \texttt{afterok} dependency for
-ordering when the first stage declares no outputs. If the next stage
-requires a file, the orchestrator first checks that the producer supplied
-it. A missing file blocks the consumer even if the producer
-exited successfully. MPI launch support for local and remote executables
-was added in September 2026.
+\paragraph{Connecting existing software.}
+The Python orchestrator runs an executable or a script through its
+arguments and files. A library can expose individual functions through
+\href{https://github.com/2listic/coral-cpp}{Coral C++} or
+\href{https://2listic.github.io/coral/manual/components/python/}{Coral Python}.
+The orchestrator can delegate a subnetwork to either runtime.
+The optional \href{https://github.com/2listic/coral-remote-server}{project server}
+manages accounts and shared projects.
 
 \paragraph{Checking a backend.}
-The common v1 contract suite passed locally against the JavaScript
-mock and Python orchestrator in December 2026. It checks connections,
-execution and access to results. The \href{https://github.com/2listic/coral-cpp}{C++ runtime}
-exposes compiled functions through plugins. The
-\href{https://github.com/2listic/coral-remote-server}{project server} supports sharing.
+In December 2026 the common \href{https://2listic.github.io/coral/manual/extend/backend-contract/}{v1 contract tests}
+passed locally against the JavaScript mock and the Python orchestrator.
+They check connections, execution and access to results.
+
+\clearpage
+\subsection{From a workstation to a computing centre}
+
+\textbf{WP2.6.3.} The Python orchestrator runs executables locally or
+over SSH, directly or through Slurm. Both paths support serial and
+MPI execution. The team added MPI support in September 2026.
+A deployment profile identifies the two solver installations,
+working directories and launch commands.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/coral-cluster}
+\coralcaption{cluster}{Deployment example from the
+\href{https://2listic.github.io/coral/manual/backend/scientific-computing/}{scientific computing guide}.
+The workstation submits the job. The solver writes the fields to storage
+that the visualisation server can read. The workstation receives the
+rendered view.}
+\end{figure}
+
+\paragraph{Testing and submitting a case.}
+The scientist checks a reference quantity on a coarse local mesh,
+then selects the cluster solver, partition, MPI ranks and wall time.
+In the graph editor, \textbf{Validate} checks the setup. Decline any
+offer to run a partial graph to stop there. \textbf{Run} submits
+immediately and can consume allocation time.
+
+\paragraph{Scheduling dependent work.}
+On one Slurm connection the orchestrator can use an \texttt{afterok}
+dependency when the first stage declares no outputs. If the next stage
+requires a file, the orchestrator checks that the producer supplied it.
+A missing file blocks the consumer even if the producer exited successfully.
+
+\paragraph{Inspecting the solution.}
+From \textbf{Latest run}, choose \textbf{View latest outputs} and
+\textbf{Open VTK dataset}. With shared storage and a configured path
+mapping, Coral Visualizer opens the dataset on the GPU server. A small
+CSV summary can be transferred separately. If two sites lack shared
+storage, an explicit transfer between their SSH connections streams
+the data through the orchestrator.
 
 \clearpage
 \subsection{How the eight models exchange data}
 
-The \href{https://github.com/dealii-X/dealii-X/tree/f5d0401db87666f41ffa398e64bae538db51f95e/workflows/virtual-human}{Virtual Human distribution}
+The \href{https://github.com/dealii-X/dealii-X/tree/c32fea2278706e6996ab086a34a49b71ad62ffef/workflows/virtual-human}{Virtual Human distribution}
 contains a master graph and eight linked workflows. Each link exposes
 the ports needed by the parent graph. For example, each systemic
 consumer selects its own traces from the same file of samples.
@@ -101,7 +145,7 @@ settings and sampling geometry. A separate branch reads the iHeart
 fields for the cardiomyocyte calculation.
 
 \paragraph{What the dashboard shows before a run.}
-The \href{https://github.com/dealii-X/dealii-X/blob/f5d0401db87666f41ffa398e64bae538db51f95e/workflows/virtual-human/README.md\#dashboard-previews}{preview archive}
+The \href{https://github.com/dealii-X/dealii-X/blob/c32fea2278706e6996ab086a34a49b71ad62ffef/workflows/virtual-human/README.md\#dashboard-previews}{preview archive}
 includes 16 CSV tables, nine video clips and a
 ParaView heart scene. Coral resolves the paths relative to the linked
 files. The installer checks the files against a manifest. The following
@@ -110,9 +154,13 @@ changes the run window. After a solve, users can inspect the resulting VTK
 collections in the \href{https://github.com/2listic/coral-visualizer}{ParaView-based visualiser}.
 
 \paragraph{Checking the saved workflows.}
-Coral reopened the eight workflows, resolved their dashboard
-references and expanded the master to 158 nodes and 217 edges.
-This document check runs without the solvers.
+The distributed files passed the editor checks with the
+\href{https://github.com/2listic/coral/commit/7e989b3530c8661db63eb7630e72e13c0ce93c26}{bundled revision}.
+For the \href{https://github.com/2listic/coral/commit/16908a323395f398ec899a1c2df702c574bd64ad}{interface shown here},
+a separate copy omitted redundant group type fields and used the
+declared \texttt{result} port for scalar outputs. Both checks resolved
+eight linked workflows, 158 nodes and 217 edges. The screenshots use
+the supplied previews and require no solver run.
 
 \clearpage
 \subsection{From cardiac motion to membrane binding}
@@ -185,7 +233,7 @@ was checked separately in the master graph.
 
 \begin{figure}[htbp]
 \centering
-\coralshot{lungs}
+\coralshot[.95]{lungs}
 \coralcaption{lungs}{The 4C lung dashboard exposes Young's modulus and
 Poisson's ratio for the lung tissue. The lower panels show volume and
 air pressure for lobe 5. The link in the simulation panel opens the
@@ -208,7 +256,8 @@ Bu\u{g}rahan Tem\"ur. The pressure and volume plots remain those of the
 load the alveolar wall. Its dashboard compares deformation and stress
 through the volume ratio \(J\) and mean Piola stress.
 \par\smallskip
-{\centering\coralshot[.76]{alveolar}\par}
+% The player letterboxes the 32:9 recording in a 1498 by 894 panel.
+{\centering\includegraphics[width=.76\linewidth,trim=0 234bp 0 234bp,clip]{figures/coral-alveolar.png}\par}
 
 \clearpage
 \subsection{Delivery and execution tests}
@@ -228,13 +277,14 @@ downstream models. The short run below uses the smaller executable demo.}
 
 \paragraph{Reproducing the time-window check.}
 On a Docker host, follow the
-\href{https://github.com/dealii-X/dealii-X/blob/f5d0401db87666f41ffa398e64bae538db51f95e/workflows/virtual-human/README.md}{Virtual Human launch instructions}.
+\href{https://github.com/dealii-X/dealii-X/blob/c32fea2278706e6996ab086a34a49b71ad62ffef/workflows/virtual-human/README.md}{Virtual Human launch instructions}.
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
 \item From \texttt{workflows/virtual-human}, run
 \texttt{./start-remote.sh} and open the desktop URL it prints.
-\item Import \texttt{virtual-human-demo.network.json} from the printed
+\item Choose \textbf{File} $\rightarrow$ \textbf{Import Graph}. Open
+\texttt{virtual-human-demo.network.json} from the printed
 network path. Choose the normotensive \texttt{tiny} case, enter 0.101
-and 0.104 seconds, validate the graph and start a new job.
+and 0.104 seconds. Choose \textbf{Validate}, then \textbf{Run} after the check succeeds.
 \item Check that the heart table and all nine native VTK collections span
 0.101--0.104\,s. The archived desktop run returned four heart samples.
 \end{enumerate}
