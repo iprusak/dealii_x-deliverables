@@ -207,8 +207,71 @@ in incompressible flow solvers.
 
 \subsection{Turbulent flow over periodic hills: adaptivity and semi-coarsening}
 \label{sec:rub-periodic-hill}
-% Owners: Martin, Shubham, Richard.
-\textit{[To be provided by Martin And Shubham.]}
+
+The periodic hill flow is an established benchmark for separated, wall-bounded turbulent
+flow: the flow detaches behind a hill, forms a recirculation bubble and reattaches before the
+next hill, which makes it a demanding test for incompressible flow solvers. Together with another collaborator,
+Richard Schussnig, we performed direct numerical simulations (DNS) of this benchmark at
+the Reynolds numbers $\mathrm{Re}_H = 5{,}600$, $10{,}595$ and $19{,}000$, based on the hill
+height $H$, with the $H(\mathrm{div})$-conforming solver for the incompressible Navier--Stokes
+equations of Section~\ref{sec:rub-rt-ns}. A manuscript is in preparation.
+
+\paragraph{Method.}
+The solver uses the consistent splitting scheme with an $H(\mathrm{div})$-conforming
+discontinuous Galerkin discretization of the velocity, which removes the penalty terms that
+are otherwise needed to enforce the continuity of the normal velocity. It is implemented in
+the ExaDG flow solver on top of the matrix-free framework of \texttt{deal.II}: all operators
+are applied with sum factorization and SIMD vectorization over batches of cells, the
+spanwise periodicity is exploited in the operator evaluation, and the pressure Poisson
+equation is preconditioned by the mixed-precision hybrid multigrid method. The simulations
+use polynomial spaces with $k=5$ to $8$ nodes per cell and direction, i.e., up to seventh
+order in space, and third order in time. The mesh follows the hill geometry
+(Figure~\ref{fig:rub-ph-mesh}). The simulations comprise up to 604 million grid points at
+$\mathrm{Re}_H=10{,}595$, and runs with up to 2.04 billion grid points at
+$\mathrm{Re}_H=19{,}000$ are ongoing.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/rub_periodic_hill_mesh}
+\caption{Computational domain of the periodic hill benchmark with a coarse version of the
+mesh.}
+\label{fig:rub-ph-mesh}
+\end{figure}
+
+\paragraph{Results.}
+At $\mathrm{Re}_H = 5{,}600$ and $10{,}595$, the mean flow and most turbulence statistics agree
+with the reference DNS of Krank et al.\ within the sampling error
+(Figure~\ref{fig:rub-ph-velocity}), and they do not change between $k=6$, 7 and 8, i.e., they
+are converged in resolution. With $k=6$, the solver needs about as many grid points per volume
+as the reference DNS. Beyond the resolution, the study
+quantifies two further sensitivities of the benchmark. First, the quantities of the
+recirculation zone, e.g., the reattachment point and the skin friction, converge slowly in
+time: we estimate their sampling error by block averaging and jackknife methods and find that
+even the reference DNS, averaged over 61 flow-through times, is uncertain in the reattachment
+point by about $0.06$--$0.08\,H$. Second, a domain width of $6.75\,H$ instead of the benchmark
+width of $4.5\,H$ increases the near-wall turbulence kinetic energy in the recirculation zone by
+about 9\%, while the mean flow remains unchanged. Furthermore, we optimized the mesh by moving
+its points such that the ratio of the grid size to the Kolmogorov length $h/\eta$ is evened
+out; the displacement is computed from a linear elasticity problem. With
+the same number of grid points, the maximum of $h/\eta$ decreases from 5.2 to 3.7. At
+$\mathrm{Re}_H = 19{,}000$, where fully resolved data are scarce, all discretizations agree
+with each other and with experimental data in the mean velocities, and the runs that provide
+new reference data are being completed. The statistics, including their confidence
+intervals, will be published as reference data.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/rub_periodic_hill_Re10595_mean_u}
+\caption{Mean streamwise velocity profiles at several positions along the periodic hill at
+$\mathrm{Re}_H = 10{,}595$ for $k=6,7,8$ and on the optimized mesh, compared with DNS
+(Krank et al., 2018), LES (Breuer et al., 2009) and PIV measurements (Rapp and Manhart, 2011).
+Shaded areas are the 95\% confidence intervals of the time averages.}
+\label{fig:rub-ph-velocity}
+\end{figure}
+
+\paragraph{Adaptivity and semi-coarsening.}
+% Owner: Martin (item 8 of his list; one page on experiments and tradeoffs).
+\textit{[To be provided by Martin.]}
 
 \subsection{Matrix-free algorithms for the Vlasov--Poisson problem}
 \label{sec:rub-vlasov}
