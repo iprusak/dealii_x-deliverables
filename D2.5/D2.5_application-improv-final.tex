@@ -200,9 +200,167 @@ Approval Date: [Date]
 \section{{Heart (POLIMI)}}
 \label{sec:section3}
 
-\subsection{{[Subsection Title]}}
+This section reports on the matrix-free mechanics, electromechanics and poromechanics solvers of the cardiac modeling library \texttt{life$^x$}, which is built on \href{https://www.dealii.org}{deal.II}. The numerical simulations were run on the Kami cluster at MOX, Dipartimento di Matematica, Politecnico di Milano, which consists of 40 CPU nodes, each equipped with two 24-core CPUs and 512~GiB of RAM.
 
-\subsection{{[Subsection Title]}}
+\subsection{P-multigrid for matrix-free cardiac mechanics}
+
+Throughout this section, $r$ denotes the polynomial degree of the finite elements. The matrix-free (MF) solver is compared with two matrix-based (MB) solvers, one that assembles the matrix with vectorized (SIMD) kernels and one that does not.
+
+The p-multigrid hierarchy uses polynomial degrees $r, r-1, \dots, 1$ on the same mesh. All levels are MF and use Chebyshev smoothers, except the coarse level at degree 1, where the matrix is assembled and algebraic multigrid (AMG) is applied. At each Newton iteration, the displacement is interpolated to every level and the operators are linearized around it. The same preconditioner is now also available for the Laplace problems that generate the myocardial fibers.
+
+On a hexahedral beam mesh with 90.9 million DoFs, the MF solver takes 80~s for $r = 2$ and $r = 3$ and 112~s for $r = 4$ on 768 processes (Figure~\ref{fig:PicturePOLIMI1}). The MB solver with SIMD takes 627~s, 986~s and 1579~s, respectively. From 96 to 768 processes, the MF speed-up is 6.2, 6.0 and 5.0 for $r = 2, 3, 4$, against an ideal value of 8. For $r = 3$ and $r = 4$, the MB solvers run out of memory on 96 processes. The speed-up of MF over the MB implementations is also due to sum factorization, which exploits the tensor-product structure of finite element basis functions and is used with hexahedral meshes to reduce the computational cost of computing integrals over the mesh elements.
+
+For linear elements, where no p-multigrid hierarchy exists, the MF solver relies on the Chebyshev preconditioner alone and is about 13 times slower than the MB solver on 768 processes.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI1.png}
+	\caption{Strong scalability of the non-linear mechanics solver for increasing polynomial degree, at a fixed number of DoFs. $N_\mathrm{el}$ is the number of mesh elements.}
+	\label{fig:PicturePOLIMI1}
+\end{figure}
+
+For $r = 3$, the MF solver is also faster on tetrahedral meshes, where sum factorization is not available, by a factor of about 4 on 768 processes (Figure~\ref{fig:PicturePOLIMI2}). With about 100,000 DoFs per process, the MF implementation is weakly scalable, while the time of the MB solvers increases markedly beyond 192 processes (Figure~\ref{fig:PicturePOLIMI3}).
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI2.png}
+	\caption{Strong scalability of the non-linear mechanics solver for fixed polynomial degree, at a fixed number of DoFs and varying the mesh elements. $N_\mathrm{el}$ is the number of mesh elements. Missing points correspond to runs that exceeded the available memory.}
+	\label{fig:PicturePOLIMI2}
+\end{figure}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI3.png}
+	\caption{Weak scalability of the non-linear mechanics solver for fixed polynomial degree, at a fixed number of DoFs per process and varying the mesh elements.}
+	\label{fig:PicturePOLIMI3}
+\end{figure}
+
+Measuring the matrix-vector product performance independently of the preconditioner on a structured hexahedral mesh of a beam, from $r = 1$ to $r = 4$, the MF throughput grows from 2.0 to 7.5 million DoFs/s per process, while the MB throughput drops from 5.3 to 0.7 million DoFs/s (Figure~\ref{fig:PicturePOLIMI4}). For $r = 4$, the MF product is 10 times faster.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI4.png}
+	\caption{Throughput of the matrix-vector product (left) and memory of the operator (right) on one node, with about 11.5 million DoFs on a hexahedral mesh of a beam. The MF memory includes the deal.II MF data structures, but not the displacement and fiber vectors.}
+	\label{fig:PicturePOLIMI4}
+\end{figure}
+
+Finally, we simulated the passive filling of a realistic LV with different degrees and mesh sizes, and compared them with a reference solution with $r = 4$ (Figure~\ref{fig:PicturePOLIMI5}). The MF and MB solvers give the same errors, and the MF solver is 1.8 to 8.4 times faster for $r = 2$ and $r = 3$. The MF implementation with high-order elements on a coarse mesh is also more efficient than linear elements on a fine one with MB implementation. The MF solver with $r = 3$ and $h = 11.51$~mm takes 420~s, against 1178~s for the MB solver with $r = 1$ and $h = 4.90$~mm, and its $L^2$ relative error is 5 times smaller.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI5.png}
+	\caption{Wall time against relative error for the passive mechanics of the LV, in the $L^2$ norm (left) and in the $H^1$ norm (right), for different polynomial degrees $r$ and mesh sizes $h$.}
+	\label{fig:PicturePOLIMI5}
+\end{figure}
+
+\subsection{Matrix-free electromechanics}
+
+Moving to the implementation of the electromechanical solver, in the previous report, the endocardial pressure was prescribed a priori and the coupling with the circulation was under development. The pressure is now computed by the mechanical model as a Lagrange multiplier by imposing the match of the 3D cardiac chamber volume with that computed by the 0D circulation model, and the main feedback mechanisms between the submodels are in place (Figure~\ref{fig:PicturePOLIMI6}). The coupling with the circulation model currently supports the left ventricle only.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.9\textwidth]{PicturePOLIMI6.png}
+	\caption{Overview and coupling between the different submodels of the electromechanical model.}
+	\label{fig:PicturePOLIMI6}
+\end{figure}
+
+The coupling between the submodels is now stabilized following \href{https://doi.org/10.1016/j.cma.2023.115983}{Fedele et al.} The mechano-electric feedback, describing the effect of the myocardium deformation on the electrical conductivity, is also accounted for. Moreover, the ionic and active force models can be run in 0D before the 3D simulation, to start closer to a limit cycle and provide a suitable initial condition for the 3D simulation.
+
+Finally, energy-consistent boundary conditions are available at the ventricular base. They represent the action of the part of the heart that is possibly cut out of the computational domain.
+
+We compared the MF and MB electromechanical solvers on a realistic LV. The test includes the circulation, the mechano-electric feedback and the stabilization terms described above. It covers 3~ms of simulated time, with 30 electrophysiology steps and 3 mechanics steps. These results are preliminary and the performance of the MF code will be further explored.
+
+We tested the strong scalability of the electromechanical code on a problem with 57.3 million DoFs for mechanics and 19.1 million for electrophysiology (Figure~\ref{fig:PicturePOLIMI7}). On 768 processes, the MF solver is 3.9 times faster than the best MB solver for $r = 2$, and 26 times faster for $r = 4$. From 96 to 768 processes, the parallel efficiency of the MF solver is 76\% for $r = 2$ and 73\% for $r = 4$, whereas that of the MB solvers drops to 23--27\% for $r = 2$. For $r = 4$, the MB solvers run out of memory on 96 processes, and their efficiency from 192 to 768 processes is 42--46\%. On 768 processes and for $r = 4$, the peak memory of the MF solver is about 41~GiB per node, against about 113--147~GiB for the MB solvers (upper bounds, obtained by summing the peaks of the processes).
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI7.png}
+	\caption{Strong scalability of the electromechanical solver on a realistic left ventricle. Missing points correspond to runs that exceeded the available memory.}
+	\label{fig:PicturePOLIMI7}
+\end{figure}
+
+\subsection{Matrix-free poromechanics}
+
+We developed and verified MF solvers in \texttt{life$^x$} for two-way coupling between solid deformation and fluid flow. Both solvers use iterated fixed-stress splitting. Each sweep solves a stabilized pressure equation using the current deformation and then updates the displacement using the new pressure. The implementation evaluates the finite element operators locally on hexahedral cells using sum factorization and SIMD vectorization. The single-core comparisons below were run on an Intel Core i7-8700 workstation, and the parallel scaling tests were run on the Kami cluster at MOX.
+
+\paragraph{Linear Biot poromechanics.} The first study implemented the displacement, pressure, and coupling operators in MF form and used Chebyshev--Jacobi preconditioning for both subproblems. Manufactured solutions gave the expected third- and fourth-order spatial convergence in the $L^2$ norm for pressure and displacement, respectively, and first-order convergence in time. The Mandel consolidation benchmark reproduced the transient pressure overshoot (Figure~\ref{fig:PicturePOLIMI8}). With the analytical plate displacement prescribed, the relative pressure-profile error was below 1\% at the reported times from 0.06 to 1~s.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI8.png}
+	\caption{Mandel consolidation benchmark: pore pressure along $x$ (left) and vertical displacement along $y$ (right) at different times.}
+	\label{fig:PicturePOLIMI8}
+\end{figure}
+
+In a matched single-core benchmark with approximately 389,000 degrees of freedom and one fixed-stress sweep per time step, the MF/Chebyshev configuration took 152.3~s, compared with 1,243.5~s for assembled AMG. This gave an 8.2-fold speed-up. Peak memory fell from 2,766 to 390~MB, and total memory traffic fell from 5,824 to 354~GB (Figure~\ref{fig:PicturePOLIMI9}).
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI9.png}
+	\caption{Single-core performance for linear Biot poromechanics: runtime and vectorization ratio against SIMD batch width (left), memory traffic (center) and arithmetic intensity (right).}
+	\label{fig:PicturePOLIMI9}
+\end{figure}
+
+On Kami, a separate problem with 53.1 million degrees of freedom achieved a 12.4-fold speed-up from 96 to 1,152 cores, corresponding to 103\% strong-scaling efficiency (Figure~\ref{fig:PicturePOLIMI10}). Weak-scaling efficiency fell to 30.8\% at 768 cores, with the mechanics iteration count increasing under refinement.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.7\textwidth]{PicturePOLIMI10.png}
+	\caption{Strong scalability of the linear Biot solver with 53.1 million DoFs.}
+	\label{fig:PicturePOLIMI10}
+\end{figure}
+
+\paragraph{Finite-strain cardiac poromechanics.} The second study coupled nonlinear myocardial mechanics with Darcy flow. Deformation changes pore volume, fluid storage, and hydraulic mobility, while pore pressure contributes to the mechanical stress. The mechanics solver evaluates analytical stress variations at quadrature points to apply the consistent Newton tangent directly. Manufactured-solution tests gave third-order spatial convergence for pressure, fourth-order for displacement, and first-order convergence in time.
+
+In a 10~mm perfused cube with matched hydraulic loading, we compared fixed-domain flow (F), coupled swelling without an applied mechanical load (S), and coupled swelling under applied compression (C). The final outlet flows in S and C were within 3\% of the fixed-domain result at the reference permeability. Over the full one-second interval, however, cumulative outflow was 4.0\% lower in S and 4.7\% lower in C than in F (Figure~\ref{fig:PicturePOLIMI11}). At one tenth of the reference permeability, the reductions grew to 55.8\% and 44.7\%, respectively.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI11.png}
+	\caption{Perfused cube at the reference permeability: outlet flow (left), relative tissue volume (center) and cumulative outflow difference from the fixed-domain case (right), for fixed domain (F), swelling (S) and swelling under compression (C).}
+	\label{fig:PicturePOLIMI11}
+\end{figure}
+
+We simulated a 0.8~s cardiac cycle in an idealized left ventricle. Figure~\ref{fig:PicturePOLIMI12} shows the displacement magnitude and pore pressure at three times during the cycle. During contraction, the mean pore pressure reached 5.68~kPa, fluid left the ventricular wall, and the pore volume fell by about 2.9~mL relative to its pre-contraction value. During relaxation, the net exchange reversed and fluid returned to the wall. All 800 time steps met the fixed-stress stopping criterion.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI12.png}
+	\caption{Displacement magnitude (top) and pore pressure (bottom) in the idealized left ventricle at $t = 0.50$, $0.60$ and $0.76$~s.}
+	\label{fig:PicturePOLIMI12}
+\end{figure}
+
+In the matched two-step, single-core ventricular comparison, the MF solver took 671~s versus 2,487~s, used 0.52 versus 1.64~GiB of peak memory, and generated 2.11 versus 8.02~TB of DRAM traffic. Figure~\ref{fig:PicturePOLIMI13} compares DRAM traffic, executed floating-point operations, and arithmetic intensity.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI13.png}
+	\caption{Single-core ventricular comparison of the MF and assembled solvers: memory traffic (left), floating-point operations (center) and arithmetic intensity (right).}
+	\label{fig:PicturePOLIMI13}
+\end{figure}
+
+On Kami, the separate early-filling test with 58.5 million solved degrees of freedom achieved an 8.12-fold speed-up at 768 cores and an 11.35-fold speed-up at 1,152 cores, both relative to 96 cores (Figure~\ref{fig:PicturePOLIMI14}). At 1,152 cores, the mean time per step was 923.5~s for the MF configuration and 6,701.7~s for assembled AMG.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.7\textwidth]{PicturePOLIMI14.png}
+	\caption{Strong scalability of the finite-strain poromechanics solver on the left ventricle with 58.5 million DoFs. Wall time is the mean per time step.}
+	\label{fig:PicturePOLIMI14}
+\end{figure}
+
+\subsection{Status report}
+
+\paragraph{WP2.2.1.} Achieved. High-order finite elements are available in \texttt{life$^x$} for both electrophysiology and mechanics, with matrix-free operators and dedicated preconditioners. They have been tested up to degree 4 on realistic left ventricle geometries. In passive mechanics, cubic elements on a coarse mesh gave an $L^2$ error 5 times smaller than linear elements on a fine mesh, in about one third of the time.
+
+\paragraph{WP2.2.2.} Largely achieved. The electrophysiology and mechanics solvers use deal.II's matrix-free interfaces, and were profiled and optimized for time and memory. The electromechanical solver keeps 73--76\% strong-scaling efficiency from 96 to 768 processes, and weak scaling was tested up to about 460 million degrees of freedom (mechanics and electrophysiology together). The extension to haemodynamics and the support for PSCToolkit remain to be completed, as priority was given to electrophysiology and mechanics.
+
+\paragraph{WP2.2.3.} Partially achieved. Matrix-free solvers were developed for electrophysiology, mechanics, electromechanics and poromechanics. A p-multigrid preconditioner was tuned for anisotropic, finite-strain mechanics, and on 768 processes the mechanics solver is 8 to 14 times faster than the matrix-based one for degrees 2 to 4. The GPU part was not completed. Priority was given to establishing robust algorithms and preconditioners on CPUs, which are a prerequisite for an efficient GPU port.
+
+\paragraph{WP2.2.4.} Partially achieved. As a preliminary test, Gmsh was used to partition cardiac meshes into balanced subdomains with ghost cells. This was tested on a left ventricle (887,489 tetrahedra) and a right atrium surface (157,163 triangles), each split into 8 parts. Mesh fault detection, automatic remeshing in the ALE-based solvers and the transfer of solutions between meshes are not yet integrated. Priority was given to the matrix-free electromechanical and poromechanical solvers, on which the subsequent work packages depend.
+
+\paragraph{WP2.2.5.} Partially achieved. The matrix-free solvers for electrophysiology, active force and mechanics are coupled with a 0D circulation model, including mechano-electric feedback. Simulations on a realistic left ventricle range from about 76 to about 460 million degrees of freedom, counting mechanics and electrophysiology together. These are short scalability tests (3~ms), and full heartbeats are the next step. The matrix-free poromechanics solver was run over a full 0.8~s cardiac cycle on an idealized left ventricle. Fluid-structure and electro-fluid-structure interaction are available in \texttt{life$^x$} with matrix-based solvers, and their extension to the matrix-free framework is future work.
+
+\paragraph{WP2.2.6.} Partially achieved. The task originally focused on scarred tissue. We chose to address systemic hypertension instead, a widespread condition and a leading risk factor for cardiovascular death. It is also well suited to a multiscale study, since the pressure overload acts at the organ scale and alters the mechanical load on the cells. In collaboration with UNIBS, four-chamber electromechanical simulations were performed in baseline conditions and with severe systemic hypertension. The computed tissue deformation is transferred to a 3D cardiomyocyte geometry, as a first link between the organ and cell scales. This link is currently one-way, and the integration of the cellular mechanobiological model remains to be completed.
 
 
 
