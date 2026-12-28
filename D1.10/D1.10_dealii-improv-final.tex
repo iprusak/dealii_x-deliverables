@@ -456,13 +456,20 @@ overlaps with both halo exchanges.}
 \label{fig:rub_overlap}
 \end{figure}
 
-\paragraph{\texttt{p-halox}: halo exchange.}
-\texttt{p-halox} (\emph{portable halo exchange}) isolates the communication of such a solver. It times three deal.II operations:
-\texttt{update} (send owned values to neighbours), \texttt{compress} (send contributions back
-and add them) and the \emph{full exchange} of both, as used in one operator application. Two
-ghost sets are compared. The \textbf{active} set holds only the unknowns on the GPU's own
-elements, which is what \texttt{CEED\_BPs} uses. The \textbf{relevant} set holds all
-unknowns of the neighbouring elements.
+\paragraph{\texttt{p-halox}.}
+In \texttt{CEED\_BPs} the exchange overlaps with the computation (Figure~\ref{fig:rub_overlap}), so the solver
+timings do not show what it costs. \texttt{p-halox} (\emph{portable halo exchange}) therefore times the exchange alone,
+without any element computation. Each degree of freedom (DoF) is owned by exactly one GPU. Elements next to those of another GPU
+can also need DoFs that are owned there, so the GPU stores copies of them, called \emph{ghost DoFs}. In every operator
+application, two deal.II operations keep owners and copies consistent. First, \texttt{update} sends the owned values to the ghost DoFs. After the element
+computation, \texttt{compress} sends the contributions collected in the ghost DoFs back to their owners and adds them there.
+\texttt{p-halox} times each operation and the \emph{full exchange} of both.
+
+The amount of data depends on which DoFs are stored as ghosts, so \texttt{p-halox} compares two ghost sets. The
+\textbf{relevant} set, used by the GPU matrix-free class of deal.II, contains all DoFs of the \emph{ghost elements}, which are the
+elements of other GPUs that touch the GPU's own elements. The element computation, however, needs only the DoFs of the GPU's own
+elements. The \textbf{active} set, used by \texttt{CEED\_BPs}, is therefore limited to the ghost DoFs on the faces, edges
+and corners shared with other GPUs. Section~\ref{sec:rub_halo} shows what the larger set costs.
 
 \subsubsection{{Setup and metrics}}
 \label{sec:rub_metrics}
@@ -482,7 +489,7 @@ LUMI and deal.II~9.8.0, Kokkos~5.0.99 and Open~MPI~5.0.8 on JUPITER.
         two timings is used.
   \item \emph{CG throughput:} global DoFs divided by the time of one CG iteration, per rank.
         The solve stops at a relative residual of $10^{-9}$; the faster of two solves is used.
-  \item \emph{Halo bandwidth:} bytes sent by all ranks divided by the time of the slowest
+  \item \emph{Halo bandwidth:} bytes sent per rank divided by the time of the slowest
         rank. We use the median of 3 repetitions with 10 exchanges each.
 \end{itemize}
 
@@ -494,7 +501,7 @@ eight times. BK and BP results are only compared after correcting for this
 
 \textbf{Data quality.} All halo runs pass the built-in exactness test and the
 true relative residual of every solve is below $1.6\times10^{-9}$. The solver runs roughly double the problem size in each step
-up to a limit of $10^{11}$~DoFs, which none of them reaches. The last size in each log was not completed and is not used here.
+up to a limit of $10^{11}$~DoFs, which none of them reaches.
 
 \subsubsection{{Kernel results}}
 \label{sec:rub_kernels}
@@ -634,9 +641,8 @@ The results so far used one node. Figure~\ref{fig:rub_scaling} shows how BP1 at 
 \centering
 \includegraphics[width=\linewidth]{bp1_p4_scaling_lumi.pdf}
 \caption{Scaling of BP1 with $p=4$ from 8 to 64 LUMI ranks. (a)~The curves nearly coincide from about
-$4\times10^6$~DoFs per rank on. (b)~Time per CG iteration for three problems of fixed total
-size. The DoFs per rank shrink as ranks are added: from 538 to 67~million for the largest problem and
-from 8.5 to 1.1~million for the smallest.}
+$4\times10^6$~DoFs per rank on. (b)~Time per CG iteration for three problems of fixed size. The
+numbers give the DoFs per rank in millions.}
 \label{fig:rub_scaling}
 \end{figure}
 
@@ -645,9 +651,8 @@ from 8.5 to 1.1~million for the smallest.}
 run solves for $3.4\times10^{10}$ unknowns at 0.11~s per iteration. At
 $10^6$ DoFs per rank the efficiency is lower (81\,\%), most likely because communication takes a larger share.
 
-\textbf{Strong scaling.} With 4.3~billion DoFs, 64 ranks are 7.4 times faster than 8 (92\,\%
-efficiency). With 539~million DoFs the efficiency is 76\,\% and with 68~million DoFs, or
-$10^6$ per rank, it falls to 44\,\%.
+\textbf{Strong scaling.} From 8 to 64 ranks, the solver becomes 7.4 times faster (92\,\% efficiency) if 67~million DoFs
+remain per rank. With 8.4~million DoFs per rank the efficiency is 76\,\% and with 1.1~million it falls to 44\,\%.
 
 \textbf{Link to the halo exchange.} \texttt{p-halox} explains part of the lower efficiency at $10^6$ DoFs per rank. There, a full
 exchange takes 102~\textmu s on 8~ranks and 145~\textmu s on 32~ranks. The operator that contains it slows down by only
@@ -700,8 +705,8 @@ one MI250X die on LUMI and one GH200 GPU on JUPITER.}
 data. For large halos on a single node, \texttt{update} is the faster direction on both machines. With 32 ranks and the
 active set, the order is reversed. At $p=4$,
 \texttt{compress} keeps the 14~GB/s per rank of the single-node run, while
-\texttt{update} stalls at 6 to 8~GB/s. At $p=8$, the total \texttt{update} bandwidth peaks at
-198~GB/s and drops to 103~GB/s at the largest size, while \texttt{compress} peaks at 474~GB/s. The
+\texttt{update} stalls at 6 to 8~GB/s. At $p=8$, \texttt{update} peaks at 6.2~GB/s per rank
+and drops to 3.2~GB/s at the largest size, while \texttt{compress} peaks at 14.8~GB/s. The
 effect appears at every degree. With the relevant set, the slow
 direction changes: it is \texttt{compress} at $p=3$, $5$ and $7$ and \texttt{update} at the even
 degrees. At $p=1$ both peaks are similar. Both ghost sets of a given degree ran with the same first node, so node placement alone
