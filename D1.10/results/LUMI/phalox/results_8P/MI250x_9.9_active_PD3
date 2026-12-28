@@ -1,0 +1,594 @@
+Settings of parameters:
+  Benchmark:               p-halox (deal.II 3D FEM Halo Exchange)
+  deal.II version:         9.9.0
+  Kokkos version:          5.1.99
+  MPI library:             MPI VERSION    : CRAY MPICH version 8.1.32.110 (ANL base 3.4a2)
+  Hostname (rank 0):       nid005170
+  Number of MPI ranks:     8
+  Max ranks / node:        8
+  Max ranks / GPU:         1
+  GPU device (rank 0):     id=0 (0000:c1:00.0)
+  CPU threads / rank:      16
+  Finite element:          FE_Q<3>(3)
+  Polynomial degree:       3
+  FE components:           1
+  Ghost DoF set:           active
+  Precision:               fp64
+  Memory space:            device (HIP / HIP)
+  deal.II device MPI:      enabled
+  Warmup / Iters / Reps:   5 / 10 / 3 (median primary, best logged)
+  Barrier each iter:       false
+  Verification (pre+post): true
+  Mesh schedule:           mesh cycle sweep [10000, 100000000000]
+
+Cycle 9
+  Number of cells: 512 | Number of DoFs: 15625 | DoFs/rank: 1953.1
+  Setup wall time:         0.2065 s
+  Owned DoFs (min/avg/max):  1728 / 1953.1 / 2197
+  Ghost DoFs (min/avg/max):  0 [p0] / 243.9 / 469 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 243.9 / 547 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     0.0156 MB global | peer msg (min/avg/max): 0.01 / 0.82 / 1.35 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=9 cells=512 dofs=15625 dofs_per_rank=1953.1 op=update comm_bytes=15608 comm_MB=0.015608 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=3.381950e-05 min_rank=1 avg_time_s=3.493529e-05 max_time_s=3.556790e-05 max_rank=2 best_max_s=3.469120e-05 agg_BW_GBps=0.4388
+PHALOX P=8 cycle=9 cells=512 dofs=15625 dofs_per_rank=1953.1 op=compress comm_bytes=15608 comm_MB=0.015608 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=4.017080e-05 min_rank=7 avg_time_s=4.096119e-05 max_time_s=4.184400e-05 max_rank=4 best_max_s=4.043230e-05 agg_BW_GBps=0.3730
+PHALOX P=8 cycle=9 cells=512 dofs=15625 dofs_per_rank=1953.1 op=roundtrip comm_bytes=31216 comm_MB=0.031216 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=8.136260e-05 min_rank=0 avg_time_s=8.232180e-05 max_time_s=8.296670e-05 max_rank=4 best_max_s=8.235450e-05 agg_BW_GBps=0.3762
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+cells dofs  ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+  512 15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+
+
+Cycle 10
+  Number of cells: 1024 | Number of DoFs: 30625 | DoFs/rank: 3828.1
+  Setup wall time:         0.0248 s
+  Owned DoFs (min/avg/max):  3456 / 3828.1 / 4225
+  Ghost DoFs (min/avg/max):  0 [p0] / 396.9 / 769 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 396.9 / 871 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     0.0254 MB global | peer msg (min/avg/max): 0.01 / 1.34 / 2.60 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=10 cells=1024 dofs=30625 dofs_per_rank=3828.1 op=update comm_bytes=25400 comm_MB=0.025400 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=3.238270e-05 min_rank=1 avg_time_s=3.279114e-05 max_time_s=3.310510e-05 max_rank=0 best_max_s=3.293280e-05 agg_BW_GBps=0.7673
+PHALOX P=8 cycle=10 cells=1024 dofs=30625 dofs_per_rank=3828.1 op=compress comm_bytes=25400 comm_MB=0.025400 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=3.852260e-05 min_rank=5 avg_time_s=3.969788e-05 max_time_s=4.097440e-05 max_rank=2 best_max_s=4.096630e-05 agg_BW_GBps=0.6199
+PHALOX P=8 cycle=10 cells=1024 dofs=30625 dofs_per_rank=3828.1 op=roundtrip comm_bytes=50800 comm_MB=0.050800 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=7.944980e-05 min_rank=0 avg_time_s=8.008521e-05 max_time_s=8.060210e-05 max_rank=6 best_max_s=8.042580e-05 agg_BW_GBps=0.6303
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+cells dofs  ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+  512 15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+ 1024 30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+
+
+Cycle 11
+  Number of cells: 2048 | Number of DoFs: 60025 | DoFs/rank: 7503.1
+  Setup wall time:         0.0265 s
+  Owned DoFs (min/avg/max):  6912 / 7503.1 / 8125
+  Ghost DoFs (min/avg/max):  0 [p0] / 621.9 / 1213 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 621.9 / 1339 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     0.0398 MB global | peer msg (min/avg/max): 0.01 / 2.09 / 5.00 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=11 cells=2048 dofs=60025 dofs_per_rank=7503.1 op=update comm_bytes=39800 comm_MB=0.039800 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=3.433950e-05 min_rank=1 avg_time_s=3.467316e-05 max_time_s=3.504480e-05 max_rank=0 best_max_s=3.460800e-05 agg_BW_GBps=1.1357
+PHALOX P=8 cycle=11 cells=2048 dofs=60025 dofs_per_rank=7503.1 op=compress comm_bytes=39800 comm_MB=0.039800 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=4.141220e-05 min_rank=7 avg_time_s=4.242553e-05 max_time_s=4.376980e-05 max_rank=4 best_max_s=4.354840e-05 agg_BW_GBps=0.9093
+PHALOX P=8 cycle=11 cells=2048 dofs=60025 dofs_per_rank=7503.1 op=roundtrip comm_bytes=79600 comm_MB=0.079600 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=8.568190e-05 min_rank=0 avg_time_s=8.651116e-05 max_time_s=8.735010e-05 max_rank=6 best_max_s=8.672800e-05 agg_BW_GBps=0.9113
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+cells dofs  ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+  512 15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+ 1024 30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+ 2048 60025     621.9   2.38   2.38   0.040 3.504e-05  4.377e-05   8.735e-05      1.14        0.91         0.91 
+
+
+Cycle 12
+  Number of cells: 4096 | Number of DoFs: 117649 | DoFs/rank: 14706.1
+  Setup wall time:         0.0326 s
+  Owned DoFs (min/avg/max):  13824 / 14706.1 / 15625
+  Ghost DoFs (min/avg/max):  0 [p0] / 918.9 / 1801 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 918.9 / 1951 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     0.0588 MB global | peer msg (min/avg/max): 0.01 / 3.10 / 5.00 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=12 cells=4096 dofs=117649 dofs_per_rank=14706.1 op=update comm_bytes=58808 comm_MB=0.058808 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=3.904060e-05 min_rank=1 avg_time_s=3.984114e-05 max_time_s=4.041620e-05 max_rank=0 best_max_s=3.973500e-05 agg_BW_GBps=1.4551
+PHALOX P=8 cycle=12 cells=4096 dofs=117649 dofs_per_rank=14706.1 op=compress comm_bytes=58808 comm_MB=0.058808 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=4.460640e-05 min_rank=7 avg_time_s=4.601374e-05 max_time_s=4.750300e-05 max_rank=0 best_max_s=4.688070e-05 agg_BW_GBps=1.2380
+PHALOX P=8 cycle=12 cells=4096 dofs=117649 dofs_per_rank=14706.1 op=roundtrip comm_bytes=117616 comm_MB=0.117616 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=9.291100e-05 min_rank=1 avg_time_s=9.334191e-05 max_time_s=9.399600e-05 max_rank=4 best_max_s=9.383580e-05 agg_BW_GBps=1.2513
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+cells  dofs  ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+  512  15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+ 1024  30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+ 2048  60025     621.9   2.38   2.38   0.040 3.504e-05  4.377e-05   8.735e-05      1.14        0.91         0.91 
+ 4096 117649     918.9   2.38   2.38   0.059 4.042e-05  4.750e-05   9.400e-05      1.46        1.24         1.25 
+
+
+Cycle 13
+  Number of cells: 8192 | Number of DoFs: 232897 | DoFs/rank: 29112.1
+  Setup wall time:         0.0351 s
+  Owned DoFs (min/avg/max):  27648 / 29112.1 / 30625
+  Ghost DoFs (min/avg/max):  0 [p0] / 1512.9 / 2977 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 1512.9 / 3175 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     0.0968 MB global | peer msg (min/avg/max): 0.01 / 5.10 / 9.80 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=13 cells=8192 dofs=232897 dofs_per_rank=29112.1 op=update comm_bytes=96824 comm_MB=0.096824 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=3.948550e-05 min_rank=1 avg_time_s=4.030306e-05 max_time_s=4.087520e-05 max_rank=0 best_max_s=4.074290e-05 agg_BW_GBps=2.3688
+PHALOX P=8 cycle=13 cells=8192 dofs=232897 dofs_per_rank=29112.1 op=compress comm_bytes=96824 comm_MB=0.096824 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=4.598510e-05 min_rank=3 avg_time_s=4.716074e-05 max_time_s=4.850690e-05 max_rank=4 best_max_s=4.756410e-05 agg_BW_GBps=1.9961
+PHALOX P=8 cycle=13 cells=8192 dofs=232897 dofs_per_rank=29112.1 op=roundtrip comm_bytes=193648 comm_MB=0.193648 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=9.341990e-05 min_rank=7 avg_time_s=9.390961e-05 max_time_s=9.470840e-05 max_rank=4 best_max_s=9.416130e-05 agg_BW_GBps=2.0447
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+cells  dofs  ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+  512  15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+ 1024  30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+ 2048  60025     621.9   2.38   2.38   0.040 3.504e-05  4.377e-05   8.735e-05      1.14        0.91         0.91 
+ 4096 117649     918.9   2.38   2.38   0.059 4.042e-05  4.750e-05   9.400e-05      1.46        1.24         1.25 
+ 8192 232897    1512.9   2.38   2.38   0.097 4.088e-05  4.851e-05   9.471e-05      2.37        2.00         2.04 
+
+
+Cycle 14
+  Number of cells: 16384 | Number of DoFs: 461041 | DoFs/rank: 57630.1
+  Setup wall time:         0.0423 s
+  Owned DoFs (min/avg/max):  55296 / 57630.1 / 60025
+  Ghost DoFs (min/avg/max):  0 [p0] / 2394.9 / 4729 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 2394.9 / 4975 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     0.1533 MB global | peer msg (min/avg/max): 0.01 / 8.07 / 19.21 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=14 cells=16384 dofs=461041 dofs_per_rank=57630.1 op=update comm_bytes=153272 comm_MB=0.153272 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=4.106850e-05 min_rank=1 avg_time_s=4.161157e-05 max_time_s=4.224380e-05 max_rank=0 best_max_s=4.206950e-05 agg_BW_GBps=3.6283
+PHALOX P=8 cycle=14 cells=16384 dofs=461041 dofs_per_rank=57630.1 op=compress comm_bytes=153272 comm_MB=0.153272 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=4.560540e-05 min_rank=3 avg_time_s=4.680880e-05 max_time_s=4.826550e-05 max_rank=4 best_max_s=4.769240e-05 agg_BW_GBps=3.1756
+PHALOX P=8 cycle=14 cells=16384 dofs=461041 dofs_per_rank=57630.1 op=roundtrip comm_bytes=306544 comm_MB=0.306544 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=9.516930e-05 min_rank=7 avg_time_s=9.565572e-05 max_time_s=9.642770e-05 max_rank=4 best_max_s=9.599890e-05 agg_BW_GBps=3.1790
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+cells  dofs  ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+  512  15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+ 1024  30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+ 2048  60025     621.9   2.38   2.38   0.040 3.504e-05  4.377e-05   8.735e-05      1.14        0.91         0.91 
+ 4096 117649     918.9   2.38   2.38   0.059 4.042e-05  4.750e-05   9.400e-05      1.46        1.24         1.25 
+ 8192 232897    1512.9   2.38   2.38   0.097 4.088e-05  4.851e-05   9.471e-05      2.37        2.00         2.04 
+16384 461041    2394.9   2.38   2.38   0.153 4.224e-05  4.827e-05   9.643e-05      3.63        3.18         3.18 
+
+
+Cycle 15
+  Number of cells: 32768 | Number of DoFs: 912673 | DoFs/rank: 114084.1
+  Setup wall time:         0.0569 s
+  Owned DoFs (min/avg/max):  110592 / 114084.1 / 117649
+  Ghost DoFs (min/avg/max):  0 [p0] / 3564.9 / 7057 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 3564.9 / 7351 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     0.2282 MB global | peer msg (min/avg/max): 0.01 / 12.01 / 19.21 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=15 cells=32768 dofs=912673 dofs_per_rank=114084.1 op=update comm_bytes=228152 comm_MB=0.228152 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=3.999650e-05 min_rank=3 avg_time_s=4.060564e-05 max_time_s=4.118470e-05 max_rank=0 best_max_s=4.105750e-05 agg_BW_GBps=5.5397
+PHALOX P=8 cycle=15 cells=32768 dofs=912673 dofs_per_rank=114084.1 op=compress comm_bytes=228152 comm_MB=0.228152 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=4.649210e-05 min_rank=7 avg_time_s=4.790089e-05 max_time_s=4.903590e-05 max_rank=2 best_max_s=4.854700e-05 agg_BW_GBps=4.6528
+PHALOX P=8 cycle=15 cells=32768 dofs=912673 dofs_per_rank=114084.1 op=roundtrip comm_bytes=456304 comm_MB=0.456304 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=9.583660e-05 min_rank=3 avg_time_s=9.648510e-05 max_time_s=9.734850e-05 max_rank=4 best_max_s=9.718220e-05 agg_BW_GBps=4.6873
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+cells  dofs  ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+  512  15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+ 1024  30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+ 2048  60025     621.9   2.38   2.38   0.040 3.504e-05  4.377e-05   8.735e-05      1.14        0.91         0.91 
+ 4096 117649     918.9   2.38   2.38   0.059 4.042e-05  4.750e-05   9.400e-05      1.46        1.24         1.25 
+ 8192 232897    1512.9   2.38   2.38   0.097 4.088e-05  4.851e-05   9.471e-05      2.37        2.00         2.04 
+16384 461041    2394.9   2.38   2.38   0.153 4.224e-05  4.827e-05   9.643e-05      3.63        3.18         3.18 
+32768 912673    3564.9   2.38   2.38   0.228 4.118e-05  4.904e-05   9.735e-05      5.54        4.65         4.69 
+
+
+Cycle 16
+  Number of cells: 65536 | Number of DoFs: 1815937 | DoFs/rank: 226992.1
+  Setup wall time:         0.0779 s
+  Owned DoFs (min/avg/max):  221184 / 226992.1 / 232897
+  Ghost DoFs (min/avg/max):  0 [p0] / 5904.9 / 11713 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 5904.9 / 12103 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     0.3779 MB global | peer msg (min/avg/max): 0.01 / 19.89 / 38.02 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=16 cells=65536 dofs=1815937 dofs_per_rank=226992.1 op=update comm_bytes=377912 comm_MB=0.377912 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=4.016180e-05 min_rank=1 avg_time_s=4.101028e-05 max_time_s=4.154940e-05 max_rank=4 best_max_s=4.096130e-05 agg_BW_GBps=9.0955
+PHALOX P=8 cycle=16 cells=65536 dofs=1815937 dofs_per_rank=226992.1 op=compress comm_bytes=377912 comm_MB=0.377912 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=4.633580e-05 min_rank=3 avg_time_s=4.815764e-05 max_time_s=4.983650e-05 max_rank=4 best_max_s=4.973430e-05 agg_BW_GBps=7.5830
+PHALOX P=8 cycle=16 cells=65536 dofs=1815937 dofs_per_rank=226992.1 op=roundtrip comm_bytes=755824 comm_MB=0.755824 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=9.624540e-05 min_rank=3 avg_time_s=9.685520e-05 max_time_s=9.806290e-05 max_rank=4 best_max_s=9.779840e-05 agg_BW_GBps=7.7075
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+cells  dofs   ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+  512   15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+ 1024   30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+ 2048   60025     621.9   2.38   2.38   0.040 3.504e-05  4.377e-05   8.735e-05      1.14        0.91         0.91 
+ 4096  117649     918.9   2.38   2.38   0.059 4.042e-05  4.750e-05   9.400e-05      1.46        1.24         1.25 
+ 8192  232897    1512.9   2.38   2.38   0.097 4.088e-05  4.851e-05   9.471e-05      2.37        2.00         2.04 
+16384  461041    2394.9   2.38   2.38   0.153 4.224e-05  4.827e-05   9.643e-05      3.63        3.18         3.18 
+32768  912673    3564.9   2.38   2.38   0.228 4.118e-05  4.904e-05   9.735e-05      5.54        4.65         4.69 
+65536 1815937    5904.9   2.38   2.38   0.378 4.155e-05  4.984e-05   9.806e-05      9.10        7.58         7.71 
+
+
+Cycle 17
+  Number of cells: 131072 | Number of DoFs: 3613153 | DoFs/rank: 451644.1
+  Setup wall time:         0.1176 s
+  Owned DoFs (min/avg/max):  442368 / 451644.1 / 461041
+  Ghost DoFs (min/avg/max):  0 [p0] / 9396.9 / 18673 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 9396.9 / 19159 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     0.6014 MB global | peer msg (min/avg/max): 0.01 / 31.65 / 75.27 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=17 cells=131072 dofs=3613153 dofs_per_rank=451644.1 op=update comm_bytes=601400 comm_MB=0.601400 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=3.983620e-05 min_rank=3 avg_time_s=4.022065e-05 max_time_s=4.078600e-05 max_rank=0 best_max_s=4.049540e-05 agg_BW_GBps=14.7453
+PHALOX P=8 cycle=17 cells=131072 dofs=3613153 dofs_per_rank=451644.1 op=compress comm_bytes=601400 comm_MB=0.601400 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=4.802000e-05 min_rank=7 avg_time_s=4.932766e-05 max_time_s=5.065310e-05 max_rank=4 best_max_s=5.060200e-05 agg_BW_GBps=11.8729
+PHALOX P=8 cycle=17 cells=131072 dofs=3613153 dofs_per_rank=451644.1 op=roundtrip comm_bytes=1202800 comm_MB=1.202800 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=9.697180e-05 min_rank=3 avg_time_s=9.741150e-05 max_time_s=9.829230e-05 max_rank=4 best_max_s=9.745570e-05 agg_BW_GBps=12.2370
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+cells   dofs   ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+   512   15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+  1024   30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+  2048   60025     621.9   2.38   2.38   0.040 3.504e-05  4.377e-05   8.735e-05      1.14        0.91         0.91 
+  4096  117649     918.9   2.38   2.38   0.059 4.042e-05  4.750e-05   9.400e-05      1.46        1.24         1.25 
+  8192  232897    1512.9   2.38   2.38   0.097 4.088e-05  4.851e-05   9.471e-05      2.37        2.00         2.04 
+ 16384  461041    2394.9   2.38   2.38   0.153 4.224e-05  4.827e-05   9.643e-05      3.63        3.18         3.18 
+ 32768  912673    3564.9   2.38   2.38   0.228 4.118e-05  4.904e-05   9.735e-05      5.54        4.65         4.69 
+ 65536 1815937    5904.9   2.38   2.38   0.378 4.155e-05  4.984e-05   9.806e-05      9.10        7.58         7.71 
+131072 3613153    9396.9   2.38   2.38   0.601 4.079e-05  5.065e-05   9.829e-05     14.75       11.87        12.24 
+
+
+Cycle 18
+  Number of cells: 262144 | Number of DoFs: 7189057 | DoFs/rank: 898632.1
+  Setup wall time:         0.1884 s
+  Owned DoFs (min/avg/max):  884736 / 898632.1 / 912673
+  Ghost DoFs (min/avg/max):  0 [p0] / 14040.9 / 27937 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 14040.9 / 28519 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     0.8986 MB global | peer msg (min/avg/max): 0.01 / 47.30 / 75.27 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=18 cells=262144 dofs=7189057 dofs_per_rank=898632.1 op=update comm_bytes=898616 comm_MB=0.898616 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=4.289600e-05 min_rank=1 avg_time_s=4.356775e-05 max_time_s=4.418460e-05 max_rank=0 best_max_s=4.364950e-05 agg_BW_GBps=20.3378
+PHALOX P=8 cycle=18 cells=262144 dofs=7189057 dofs_per_rank=898632.1 op=compress comm_bytes=898616 comm_MB=0.898616 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=4.869530e-05 min_rank=3 avg_time_s=5.001009e-05 max_time_s=5.149770e-05 max_rank=0 best_max_s=5.107090e-05 agg_BW_GBps=17.4496
+PHALOX P=8 cycle=18 cells=262144 dofs=7189057 dofs_per_rank=898632.1 op=roundtrip comm_bytes=1797232 comm_MB=1.797232 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=1.012511e-04 min_rank=3 avg_time_s=1.019444e-04 max_time_s=1.027470e-04 max_rank=2 best_max_s=1.014625e-04 agg_BW_GBps=17.4918
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+cells   dofs   ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+   512   15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+  1024   30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+  2048   60025     621.9   2.38   2.38   0.040 3.504e-05  4.377e-05   8.735e-05      1.14        0.91         0.91 
+  4096  117649     918.9   2.38   2.38   0.059 4.042e-05  4.750e-05   9.400e-05      1.46        1.24         1.25 
+  8192  232897    1512.9   2.38   2.38   0.097 4.088e-05  4.851e-05   9.471e-05      2.37        2.00         2.04 
+ 16384  461041    2394.9   2.38   2.38   0.153 4.224e-05  4.827e-05   9.643e-05      3.63        3.18         3.18 
+ 32768  912673    3564.9   2.38   2.38   0.228 4.118e-05  4.904e-05   9.735e-05      5.54        4.65         4.69 
+ 65536 1815937    5904.9   2.38   2.38   0.378 4.155e-05  4.984e-05   9.806e-05      9.10        7.58         7.71 
+131072 3613153    9396.9   2.38   2.38   0.601 4.079e-05  5.065e-05   9.829e-05     14.75       11.87        12.24 
+262144 7189057   14040.9   2.38   2.38   0.899 4.418e-05  5.150e-05   1.027e-04     20.34       17.45        17.49 
+
+
+Cycle 19
+  Number of cells: 524288 | Number of DoFs: 14340865 | DoFs/rank: 1792608.1
+  Setup wall time:         0.3416 s
+  Owned DoFs (min/avg/max):  1769472 / 1792608.1 / 1815937
+  Ghost DoFs (min/avg/max):  0 [p0] / 23328.9 / 46465 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 23328.9 / 47239 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     1.4930 MB global | peer msg (min/avg/max): 0.01 / 78.58 / 149.77 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=19 cells=524288 dofs=14340865 dofs_per_rank=1792608.1 op=update comm_bytes=1493048 comm_MB=1.493048 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=4.517250e-05 min_rank=1 avg_time_s=4.598618e-05 max_time_s=4.673550e-05 max_rank=0 best_max_s=4.649710e-05 agg_BW_GBps=31.9468
+PHALOX P=8 cycle=19 cells=524288 dofs=14340865 dofs_per_rank=1792608.1 op=compress comm_bytes=1493048 comm_MB=1.493048 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=5.275310e-05 min_rank=7 avg_time_s=5.376474e-05 max_time_s=5.510580e-05 max_rank=0 best_max_s=5.493740e-05 agg_BW_GBps=27.0942
+PHALOX P=8 cycle=19 cells=524288 dofs=14340865 dofs_per_rank=1792608.1 op=roundtrip comm_bytes=2986096 comm_MB=2.986096 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=1.045886e-04 min_rank=3 avg_time_s=1.051525e-04 max_time_s=1.062037e-04 max_rank=4 best_max_s=1.061506e-04 agg_BW_GBps=28.1167
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+cells    dofs   ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+   512    15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+  1024    30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+  2048    60025     621.9   2.38   2.38   0.040 3.504e-05  4.377e-05   8.735e-05      1.14        0.91         0.91 
+  4096   117649     918.9   2.38   2.38   0.059 4.042e-05  4.750e-05   9.400e-05      1.46        1.24         1.25 
+  8192   232897    1512.9   2.38   2.38   0.097 4.088e-05  4.851e-05   9.471e-05      2.37        2.00         2.04 
+ 16384   461041    2394.9   2.38   2.38   0.153 4.224e-05  4.827e-05   9.643e-05      3.63        3.18         3.18 
+ 32768   912673    3564.9   2.38   2.38   0.228 4.118e-05  4.904e-05   9.735e-05      5.54        4.65         4.69 
+ 65536  1815937    5904.9   2.38   2.38   0.378 4.155e-05  4.984e-05   9.806e-05      9.10        7.58         7.71 
+131072  3613153    9396.9   2.38   2.38   0.601 4.079e-05  5.065e-05   9.829e-05     14.75       11.87        12.24 
+262144  7189057   14040.9   2.38   2.38   0.899 4.418e-05  5.150e-05   1.027e-04     20.34       17.45        17.49 
+524288 14340865   23328.9   2.38   2.38   1.493 4.674e-05  5.511e-05   1.062e-04     31.95       27.09        28.12 
+
+
+Cycle 20
+  Number of cells: 1048576 | Number of DoFs: 28607425 | DoFs/rank: 3575928.1
+  Setup wall time:         0.6366 s
+  Owned DoFs (min/avg/max):  3538944 / 3575928.1 / 3613153
+  Ghost DoFs (min/avg/max):  0 [p0] / 37224.9 / 74209 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 37224.9 / 75175 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     2.3824 MB global | peer msg (min/avg/max): 0.01 / 125.39 / 297.99 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=20 cells=1048576 dofs=28607425 dofs_per_rank=3575928.1 op=update comm_bytes=2382392 comm_MB=2.382392 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=4.774350e-05 min_rank=3 avg_time_s=4.852337e-05 max_time_s=4.911720e-05 max_rank=0 best_max_s=4.888870e-05 agg_BW_GBps=48.5042
+PHALOX P=8 cycle=20 cells=1048576 dofs=28607425 dofs_per_rank=3575928.1 op=compress comm_bytes=2382392 comm_MB=2.382392 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=5.782200e-05 min_rank=7 avg_time_s=5.919030e-05 max_time_s=6.111040e-05 max_rank=0 best_max_s=6.028570e-05 agg_BW_GBps=38.9851
+PHALOX P=8 cycle=20 cells=1048576 dofs=28607425 dofs_per_rank=3575928.1 op=roundtrip comm_bytes=4764784 comm_MB=4.764784 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=1.127273e-04 min_rank=3 avg_time_s=1.134611e-04 max_time_s=1.146500e-04 max_rank=4 best_max_s=1.138755e-04 agg_BW_GBps=41.5594
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+ cells    dofs   ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+    512    15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+   1024    30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+   2048    60025     621.9   2.38   2.38   0.040 3.504e-05  4.377e-05   8.735e-05      1.14        0.91         0.91 
+   4096   117649     918.9   2.38   2.38   0.059 4.042e-05  4.750e-05   9.400e-05      1.46        1.24         1.25 
+   8192   232897    1512.9   2.38   2.38   0.097 4.088e-05  4.851e-05   9.471e-05      2.37        2.00         2.04 
+  16384   461041    2394.9   2.38   2.38   0.153 4.224e-05  4.827e-05   9.643e-05      3.63        3.18         3.18 
+  32768   912673    3564.9   2.38   2.38   0.228 4.118e-05  4.904e-05   9.735e-05      5.54        4.65         4.69 
+  65536  1815937    5904.9   2.38   2.38   0.378 4.155e-05  4.984e-05   9.806e-05      9.10        7.58         7.71 
+ 131072  3613153    9396.9   2.38   2.38   0.601 4.079e-05  5.065e-05   9.829e-05     14.75       11.87        12.24 
+ 262144  7189057   14040.9   2.38   2.38   0.899 4.418e-05  5.150e-05   1.027e-04     20.34       17.45        17.49 
+ 524288 14340865   23328.9   2.38   2.38   1.493 4.674e-05  5.511e-05   1.062e-04     31.95       27.09        28.12 
+1048576 28607425   37224.9   2.38   2.38   2.382 4.912e-05  6.111e-05   1.146e-04     48.50       38.99        41.56 
+
+
+Cycle 21
+  Number of cells: 2097152 | Number of DoFs: 57066625 | DoFs/rank: 7133328.1
+  Setup wall time:         1.2193 s
+  Owned DoFs (min/avg/max):  7077888 / 7133328.1 / 7189057
+  Ghost DoFs (min/avg/max):  0 [p0] / 55728.9 / 111169 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 55728.9 / 112327 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     3.5666 MB global | peer msg (min/avg/max): 0.01 / 187.72 / 297.99 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=21 cells=2097152 dofs=57066625 dofs_per_rank=7133328.1 op=update comm_bytes=3566648 comm_MB=3.566648 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=5.323410e-05 min_rank=3 avg_time_s=5.439611e-05 max_time_s=5.545140e-05 max_rank=0 best_max_s=5.444640e-05 agg_BW_GBps=64.3203
+PHALOX P=8 cycle=21 cells=2097152 dofs=57066625 dofs_per_rank=7133328.1 op=compress comm_bytes=3566648 comm_MB=3.566648 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=6.644270e-05 min_rank=7 avg_time_s=6.848726e-05 max_time_s=7.073300e-05 max_rank=0 best_max_s=7.054960e-05 agg_BW_GBps=50.4241
+PHALOX P=8 cycle=21 cells=2097152 dofs=57066625 dofs_per_rank=7133328.1 op=roundtrip comm_bytes=7133296 comm_MB=7.133296 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=1.245162e-04 min_rank=3 avg_time_s=1.259107e-04 max_time_s=1.270651e-04 max_rank=4 best_max_s=1.262745e-04 agg_BW_GBps=56.1389
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+ cells    dofs   ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+    512    15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+   1024    30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+   2048    60025     621.9   2.38   2.38   0.040 3.504e-05  4.377e-05   8.735e-05      1.14        0.91         0.91 
+   4096   117649     918.9   2.38   2.38   0.059 4.042e-05  4.750e-05   9.400e-05      1.46        1.24         1.25 
+   8192   232897    1512.9   2.38   2.38   0.097 4.088e-05  4.851e-05   9.471e-05      2.37        2.00         2.04 
+  16384   461041    2394.9   2.38   2.38   0.153 4.224e-05  4.827e-05   9.643e-05      3.63        3.18         3.18 
+  32768   912673    3564.9   2.38   2.38   0.228 4.118e-05  4.904e-05   9.735e-05      5.54        4.65         4.69 
+  65536  1815937    5904.9   2.38   2.38   0.378 4.155e-05  4.984e-05   9.806e-05      9.10        7.58         7.71 
+ 131072  3613153    9396.9   2.38   2.38   0.601 4.079e-05  5.065e-05   9.829e-05     14.75       11.87        12.24 
+ 262144  7189057   14040.9   2.38   2.38   0.899 4.418e-05  5.150e-05   1.027e-04     20.34       17.45        17.49 
+ 524288 14340865   23328.9   2.38   2.38   1.493 4.674e-05  5.511e-05   1.062e-04     31.95       27.09        28.12 
+1048576 28607425   37224.9   2.38   2.38   2.382 4.912e-05  6.111e-05   1.146e-04     48.50       38.99        41.56 
+2097152 57066625   55728.9   2.38   2.38   3.567 5.545e-05  7.073e-05   1.271e-04     64.32       50.42        56.14 
+
+
+Cycle 22
+  Number of cells: 4194304 | Number of DoFs: 113985025 | DoFs/rank: 14248128.1
+  Setup wall time:         2.3958 s
+  Owned DoFs (min/avg/max):  14155776 / 14248128.1 / 14340865
+  Ghost DoFs (min/avg/max):  0 [p0] / 92736.9 / 185089 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 92736.9 / 186631 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     5.9352 MB global | peer msg (min/avg/max): 0.01 / 312.38 / 594.44 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=22 cells=4194304 dofs=113985025 dofs_per_rank=14248128.1 op=update comm_bytes=5935160 comm_MB=5.935160 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=6.518930e-05 min_rank=6 avg_time_s=6.569725e-05 max_time_s=6.617520e-05 max_rank=5 best_max_s=6.544370e-05 agg_BW_GBps=89.6886
+PHALOX P=8 cycle=22 cells=4194304 dofs=113985025 dofs_per_rank=14248128.1 op=compress comm_bytes=5935160 comm_MB=5.935160 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=7.679370e-05 min_rank=3 avg_time_s=8.003074e-05 max_time_s=8.326220e-05 max_rank=4 best_max_s=8.301380e-05 agg_BW_GBps=71.2828
+PHALOX P=8 cycle=22 cells=4194304 dofs=113985025 dofs_per_rank=14248128.1 op=roundtrip comm_bytes=11870320 comm_MB=11.870320 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=1.470819e-04 min_rank=3 avg_time_s=1.490923e-04 max_time_s=1.512138e-04 max_rank=4 best_max_s=1.495787e-04 agg_BW_GBps=78.5002
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+ cells    dofs    ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+    512     15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+   1024     30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+   2048     60025     621.9   2.38   2.38   0.040 3.504e-05  4.377e-05   8.735e-05      1.14        0.91         0.91 
+   4096    117649     918.9   2.38   2.38   0.059 4.042e-05  4.750e-05   9.400e-05      1.46        1.24         1.25 
+   8192    232897    1512.9   2.38   2.38   0.097 4.088e-05  4.851e-05   9.471e-05      2.37        2.00         2.04 
+  16384    461041    2394.9   2.38   2.38   0.153 4.224e-05  4.827e-05   9.643e-05      3.63        3.18         3.18 
+  32768    912673    3564.9   2.38   2.38   0.228 4.118e-05  4.904e-05   9.735e-05      5.54        4.65         4.69 
+  65536   1815937    5904.9   2.38   2.38   0.378 4.155e-05  4.984e-05   9.806e-05      9.10        7.58         7.71 
+ 131072   3613153    9396.9   2.38   2.38   0.601 4.079e-05  5.065e-05   9.829e-05     14.75       11.87        12.24 
+ 262144   7189057   14040.9   2.38   2.38   0.899 4.418e-05  5.150e-05   1.027e-04     20.34       17.45        17.49 
+ 524288  14340865   23328.9   2.38   2.38   1.493 4.674e-05  5.511e-05   1.062e-04     31.95       27.09        28.12 
+1048576  28607425   37224.9   2.38   2.38   2.382 4.912e-05  6.111e-05   1.146e-04     48.50       38.99        41.56 
+2097152  57066625   55728.9   2.38   2.38   3.567 5.545e-05  7.073e-05   1.271e-04     64.32       50.42        56.14 
+4194304 113985025   92736.9   2.38   2.38   5.935 6.618e-05  8.326e-05   1.512e-04     89.69       71.28        78.50 
+
+
+Cycle 23
+  Number of cells: 8388608 | Number of DoFs: 227673985 | DoFs/rank: 28459248.1
+  Setup wall time:         4.6482 s
+  Owned DoFs (min/avg/max):  28311552 / 28459248.1 / 28607425
+  Ghost DoFs (min/avg/max):  0 [p0] / 148176.9 / 295873 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 148176.9 / 297799 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     9.4833 MB global | peer msg (min/avg/max): 0.01 / 499.12 / 1185.80 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=23 cells=8388608 dofs=227673985 dofs_per_rank=28459248.1 op=update comm_bytes=9483320 comm_MB=9.483320 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=8.008510e-05 min_rank=6 avg_time_s=8.165476e-05 max_time_s=8.249880e-05 max_rank=0 best_max_s=8.219720e-05 agg_BW_GBps=114.9510
+PHALOX P=8 cycle=23 cells=8388608 dofs=227673985 dofs_per_rank=28459248.1 op=compress comm_bytes=9483320 comm_MB=9.483320 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=1.059612e-04 min_rank=7 avg_time_s=1.106430e-04 max_time_s=1.165477e-04 max_rank=0 best_max_s=1.163213e-04 agg_BW_GBps=81.3686
+PHALOX P=8 cycle=23 cells=8388608 dofs=227673985 dofs_per_rank=28459248.1 op=roundtrip comm_bytes=18966640 comm_MB=18.966640 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=1.884239e-04 min_rank=3 avg_time_s=1.914056e-04 max_time_s=1.948383e-04 max_rank=0 best_max_s=1.939496e-04 agg_BW_GBps=97.3455
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+ cells    dofs    ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+    512     15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+   1024     30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+   2048     60025     621.9   2.38   2.38   0.040 3.504e-05  4.377e-05   8.735e-05      1.14        0.91         0.91 
+   4096    117649     918.9   2.38   2.38   0.059 4.042e-05  4.750e-05   9.400e-05      1.46        1.24         1.25 
+   8192    232897    1512.9   2.38   2.38   0.097 4.088e-05  4.851e-05   9.471e-05      2.37        2.00         2.04 
+  16384    461041    2394.9   2.38   2.38   0.153 4.224e-05  4.827e-05   9.643e-05      3.63        3.18         3.18 
+  32768    912673    3564.9   2.38   2.38   0.228 4.118e-05  4.904e-05   9.735e-05      5.54        4.65         4.69 
+  65536   1815937    5904.9   2.38   2.38   0.378 4.155e-05  4.984e-05   9.806e-05      9.10        7.58         7.71 
+ 131072   3613153    9396.9   2.38   2.38   0.601 4.079e-05  5.065e-05   9.829e-05     14.75       11.87        12.24 
+ 262144   7189057   14040.9   2.38   2.38   0.899 4.418e-05  5.150e-05   1.027e-04     20.34       17.45        17.49 
+ 524288  14340865   23328.9   2.38   2.38   1.493 4.674e-05  5.511e-05   1.062e-04     31.95       27.09        28.12 
+1048576  28607425   37224.9   2.38   2.38   2.382 4.912e-05  6.111e-05   1.146e-04     48.50       38.99        41.56 
+2097152  57066625   55728.9   2.38   2.38   3.567 5.545e-05  7.073e-05   1.271e-04     64.32       50.42        56.14 
+4194304 113985025   92736.9   2.38   2.38   5.935 6.618e-05  8.326e-05   1.512e-04     89.69       71.28        78.50 
+8388608 227673985  148176.9   2.38   2.38   9.483 8.250e-05  1.165e-04   1.948e-04    114.95       81.37        97.35 
+
+
+Cycle 24
+  Number of cells: 16777216 | Number of DoFs: 454756609 | DoFs/rank: 56844576.1
+  Setup wall time:         9.1454 s
+  Owned DoFs (min/avg/max):  56623104 / 56844576.1 / 57066625
+  Ghost DoFs (min/avg/max):  0 [p0] / 222048.9 / 443521 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 222048.9 / 445831 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     14.2111 MB global | peer msg (min/avg/max): 0.01 / 747.95 / 1185.80 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=24 cells=16777216 dofs=454756609 dofs_per_rank=56844576.1 op=update comm_bytes=14211128 comm_MB=14.211128 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=1.069431e-04 min_rank=2 avg_time_s=1.088801e-04 max_time_s=1.100070e-04 max_rank=6 best_max_s=1.096644e-04 agg_BW_GBps=129.1839
+PHALOX P=8 cycle=24 cells=16777216 dofs=454756609 dofs_per_rank=56844576.1 op=compress comm_bytes=14211128 comm_MB=14.211128 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=1.445039e-04 min_rank=7 avg_time_s=1.522735e-04 max_time_s=1.618885e-04 max_rank=0 best_max_s=1.607955e-04 agg_BW_GBps=87.7834
+PHALOX P=8 cycle=24 cells=16777216 dofs=454756609 dofs_per_rank=56844576.1 op=roundtrip comm_bytes=28422256 comm_MB=28.422256 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=2.566440e-04 min_rank=7 avg_time_s=2.627909e-04 max_time_s=2.683307e-04 max_rank=0 best_max_s=2.683166e-04 agg_BW_GBps=105.9225
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+ cells     dofs    ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+     512     15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+    1024     30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+    2048     60025     621.9   2.38   2.38   0.040 3.504e-05  4.377e-05   8.735e-05      1.14        0.91         0.91 
+    4096    117649     918.9   2.38   2.38   0.059 4.042e-05  4.750e-05   9.400e-05      1.46        1.24         1.25 
+    8192    232897    1512.9   2.38   2.38   0.097 4.088e-05  4.851e-05   9.471e-05      2.37        2.00         2.04 
+   16384    461041    2394.9   2.38   2.38   0.153 4.224e-05  4.827e-05   9.643e-05      3.63        3.18         3.18 
+   32768    912673    3564.9   2.38   2.38   0.228 4.118e-05  4.904e-05   9.735e-05      5.54        4.65         4.69 
+   65536   1815937    5904.9   2.38   2.38   0.378 4.155e-05  4.984e-05   9.806e-05      9.10        7.58         7.71 
+  131072   3613153    9396.9   2.38   2.38   0.601 4.079e-05  5.065e-05   9.829e-05     14.75       11.87        12.24 
+  262144   7189057   14040.9   2.38   2.38   0.899 4.418e-05  5.150e-05   1.027e-04     20.34       17.45        17.49 
+  524288  14340865   23328.9   2.38   2.38   1.493 4.674e-05  5.511e-05   1.062e-04     31.95       27.09        28.12 
+ 1048576  28607425   37224.9   2.38   2.38   2.382 4.912e-05  6.111e-05   1.146e-04     48.50       38.99        41.56 
+ 2097152  57066625   55728.9   2.38   2.38   3.567 5.545e-05  7.073e-05   1.271e-04     64.32       50.42        56.14 
+ 4194304 113985025   92736.9   2.38   2.38   5.935 6.618e-05  8.326e-05   1.512e-04     89.69       71.28        78.50 
+ 8388608 227673985  148176.9   2.38   2.38   9.483 8.250e-05  1.165e-04   1.948e-04    114.95       81.37        97.35 
+16777216 454756609  222048.9   2.38   2.38  14.211 1.100e-04  1.619e-04   2.683e-04    129.18       87.78       105.92 
+
+
+Cycle 25
+  Number of cells: 33554432 | Number of DoFs: 908921857 | DoFs/rank: 113615232.1
+  Setup wall time:         18.8659 s
+  Owned DoFs (min/avg/max):  113246208 / 113615232.1 / 113985025
+  Ghost DoFs (min/avg/max):  0 [p0] / 369792.9 / 738817 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 369792.9 / 741895 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     23.6667 MB global | peer msg (min/avg/max): 0.01 / 1245.62 / 2368.52 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=25 cells=33554432 dofs=908921857 dofs_per_rank=113615232.1 op=update comm_bytes=23666744 comm_MB=23.666744 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=1.659314e-04 min_rank=2 avg_time_s=1.679861e-04 max_time_s=1.692287e-04 max_rank=4 best_max_s=1.680114e-04 agg_BW_GBps=139.8507
+PHALOX P=8 cycle=25 cells=33554432 dofs=908921857 dofs_per_rank=113615232.1 op=compress comm_bytes=23666744 comm_MB=23.666744 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=2.338248e-04 min_rank=5 avg_time_s=2.418943e-04 max_time_s=2.553125e-04 max_rank=0 best_max_s=2.546572e-04 agg_BW_GBps=92.6972
+PHALOX P=8 cycle=25 cells=33554432 dofs=908921857 dofs_per_rank=113615232.1 op=roundtrip comm_bytes=47333488 comm_MB=47.333488 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=3.918318e-04 min_rank=3 avg_time_s=3.994783e-04 max_time_s=4.081826e-04 max_rank=0 best_max_s=4.080974e-04 agg_BW_GBps=115.9616
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+ cells     dofs    ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+     512     15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+    1024     30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+    2048     60025     621.9   2.38   2.38   0.040 3.504e-05  4.377e-05   8.735e-05      1.14        0.91         0.91 
+    4096    117649     918.9   2.38   2.38   0.059 4.042e-05  4.750e-05   9.400e-05      1.46        1.24         1.25 
+    8192    232897    1512.9   2.38   2.38   0.097 4.088e-05  4.851e-05   9.471e-05      2.37        2.00         2.04 
+   16384    461041    2394.9   2.38   2.38   0.153 4.224e-05  4.827e-05   9.643e-05      3.63        3.18         3.18 
+   32768    912673    3564.9   2.38   2.38   0.228 4.118e-05  4.904e-05   9.735e-05      5.54        4.65         4.69 
+   65536   1815937    5904.9   2.38   2.38   0.378 4.155e-05  4.984e-05   9.806e-05      9.10        7.58         7.71 
+  131072   3613153    9396.9   2.38   2.38   0.601 4.079e-05  5.065e-05   9.829e-05     14.75       11.87        12.24 
+  262144   7189057   14040.9   2.38   2.38   0.899 4.418e-05  5.150e-05   1.027e-04     20.34       17.45        17.49 
+  524288  14340865   23328.9   2.38   2.38   1.493 4.674e-05  5.511e-05   1.062e-04     31.95       27.09        28.12 
+ 1048576  28607425   37224.9   2.38   2.38   2.382 4.912e-05  6.111e-05   1.146e-04     48.50       38.99        41.56 
+ 2097152  57066625   55728.9   2.38   2.38   3.567 5.545e-05  7.073e-05   1.271e-04     64.32       50.42        56.14 
+ 4194304 113985025   92736.9   2.38   2.38   5.935 6.618e-05  8.326e-05   1.512e-04     89.69       71.28        78.50 
+ 8388608 227673985  148176.9   2.38   2.38   9.483 8.250e-05  1.165e-04   1.948e-04    114.95       81.37        97.35 
+16777216 454756609  222048.9   2.38   2.38  14.211 1.100e-04  1.619e-04   2.683e-04    129.18       87.78       105.92 
+33554432 908921857  369792.9   2.38   2.38  23.667 1.692e-04  2.553e-04   4.082e-04    139.85       92.70       115.96 
+
+
+Cycle 26
+  Number of cells: 67108864 | Number of DoFs: 1816661761 | DoFs/rank: 227082720.1
+  Setup wall time:         37.4035 s
+  Owned DoFs (min/avg/max):  226492416 / 227082720.1 / 227673985
+  Ghost DoFs (min/avg/max):  0 [p0] / 591264.9 / 1181569 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 591264.9 / 1185415 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     37.8410 MB global | peer msg (min/avg/max): 0.01 / 1991.63 / 4730.89 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=26 cells=67108864 dofs=1816661761 dofs_per_rank=227082720.1 op=update comm_bytes=37840952 comm_MB=37.840952 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=2.416259e-04 min_rank=3 avg_time_s=2.469980e-04 max_time_s=2.501465e-04 max_rank=4 best_max_s=2.497757e-04 agg_BW_GBps=151.2752
+PHALOX P=8 cycle=26 cells=67108864 dofs=1816661761 dofs_per_rank=227082720.1 op=compress comm_bytes=37840952 comm_MB=37.840952 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=3.572929e-04 min_rank=6 avg_time_s=3.696239e-04 max_time_s=3.899020e-04 max_rank=0 best_max_s=3.882499e-04 agg_BW_GBps=97.0525
+PHALOX P=8 cycle=26 cells=67108864 dofs=1816661761 dofs_per_rank=227082720.1 op=roundtrip comm_bytes=75681904 comm_MB=75.681904 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=5.953881e-04 min_rank=3 avg_time_s=6.072155e-04 max_time_s=6.212191e-04 max_rank=0 best_max_s=6.211540e-04 agg_BW_GBps=121.8280
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+ cells      dofs    ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+     512      15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+    1024      30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+    2048      60025     621.9   2.38   2.38   0.040 3.504e-05  4.377e-05   8.735e-05      1.14        0.91         0.91 
+    4096     117649     918.9   2.38   2.38   0.059 4.042e-05  4.750e-05   9.400e-05      1.46        1.24         1.25 
+    8192     232897    1512.9   2.38   2.38   0.097 4.088e-05  4.851e-05   9.471e-05      2.37        2.00         2.04 
+   16384     461041    2394.9   2.38   2.38   0.153 4.224e-05  4.827e-05   9.643e-05      3.63        3.18         3.18 
+   32768     912673    3564.9   2.38   2.38   0.228 4.118e-05  4.904e-05   9.735e-05      5.54        4.65         4.69 
+   65536    1815937    5904.9   2.38   2.38   0.378 4.155e-05  4.984e-05   9.806e-05      9.10        7.58         7.71 
+  131072    3613153    9396.9   2.38   2.38   0.601 4.079e-05  5.065e-05   9.829e-05     14.75       11.87        12.24 
+  262144    7189057   14040.9   2.38   2.38   0.899 4.418e-05  5.150e-05   1.027e-04     20.34       17.45        17.49 
+  524288   14340865   23328.9   2.38   2.38   1.493 4.674e-05  5.511e-05   1.062e-04     31.95       27.09        28.12 
+ 1048576   28607425   37224.9   2.38   2.38   2.382 4.912e-05  6.111e-05   1.146e-04     48.50       38.99        41.56 
+ 2097152   57066625   55728.9   2.38   2.38   3.567 5.545e-05  7.073e-05   1.271e-04     64.32       50.42        56.14 
+ 4194304  113985025   92736.9   2.38   2.38   5.935 6.618e-05  8.326e-05   1.512e-04     89.69       71.28        78.50 
+ 8388608  227673985  148176.9   2.38   2.38   9.483 8.250e-05  1.165e-04   1.948e-04    114.95       81.37        97.35 
+16777216  454756609  222048.9   2.38   2.38  14.211 1.100e-04  1.619e-04   2.683e-04    129.18       87.78       105.92 
+33554432  908921857  369792.9   2.38   2.38  23.667 1.692e-04  2.553e-04   4.082e-04    139.85       92.70       115.96 
+67108864 1816661761  591264.9   2.38   2.38  37.841 2.501e-04  3.899e-04   6.212e-04    151.28       97.05       121.83 
+
+
+Cycle 27
+  Number of cells: 134217728 | Number of DoFs: 3630961153 | DoFs/rank: 453870144.1
+  Setup wall time:         74.0084 s
+  Owned DoFs (min/avg/max):  452984832 / 453870144.1 / 454756609
+  Ghost DoFs (min/avg/max):  0 [p0] / 886464.9 / 1771777 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 886464.9 / 1776391 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     56.7338 MB global | peer msg (min/avg/max): 0.01 / 2985.99 / 4730.89 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=27 cells=134217728 dofs=3630961153 dofs_per_rank=453870144.1 op=update comm_bytes=56733752 comm_MB=56.733752 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=3.715075e-04 min_rank=3 avg_time_s=3.785518e-04 max_time_s=3.817062e-04 max_rank=4 best_max_s=3.815670e-04 agg_BW_GBps=148.6320
+PHALOX P=8 cycle=27 cells=134217728 dofs=3630961153 dofs_per_rank=453870144.1 op=compress comm_bytes=56733752 comm_MB=56.733752 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=5.269655e-04 min_rank=7 avg_time_s=5.466714e-04 max_time_s=5.786907e-04 max_rank=0 best_max_s=5.783892e-04 agg_BW_GBps=98.0381
+PHALOX P=8 cycle=27 cells=134217728 dofs=3630961153 dofs_per_rank=453870144.1 op=roundtrip comm_bytes=113467504 comm_MB=113.467504 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=8.790173e-04 min_rank=3 avg_time_s=9.028932e-04 max_time_s=9.216298e-04 max_rank=0 best_max_s=9.204998e-04 agg_BW_GBps=123.1161
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+  cells      dofs    ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+      512      15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+     1024      30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+     2048      60025     621.9   2.38   2.38   0.040 3.504e-05  4.377e-05   8.735e-05      1.14        0.91         0.91 
+     4096     117649     918.9   2.38   2.38   0.059 4.042e-05  4.750e-05   9.400e-05      1.46        1.24         1.25 
+     8192     232897    1512.9   2.38   2.38   0.097 4.088e-05  4.851e-05   9.471e-05      2.37        2.00         2.04 
+    16384     461041    2394.9   2.38   2.38   0.153 4.224e-05  4.827e-05   9.643e-05      3.63        3.18         3.18 
+    32768     912673    3564.9   2.38   2.38   0.228 4.118e-05  4.904e-05   9.735e-05      5.54        4.65         4.69 
+    65536    1815937    5904.9   2.38   2.38   0.378 4.155e-05  4.984e-05   9.806e-05      9.10        7.58         7.71 
+   131072    3613153    9396.9   2.38   2.38   0.601 4.079e-05  5.065e-05   9.829e-05     14.75       11.87        12.24 
+   262144    7189057   14040.9   2.38   2.38   0.899 4.418e-05  5.150e-05   1.027e-04     20.34       17.45        17.49 
+   524288   14340865   23328.9   2.38   2.38   1.493 4.674e-05  5.511e-05   1.062e-04     31.95       27.09        28.12 
+  1048576   28607425   37224.9   2.38   2.38   2.382 4.912e-05  6.111e-05   1.146e-04     48.50       38.99        41.56 
+  2097152   57066625   55728.9   2.38   2.38   3.567 5.545e-05  7.073e-05   1.271e-04     64.32       50.42        56.14 
+  4194304  113985025   92736.9   2.38   2.38   5.935 6.618e-05  8.326e-05   1.512e-04     89.69       71.28        78.50 
+  8388608  227673985  148176.9   2.38   2.38   9.483 8.250e-05  1.165e-04   1.948e-04    114.95       81.37        97.35 
+ 16777216  454756609  222048.9   2.38   2.38  14.211 1.100e-04  1.619e-04   2.683e-04    129.18       87.78       105.92 
+ 33554432  908921857  369792.9   2.38   2.38  23.667 1.692e-04  2.553e-04   4.082e-04    139.85       92.70       115.96 
+ 67108864 1816661761  591264.9   2.38   2.38  37.841 2.501e-04  3.899e-04   6.212e-04    151.28       97.05       121.83 
+134217728 3630961153  886464.9   2.38   2.38  56.734 3.817e-04  5.787e-04   9.216e-04    148.63       98.04       123.12 
+
+
+Cycle 28
+  Number of cells: 268435456 | Number of DoFs: 7259559937 | DoFs/rank: 907444992.1
+  Setup wall time:         148.1736 s
+  Owned DoFs (min/avg/max):  905969664 / 907444992.1 / 908921857
+  Ghost DoFs (min/avg/max):  0 [p0] / 1476864.9 / 2952193 [p7]
+  Import DoFs (min/avg/max): 0 [p7] / 1476864.9 / 2958343 [p0]
+  Neighbors (min/avg/max):   0 / 2.38 / 7 (recv) | 0 / 2.38 / 7 (send)
+  One-way halo volume:     94.5194 MB global | peer msg (min/avg/max): 0.01 / 4974.70 / 9455.62 kB
+  Verification (pre):       PASS (update_ghost_values + compress(add) exact)
+  Verification (post):       PASS (update_ghost_values + compress(add) exact)
+PHALOX P=8 cycle=28 cells=268435456 dofs=7259559937 dofs_per_rank=907444992.1 op=update comm_bytes=94519352 comm_MB=94.519352 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=5.781167e-04 min_rank=0 avg_time_s=5.933131e-04 max_time_s=5.989572e-04 max_rank=4 best_max_s=5.986706e-04 agg_BW_GBps=157.8065
+PHALOX P=8 cycle=28 cells=268435456 dofs=7259559937 dofs_per_rank=907444992.1 op=compress comm_bytes=94519352 comm_MB=94.519352 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=8.782031e-04 min_rank=7 avg_time_s=9.123270e-04 max_time_s=9.584816e-04 max_rank=0 best_max_s=9.560078e-04 agg_BW_GBps=98.6136
+PHALOX P=8 cycle=28 cells=268435456 dofs=7259559937 dofs_per_rank=907444992.1 op=roundtrip comm_bytes=189038704 comm_MB=189.038704 recv_neigh_avg=2.38 send_neigh_avg=2.38 min_time_s=1.388595e-03 min_rank=3 avg_time_s=1.420515e-03 max_time_s=1.457561e-03 max_rank=0 best_max_s=1.456782e-03 agg_BW_GBps=129.6952
+
+Summary (median-of-reps max-rank duration [s], SI MB & GB/s):
+  cells      dofs    ghost_avg recv_n send_n comm_MB update_s  compress_s roundtrip_s update_BW compress_BW roundtrip_BW 
+      512      15625     243.9   2.38   2.38   0.016 3.557e-05  4.184e-05   8.297e-05      0.44        0.37         0.38 
+     1024      30625     396.9   2.38   2.38   0.025 3.311e-05  4.097e-05   8.060e-05      0.77        0.62         0.63 
+     2048      60025     621.9   2.38   2.38   0.040 3.504e-05  4.377e-05   8.735e-05      1.14        0.91         0.91 
+     4096     117649     918.9   2.38   2.38   0.059 4.042e-05  4.750e-05   9.400e-05      1.46        1.24         1.25 
+     8192     232897    1512.9   2.38   2.38   0.097 4.088e-05  4.851e-05   9.471e-05      2.37        2.00         2.04 
+    16384     461041    2394.9   2.38   2.38   0.153 4.224e-05  4.827e-05   9.643e-05      3.63        3.18         3.18 
+    32768     912673    3564.9   2.38   2.38   0.228 4.118e-05  4.904e-05   9.735e-05      5.54        4.65         4.69 
+    65536    1815937    5904.9   2.38   2.38   0.378 4.155e-05  4.984e-05   9.806e-05      9.10        7.58         7.71 
+   131072    3613153    9396.9   2.38   2.38   0.601 4.079e-05  5.065e-05   9.829e-05     14.75       11.87        12.24 
+   262144    7189057   14040.9   2.38   2.38   0.899 4.418e-05  5.150e-05   1.027e-04     20.34       17.45        17.49 
+   524288   14340865   23328.9   2.38   2.38   1.493 4.674e-05  5.511e-05   1.062e-04     31.95       27.09        28.12 
+  1048576   28607425   37224.9   2.38   2.38   2.382 4.912e-05  6.111e-05   1.146e-04     48.50       38.99        41.56 
+  2097152   57066625   55728.9   2.38   2.38   3.567 5.545e-05  7.073e-05   1.271e-04     64.32       50.42        56.14 
+  4194304  113985025   92736.9   2.38   2.38   5.935 6.618e-05  8.326e-05   1.512e-04     89.69       71.28        78.50 
+  8388608  227673985  148176.9   2.38   2.38   9.483 8.250e-05  1.165e-04   1.948e-04    114.95       81.37        97.35 
+ 16777216  454756609  222048.9   2.38   2.38  14.211 1.100e-04  1.619e-04   2.683e-04    129.18       87.78       105.92 
+ 33554432  908921857  369792.9   2.38   2.38  23.667 1.692e-04  2.553e-04   4.082e-04    139.85       92.70       115.96 
+ 67108864 1816661761  591264.9   2.38   2.38  37.841 2.501e-04  3.899e-04   6.212e-04    151.28       97.05       121.83 
+134217728 3630961153  886464.9   2.38   2.38  56.734 3.817e-04  5.787e-04   9.216e-04    148.63       98.04       123.12 
+268435456 7259559937 1476864.9   2.38   2.38  94.519 5.990e-04  9.585e-04   1.458e-03    157.81       98.61       129.70 
+
+
+Cycle 29

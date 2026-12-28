@@ -1,0 +1,527 @@
+Settings of parameters:
+  Benchmark:               BP4 (Vector 3D Poisson (QGauss, Dirichlet u=0))
+  Number of MPI ranks:     8
+  CPU threads / rank:      16
+  Polynomial degree:       1
+  Precision:               fp64
+  CG solver:               dealii::SolverCG
+  Overlap comm/comp:       true (3-color)
+  deal.II device MPI:      enabled
+  Minimum / Maximum DoFs:  10000 / 100000000000
+  CG runs / MV runs:       2 / 2
+
+Testing BP4 — FESystem<3>[FE_Q<3>(1)^3] (fp64)
+No. of GPUs: 8
+Cycle 12
+  Number of cells: 4096 |   Number of DoFs: 14739
+     DoFs and constraint set up  (CPU/wall) 0.018601s/0.143714s
+     Setup matrices   (CPU/wall) 0.096032s/0.0470509s
+     Compute rhs   (CPU/wall) 0.212805s/0.0621031s
+Total setup time: 0.252868
+
+
+        Host RSS [MB]:            464.547 [p6] 466.94 469.059 [p4]
+        Operator GPU views [MB]:  0.68224
+
+Time solve CG              0.195648
+Time solve CG              0.0134894
+Explicit relative residual ||b - Ax||/||b||: 2.58567e-10
+matvec time fp64 0.000194889 [p7] 0.000195021 0.000195251 [p4] DoFs/s: 9.43592e+06
+matvec time fp64 0.000156895 [p3] 0.000156996 0.000157201 [p4] DoFs/s: 1.17199e+07
+Best timings for ndof = 14739   mv 0.000157201    CG total 0.0134894   CG per iter. 0.000562057
+
+cells dofs   matvec   CG_tot_time CG_time/iters cg_its cg_reduction explicit_res 
+ 4096 14739 1.572e-04   1.349e-02     5.621e-04     24    3.986e-01     2.59e-10 
+
+
+Cycle 13
+  Number of cells: 8192 |   Number of DoFs: 28611
+     DoFs and constraint set up  (CPU/wall) 0.003511s/0.0286767s
+     Setup matrices   (CPU/wall) 0.087253s/0.0322872s
+     Compute rhs   (CPU/wall) 0.10941s/0.0303366s
+Total setup time: 0.0913006
+
+
+        Host RSS [MB]:            563.773 [p7] 565.44 567.289 [p1]
+        Operator GPU views [MB]:  1.36348
+
+Time solve CG              0.186499
+Time solve CG              0.0136616
+Explicit relative residual ||b - Ax||/||b||: 9.07122e-10
+matvec time fp64 0.000194953 [p7] 0.000195101 0.000195282 [p4] DoFs/s: 1.83139e+07
+matvec time fp64 0.000165811 [p3] 0.000165953 0.000166145 [p4] DoFs/s: 2.15257e+07
+Best timings for ndof = 28611   mv 0.000166145    CG total 0.0136616   CG per iter. 0.000359517
+
+cells dofs   matvec   CG_tot_time CG_time/iters cg_its cg_reduction explicit_res 
+ 4096 14739 1.572e-04   1.349e-02     5.621e-04     24    3.986e-01     2.59e-10 
+ 8192 28611 1.661e-04   1.366e-02     3.595e-04     38    5.782e-01     9.07e-10 
+
+
+Cycle 14
+  Number of cells: 16384 |   Number of DoFs: 55539
+     DoFs and constraint set up  (CPU/wall) 0.010201s/0.0306384s
+     Setup matrices   (CPU/wall) 0.091778s/0.0302249s
+     Compute rhs   (CPU/wall) 0.129801s/0.0360469s
+Total setup time: 0.0969102
+
+
+        Host RSS [MB]:            563.773 [p7] 565.94 568.289 [p1]
+        Operator GPU views [MB]:  2.72515
+
+Time solve CG              0.180693
+Time solve CG              0.0145046
+Explicit relative residual ||b - Ax||/||b||: 6.03321e-10
+matvec time fp64 0.000178851 [p2] 0.000179011 0.000179123 [p5] DoFs/s: 3.87577e+07
+matvec time fp64 0.000157039 [p1] 0.000157137 0.000157307 [p2] DoFs/s: 4.41328e+07
+Best timings for ndof = 55539   mv 0.000157307    CG total 0.0145046   CG per iter. 0.000322325
+
+cells dofs   matvec   CG_tot_time CG_time/iters cg_its cg_reduction explicit_res 
+ 4096 14739 1.572e-04   1.349e-02     5.621e-04     24    3.986e-01     2.59e-10 
+ 8192 28611 1.661e-04   1.366e-02     3.595e-04     38    5.782e-01     9.07e-10 
+16384 55539 1.573e-04   1.450e-02     3.223e-04     45    6.239e-01     6.03e-10 
+
+
+Cycle 15
+  Number of cells: 32768 |   Number of DoFs: 107811
+     DoFs and constraint set up  (CPU/wall) 0.014084s/0.0316708s
+     Setup matrices   (CPU/wall) 0.115147s/0.0453468s
+     Compute rhs   (CPU/wall) 0.122301s/0.0329639s
+Total setup time: 0.109982
+
+
+        Host RSS [MB]:            561.91 [p7] 566.575 568.32 [p4]
+        Operator GPU views [MB]:  5.44692
+
+Time solve CG              0.20506
+Time solve CG              0.0192973
+Explicit relative residual ||b - Ax||/||b||: 5.59841e-10
+matvec time fp64 0.000215712 [p0] 0.000215957 0.000216298 [p4] DoFs/s: 6.23045e+07
+matvec time fp64 0.0002049 [p0] 0.000205145 0.000205466 [p4] DoFs/s: 6.55892e+07
+Best timings for ndof = 107811   mv 0.000205466    CG total 0.0192973   CG per iter. 0.000393822
+
+cells  dofs   matvec   CG_tot_time CG_time/iters cg_its cg_reduction explicit_res 
+ 4096  14739 1.572e-04   1.349e-02     5.621e-04     24    3.986e-01     2.59e-10 
+ 8192  28611 1.661e-04   1.366e-02     3.595e-04     38    5.782e-01     9.07e-10 
+16384  55539 1.573e-04   1.450e-02     3.223e-04     45    6.239e-01     6.03e-10 
+32768 107811 2.055e-04   1.930e-02     3.938e-04     49    6.474e-01     5.60e-10 
+
+
+Cycle 16
+  Number of cells: 65536 |   Number of DoFs: 212355
+     DoFs and constraint set up  (CPU/wall) 0.024322s/0.034811s
+     Setup matrices   (CPU/wall) 0.191433s/0.0598326s
+     Compute rhs   (CPU/wall) 0.483791s/0.132398s
+Total setup time: 0.227041
+
+
+        Host RSS [MB]:            569.891 [p2] 571.261 573.457 [p1]
+        Operator GPU views [MB]:  10.8905
+
+Time solve CG              0.173352
+Time solve CG              0.024129
+Explicit relative residual ||b - Ax||/||b||: 9.92514e-10
+matvec time fp64 0.000224976 [p7] 0.000225141 0.000225419 [p2] DoFs/s: 1.17756e+08
+matvec time fp64 0.000212503 [p1] 0.000212775 0.000213027 [p4] DoFs/s: 1.24606e+08
+Best timings for ndof = 212355   mv 0.000213027    CG total 0.024129   CG per iter. 0.000313364
+
+cells  dofs   matvec   CG_tot_time CG_time/iters cg_its cg_reduction explicit_res 
+ 4096  14739 1.572e-04   1.349e-02     5.621e-04     24    3.986e-01     2.59e-10 
+ 8192  28611 1.661e-04   1.366e-02     3.595e-04     38    5.782e-01     9.07e-10 
+16384  55539 1.573e-04   1.450e-02     3.223e-04     45    6.239e-01     6.03e-10 
+32768 107811 2.055e-04   1.930e-02     3.938e-04     49    6.474e-01     5.60e-10 
+65536 212355 2.130e-04   2.413e-02     3.134e-04     77    7.640e-01     9.93e-10 
+
+
+Cycle 17
+  Number of cells: 131072 |   Number of DoFs: 418275
+     DoFs and constraint set up  (CPU/wall) 0.019172s/0.0401456s
+     Setup matrices   (CPU/wall) 0.299084s/0.0934136s
+     Compute rhs   (CPU/wall) 0.408732s/0.121105s
+Total setup time: 0.254665
+
+
+        Host RSS [MB]:            574.906 [p7] 578.386 579.891 [p2]
+        Operator GPU views [MB]:  21.7744
+
+Time solve CG              0.208797
+Time solve CG              0.0379748
+Explicit relative residual ||b - Ax||/||b||: 6.66823e-10
+matvec time fp64 0.000297486 [p2] 0.000297731 0.000298209 [p5] DoFs/s: 1.75328e+08
+matvec time fp64 0.000252704 [p2] 0.000252948 0.000253342 [p5] DoFs/s: 2.06378e+08
+Best timings for ndof = 418275   mv 0.000253342    CG total 0.0379748   CG per iter. 0.000417306
+
+cells   dofs   matvec   CG_tot_time CG_time/iters cg_its cg_reduction explicit_res 
+  4096  14739 1.572e-04   1.349e-02     5.621e-04     24    3.986e-01     2.59e-10 
+  8192  28611 1.661e-04   1.366e-02     3.595e-04     38    5.782e-01     9.07e-10 
+ 16384  55539 1.573e-04   1.450e-02     3.223e-04     45    6.239e-01     6.03e-10 
+ 32768 107811 2.055e-04   1.930e-02     3.938e-04     49    6.474e-01     5.60e-10 
+ 65536 212355 2.130e-04   2.413e-02     3.134e-04     77    7.640e-01     9.93e-10 
+131072 418275 2.533e-04   3.797e-02     4.173e-04     91    7.928e-01     6.67e-10 
+
+
+Cycle 18
+  Number of cells: 262144 |   Number of DoFs: 823875
+     DoFs and constraint set up  (CPU/wall) 0.03545s/0.0482666s
+     Setup matrices   (CPU/wall) 0.415532s/0.143196s
+     Compute rhs   (CPU/wall) 0.805577s/0.231941s
+Total setup time: 0.423403
+
+
+        Host RSS [MB]:            592.16 [p2] 593.822 595.277 [p4]
+        Operator GPU views [MB]:  43.5363
+
+Time solve CG              0.227315
+Time solve CG              0.0458546
+Explicit relative residual ||b - Ax||/||b||: 7.52605e-10
+matvec time fp64 0.000411294 [p5] 0.000411818 0.000412537 [p6] DoFs/s: 2.49636e+08
+matvec time fp64 0.000402738 [p1] 0.000403244 0.000404076 [p6] DoFs/s: 2.54864e+08
+Best timings for ndof = 823875   mv 0.000404076    CG total 0.0458546   CG per iter. 0.000472728
+
+cells   dofs   matvec   CG_tot_time CG_time/iters cg_its cg_reduction explicit_res 
+  4096  14739 1.572e-04   1.349e-02     5.621e-04     24    3.986e-01     2.59e-10 
+  8192  28611 1.661e-04   1.366e-02     3.595e-04     38    5.782e-01     9.07e-10 
+ 16384  55539 1.573e-04   1.450e-02     3.223e-04     45    6.239e-01     6.03e-10 
+ 32768 107811 2.055e-04   1.930e-02     3.938e-04     49    6.474e-01     5.60e-10 
+ 65536 212355 2.130e-04   2.413e-02     3.134e-04     77    7.640e-01     9.93e-10 
+131072 418275 2.533e-04   3.797e-02     4.173e-04     91    7.928e-01     6.67e-10 
+262144 823875 4.041e-04   4.585e-02     4.727e-04     97    8.053e-01     7.53e-10 
+
+
+Cycle 19
+  Number of cells: 524288 |   Number of DoFs: 1635075
+     DoFs and constraint set up  (CPU/wall) 0.05578s/0.0644164s
+     Setup matrices   (CPU/wall) 0.859552s/0.292682s
+     Compute rhs   (CPU/wall) 0.841842s/0.270974s
+Total setup time: 0.628073
+
+
+        Host RSS [MB]:            622.402 [p6] 623.984 626.176 [p4]
+        Operator GPU views [MB]:  87.0601
+
+Time solve CG              0.256309
+Time solve CG              0.100624
+Explicit relative residual ||b - Ax||/||b||: 9.50508e-10
+matvec time fp64 0.000556858 [p5] 0.000557844 0.00055884 [p2] DoFs/s: 3.6573e+08
+matvec time fp64 0.000549383 [p4] 0.000550067 0.000550881 [p1] DoFs/s: 3.71014e+08
+Best timings for ndof = 1635075   mv 0.000550881    CG total 0.100624   CG per iter. 0.000640919
+
+cells   dofs    matvec   CG_tot_time CG_time/iters cg_its cg_reduction explicit_res 
+  4096   14739 1.572e-04   1.349e-02     5.621e-04     24    3.986e-01     2.59e-10 
+  8192   28611 1.661e-04   1.366e-02     3.595e-04     38    5.782e-01     9.07e-10 
+ 16384   55539 1.573e-04   1.450e-02     3.223e-04     45    6.239e-01     6.03e-10 
+ 32768  107811 2.055e-04   1.930e-02     3.938e-04     49    6.474e-01     5.60e-10 
+ 65536  212355 2.130e-04   2.413e-02     3.134e-04     77    7.640e-01     9.93e-10 
+131072  418275 2.533e-04   3.797e-02     4.173e-04     91    7.928e-01     6.67e-10 
+262144  823875 4.041e-04   4.585e-02     4.727e-04     97    8.053e-01     7.53e-10 
+524288 1635075 5.509e-04   1.006e-01     6.409e-04    157    8.761e-01     9.51e-10 
+
+
+Cycle 20
+  Number of cells: 1048576 |   Number of DoFs: 3244995
+     DoFs and constraint set up  (CPU/wall) 0.077632s/0.0954079s
+     Setup matrices   (CPU/wall) 1.33802s/0.479094s
+     Compute rhs   (CPU/wall) 0.988304s/0.324126s
+Total setup time: 0.898629
+
+
+        Host RSS [MB]:            681.828 [p5] 684.581 686.668 [p4]
+        Operator GPU views [MB]:  174.096
+
+Time solve CG              0.329823
+Time solve CG              0.178889
+Explicit relative residual ||b - Ax||/||b||: 9.27933e-10
+matvec time fp64 0.000891867 [p4] 0.000893811 0.000895318 [p3] DoFs/s: 4.5305e+08
+matvec time fp64 0.000863065 [p4] 0.000865023 0.000866592 [p3] DoFs/s: 4.68068e+08
+Best timings for ndof = 3244995   mv 0.000866592    CG total 0.178889   CG per iter. 0.000993828
+
+ cells   dofs    matvec   CG_tot_time CG_time/iters cg_its cg_reduction explicit_res 
+   4096   14739 1.572e-04   1.349e-02     5.621e-04     24    3.986e-01     2.59e-10 
+   8192   28611 1.661e-04   1.366e-02     3.595e-04     38    5.782e-01     9.07e-10 
+  16384   55539 1.573e-04   1.450e-02     3.223e-04     45    6.239e-01     6.03e-10 
+  32768  107811 2.055e-04   1.930e-02     3.938e-04     49    6.474e-01     5.60e-10 
+  65536  212355 2.130e-04   2.413e-02     3.134e-04     77    7.640e-01     9.93e-10 
+ 131072  418275 2.533e-04   3.797e-02     4.173e-04     91    7.928e-01     6.67e-10 
+ 262144  823875 4.041e-04   4.585e-02     4.727e-04     97    8.053e-01     7.53e-10 
+ 524288 1635075 5.509e-04   1.006e-01     6.409e-04    157    8.761e-01     9.51e-10 
+1048576 3244995 8.666e-04   1.789e-01     9.938e-04    180    8.909e-01     9.28e-10 
+
+
+Cycle 21
+  Number of cells: 2097152 |   Number of DoFs: 6440067
+     DoFs and constraint set up  (CPU/wall) 0.139351s/0.156573s
+     Setup matrices   (CPU/wall) 2.1546s/0.911305s
+     Compute rhs   (CPU/wall) 1.16591s/0.570025s
+Total setup time: 1.6379
+
+
+        Host RSS [MB]:            797.977 [p5] 802.272 804.996 [p1]
+        Operator GPU views [MB]:  348.143
+
+Time solve CG              0.441603
+Time solve CG              0.345799
+Explicit relative residual ||b - Ax||/||b||: 9.18528e-10
+matvec time fp64 0.00164212 [p3] 0.00164267 0.00164586 [p0] DoFs/s: 4.89111e+08
+matvec time fp64 0.00160848 [p3] 0.00160896 0.00161209 [p0] DoFs/s: 4.99356e+08
+Best timings for ndof = 6440067   mv 0.00161209    CG total 0.345799   CG per iter. 0.00178247
+
+ cells   dofs    matvec   CG_tot_time CG_time/iters cg_its cg_reduction explicit_res 
+   4096   14739 1.572e-04   1.349e-02     5.621e-04     24    3.986e-01     2.59e-10 
+   8192   28611 1.661e-04   1.366e-02     3.595e-04     38    5.782e-01     9.07e-10 
+  16384   55539 1.573e-04   1.450e-02     3.223e-04     45    6.239e-01     6.03e-10 
+  32768  107811 2.055e-04   1.930e-02     3.938e-04     49    6.474e-01     5.60e-10 
+  65536  212355 2.130e-04   2.413e-02     3.134e-04     77    7.640e-01     9.93e-10 
+ 131072  418275 2.533e-04   3.797e-02     4.173e-04     91    7.928e-01     6.67e-10 
+ 262144  823875 4.041e-04   4.585e-02     4.727e-04     97    8.053e-01     7.53e-10 
+ 524288 1635075 5.509e-04   1.006e-01     6.409e-04    157    8.761e-01     9.51e-10 
+1048576 3244995 8.666e-04   1.789e-01     9.938e-04    180    8.909e-01     9.28e-10 
+2097152 6440067 1.612e-03   3.458e-01     1.782e-03    194    8.983e-01     9.19e-10 
+
+
+Cycle 22
+  Number of cells: 4194304 |   Number of DoFs: 12830211
+     DoFs and constraint set up  (CPU/wall) 0.260222s/0.301205s
+     Setup matrices   (CPU/wall) 2.64656s/1.46072s
+     Compute rhs   (CPU/wall) 1.73928s/0.989987s
+Total setup time: 2.75191
+
+
+        Host RSS [MB]:            930.723 [p4] 979.331 1009.13 [p6]
+        Operator GPU views [MB]:  696.237
+
+Time solve CG              1.14943
+Time solve CG              1.06416
+Explicit relative residual ||b - Ax||/||b||: 8.76054e-10
+matvec time fp64 0.0031855 [p3] 0.00321059 0.00324318 [p4] DoFs/s: 4.94508e+08
+matvec time fp64 0.00308444 [p2] 0.00310765 0.00314216 [p4] DoFs/s: 5.10406e+08
+Best timings for ndof = 12830211   mv 0.00314216    CG total 1.06416   CG per iter. 0.00335697
+
+ cells    dofs    matvec   CG_tot_time CG_time/iters cg_its cg_reduction explicit_res 
+   4096    14739 1.572e-04   1.349e-02     5.621e-04     24    3.986e-01     2.59e-10 
+   8192    28611 1.661e-04   1.366e-02     3.595e-04     38    5.782e-01     9.07e-10 
+  16384    55539 1.573e-04   1.450e-02     3.223e-04     45    6.239e-01     6.03e-10 
+  32768   107811 2.055e-04   1.930e-02     3.938e-04     49    6.474e-01     5.60e-10 
+  65536   212355 2.130e-04   2.413e-02     3.134e-04     77    7.640e-01     9.93e-10 
+ 131072   418275 2.533e-04   3.797e-02     4.173e-04     91    7.928e-01     6.67e-10 
+ 262144   823875 4.041e-04   4.585e-02     4.727e-04     97    8.053e-01     7.53e-10 
+ 524288  1635075 5.509e-04   1.006e-01     6.409e-04    157    8.761e-01     9.51e-10 
+1048576  3244995 8.666e-04   1.789e-01     9.938e-04    180    8.909e-01     9.28e-10 
+2097152  6440067 1.612e-03   3.458e-01     1.782e-03    194    8.983e-01     9.19e-10 
+4194304 12830211 3.142e-03   1.064e+00     3.357e-03    317    9.363e-01     8.76e-10 
+
+
+Cycle 23
+  Number of cells: 8388608 |   Number of DoFs: 25560963
+     DoFs and constraint set up  (CPU/wall) 0.512316s/0.569477s
+     Setup matrices   (CPU/wall) 3.48219s/2.65285s
+     Compute rhs   (CPU/wall) 2.50447s/1.66188s
+Total setup time: 4.88421
+
+
+        Host RSS [MB]:            1298.16 [p3] 1304.86 1313.89 [p1]
+        Operator GPU views [MB]:  1392.38
+
+Time solve CG              2.36772
+Time solve CG              2.31326
+Explicit relative residual ||b - Ax||/||b||: 9.39014e-10
+matvec time fp64 0.00619584 [p3] 0.00624084 0.00631454 [p5] DoFs/s: 5.05994e+08
+matvec time fp64 0.00615076 [p2] 0.00619468 0.0062684 [p5] DoFs/s: 5.09719e+08
+Best timings for ndof = 25560963   mv 0.0062684    CG total 2.31326   CG per iter. 0.00655315
+
+ cells    dofs    matvec   CG_tot_time CG_time/iters cg_its cg_reduction explicit_res 
+   4096    14739 1.572e-04   1.349e-02     5.621e-04     24    3.986e-01     2.59e-10 
+   8192    28611 1.661e-04   1.366e-02     3.595e-04     38    5.782e-01     9.07e-10 
+  16384    55539 1.573e-04   1.450e-02     3.223e-04     45    6.239e-01     6.03e-10 
+  32768   107811 2.055e-04   1.930e-02     3.938e-04     49    6.474e-01     5.60e-10 
+  65536   212355 2.130e-04   2.413e-02     3.134e-04     77    7.640e-01     9.93e-10 
+ 131072   418275 2.533e-04   3.797e-02     4.173e-04     91    7.928e-01     6.67e-10 
+ 262144   823875 4.041e-04   4.585e-02     4.727e-04     97    8.053e-01     7.53e-10 
+ 524288  1635075 5.509e-04   1.006e-01     6.409e-04    157    8.761e-01     9.51e-10 
+1048576  3244995 8.666e-04   1.789e-01     9.938e-04    180    8.909e-01     9.28e-10 
+2097152  6440067 1.612e-03   3.458e-01     1.782e-03    194    8.983e-01     9.19e-10 
+4194304 12830211 3.142e-03   1.064e+00     3.357e-03    317    9.363e-01     8.76e-10 
+8388608 25560963 6.268e-03   2.313e+00     6.553e-03    353    9.428e-01     9.39e-10 
+
+
+Cycle 24
+  Number of cells: 16777216 |   Number of DoFs: 50923779
+     DoFs and constraint set up  (CPU/wall) 0.958575s/1.09888s
+     Setup matrices   (CPU/wall) 5.26166s/4.82324s
+     Compute rhs   (CPU/wall) 3.82668s/3.20212s
+Total setup time: 9.12425
+
+
+        Host RSS [MB]:            1912.76 [p6] 1929.97 1945.15 [p0]
+        Operator GPU views [MB]:  2784.57
+
+Time solve CG              5.16626
+Time solve CG              5.09799
+Explicit relative residual ||b - Ax||/||b||: 8.81211e-10
+matvec time fp64 0.0122941 [p7] 0.0123277 0.0124177 [p0] DoFs/s: 5.12611e+08
+matvec time fp64 0.0122992 [p7] 0.0123283 0.0124217 [p0] DoFs/s: 5.12449e+08
+Best timings for ndof = 50923779   mv 0.0124177    CG total 5.09799   CG per iter. 0.0130383
+
+ cells     dofs    matvec   CG_tot_time CG_time/iters cg_its cg_reduction explicit_res 
+    4096    14739 1.572e-04   1.349e-02     5.621e-04     24    3.986e-01     2.59e-10 
+    8192    28611 1.661e-04   1.366e-02     3.595e-04     38    5.782e-01     9.07e-10 
+   16384    55539 1.573e-04   1.450e-02     3.223e-04     45    6.239e-01     6.03e-10 
+   32768   107811 2.055e-04   1.930e-02     3.938e-04     49    6.474e-01     5.60e-10 
+   65536   212355 2.130e-04   2.413e-02     3.134e-04     77    7.640e-01     9.93e-10 
+  131072   418275 2.533e-04   3.797e-02     4.173e-04     91    7.928e-01     6.67e-10 
+  262144   823875 4.041e-04   4.585e-02     4.727e-04     97    8.053e-01     7.53e-10 
+  524288  1635075 5.509e-04   1.006e-01     6.409e-04    157    8.761e-01     9.51e-10 
+ 1048576  3244995 8.666e-04   1.789e-01     9.938e-04    180    8.909e-01     9.28e-10 
+ 2097152  6440067 1.612e-03   3.458e-01     1.782e-03    194    8.983e-01     9.19e-10 
+ 4194304 12830211 3.142e-03   1.064e+00     3.357e-03    317    9.363e-01     8.76e-10 
+ 8388608 25560963 6.268e-03   2.313e+00     6.553e-03    353    9.428e-01     9.39e-10 
+16777216 50923779 1.242e-02   5.098e+00     1.304e-02    391    9.481e-01     8.81e-10 
+
+
+Cycle 25
+  Number of cells: 33554432 |   Number of DoFs: 101649411
+     DoFs and constraint set up  (CPU/wall) 1.82441s/2.13908s
+     Setup matrices   (CPU/wall) 8.45103s/8.95579s
+     Compute rhs   (CPU/wall) 7.40907s/6.42833s
+Total setup time: 17.5232
+
+
+        Host RSS [MB]:            3191.77 [p3] 3211.21 3244.31 [p1]
+        Operator GPU views [MB]:  5568.94
+
+Time solve CG              15.724
+Time solve CG              15.8261
+Explicit relative residual ||b - Ax||/||b||: 9.6101e-10
+matvec time fp64 0.0236827 [p6] 0.0238234 0.0239977 [p1] DoFs/s: 5.29474e+08
+matvec time fp64 0.0236893 [p6] 0.0238339 0.024007 [p1] DoFs/s: 5.29269e+08
+Best timings for ndof = 101649411   mv 0.0239977    CG total 15.724   CG per iter. 0.0245687
+
+ cells     dofs     matvec   CG_tot_time CG_time/iters cg_its cg_reduction explicit_res 
+    4096     14739 1.572e-04   1.349e-02     5.621e-04     24    3.986e-01     2.59e-10 
+    8192     28611 1.661e-04   1.366e-02     3.595e-04     38    5.782e-01     9.07e-10 
+   16384     55539 1.573e-04   1.450e-02     3.223e-04     45    6.239e-01     6.03e-10 
+   32768    107811 2.055e-04   1.930e-02     3.938e-04     49    6.474e-01     5.60e-10 
+   65536    212355 2.130e-04   2.413e-02     3.134e-04     77    7.640e-01     9.93e-10 
+  131072    418275 2.533e-04   3.797e-02     4.173e-04     91    7.928e-01     6.67e-10 
+  262144    823875 4.041e-04   4.585e-02     4.727e-04     97    8.053e-01     7.53e-10 
+  524288   1635075 5.509e-04   1.006e-01     6.409e-04    157    8.761e-01     9.51e-10 
+ 1048576   3244995 8.666e-04   1.789e-01     9.938e-04    180    8.909e-01     9.28e-10 
+ 2097152   6440067 1.612e-03   3.458e-01     1.782e-03    194    8.983e-01     9.19e-10 
+ 4194304  12830211 3.142e-03   1.064e+00     3.357e-03    317    9.363e-01     8.76e-10 
+ 8388608  25560963 6.268e-03   2.313e+00     6.553e-03    353    9.428e-01     9.39e-10 
+16777216  50923779 1.242e-02   5.098e+00     1.304e-02    391    9.481e-01     8.81e-10 
+33554432 101649411 2.400e-02   1.572e+01     2.457e-02    640    9.681e-01     9.61e-10 
+
+
+Cycle 26
+  Number of cells: 67108864 |   Number of DoFs: 202903299
+     DoFs and constraint set up  (CPU/wall) 3.50096s/4.13791s
+     Setup matrices   (CPU/wall) 15.2866s/18.0196s
+     Compute rhs   (CPU/wall) 13.3218s/12.3678s
+Total setup time: 34.5253
+
+
+        Host RSS [MB]:            5717.66 [p5] 5742.17 5763.19 [p1]
+        Operator GPU views [MB]:  11137.5
+
+Time solve CG              34.1751
+Time solve CG              34.4557
+Explicit relative residual ||b - Ax||/||b||: 9.72001e-10
+matvec time fp64 0.0468329 [p2] 0.0470167 0.0473962 [p5] DoFs/s: 5.35126e+08
+matvec time fp64 0.0468318 [p6] 0.047009 0.0473795 [p5] DoFs/s: 5.35314e+08
+Best timings for ndof = 202903299   mv 0.0473795    CG total 34.1751   CG per iter. 0.0480662
+
+ cells     dofs     matvec   CG_tot_time CG_time/iters cg_its cg_reduction explicit_res 
+    4096     14739 1.572e-04   1.349e-02     5.621e-04     24    3.986e-01     2.59e-10 
+    8192     28611 1.661e-04   1.366e-02     3.595e-04     38    5.782e-01     9.07e-10 
+   16384     55539 1.573e-04   1.450e-02     3.223e-04     45    6.239e-01     6.03e-10 
+   32768    107811 2.055e-04   1.930e-02     3.938e-04     49    6.474e-01     5.60e-10 
+   65536    212355 2.130e-04   2.413e-02     3.134e-04     77    7.640e-01     9.93e-10 
+  131072    418275 2.533e-04   3.797e-02     4.173e-04     91    7.928e-01     6.67e-10 
+  262144    823875 4.041e-04   4.585e-02     4.727e-04     97    8.053e-01     7.53e-10 
+  524288   1635075 5.509e-04   1.006e-01     6.409e-04    157    8.761e-01     9.51e-10 
+ 1048576   3244995 8.666e-04   1.789e-01     9.938e-04    180    8.909e-01     9.28e-10 
+ 2097152   6440067 1.612e-03   3.458e-01     1.782e-03    194    8.983e-01     9.19e-10 
+ 4194304  12830211 3.142e-03   1.064e+00     3.357e-03    317    9.363e-01     8.76e-10 
+ 8388608  25560963 6.268e-03   2.313e+00     6.553e-03    353    9.428e-01     9.39e-10 
+16777216  50923779 1.242e-02   5.098e+00     1.304e-02    391    9.481e-01     8.81e-10 
+33554432 101649411 2.400e-02   1.572e+01     2.457e-02    640    9.681e-01     9.61e-10 
+67108864 202903299 4.738e-02   3.418e+01     4.807e-02    711    9.712e-01     9.72e-10 
+
+
+Cycle 27
+  Number of cells: 134217728 |   Number of DoFs: 405017091
+     DoFs and constraint set up  (CPU/wall) 6.55999s/7.83447s
+     Setup matrices   (CPU/wall) 27.1406s/36.2251s
+     Compute rhs   (CPU/wall) 25.0388s/24.3168s
+Total setup time: 68.3764
+
+
+        Host RSS [MB]:            10685.1 [p5] 10756.8 10801.9 [p1]
+        Operator GPU views [MB]:  22274.3
+
+Time solve CG              74.9473
+Time solve CG              76.104
+Explicit relative residual ||b - Ax||/||b||: 9.84098e-10
+matvec time fp64 0.0937125 [p7] 0.093877 0.0946448 [p0] DoFs/s: 5.34917e+08
+matvec time fp64 0.0936961 [p7] 0.0938576 0.0946279 [p0] DoFs/s: 5.35013e+08
+Best timings for ndof = 405017091   mv 0.0946279    CG total 74.9473   CG per iter. 0.0959633
+
+  cells     dofs     matvec   CG_tot_time CG_time/iters cg_its cg_reduction explicit_res 
+     4096     14739 1.572e-04   1.349e-02     5.621e-04     24    3.986e-01     2.59e-10 
+     8192     28611 1.661e-04   1.366e-02     3.595e-04     38    5.782e-01     9.07e-10 
+    16384     55539 1.573e-04   1.450e-02     3.223e-04     45    6.239e-01     6.03e-10 
+    32768    107811 2.055e-04   1.930e-02     3.938e-04     49    6.474e-01     5.60e-10 
+    65536    212355 2.130e-04   2.413e-02     3.134e-04     77    7.640e-01     9.93e-10 
+   131072    418275 2.533e-04   3.797e-02     4.173e-04     91    7.928e-01     6.67e-10 
+   262144    823875 4.041e-04   4.585e-02     4.727e-04     97    8.053e-01     7.53e-10 
+   524288   1635075 5.509e-04   1.006e-01     6.409e-04    157    8.761e-01     9.51e-10 
+  1048576   3244995 8.666e-04   1.789e-01     9.938e-04    180    8.909e-01     9.28e-10 
+  2097152   6440067 1.612e-03   3.458e-01     1.782e-03    194    8.983e-01     9.19e-10 
+  4194304  12830211 3.142e-03   1.064e+00     3.357e-03    317    9.363e-01     8.76e-10 
+  8388608  25560963 6.268e-03   2.313e+00     6.553e-03    353    9.428e-01     9.39e-10 
+ 16777216  50923779 1.242e-02   5.098e+00     1.304e-02    391    9.481e-01     8.81e-10 
+ 33554432 101649411 2.400e-02   1.572e+01     2.457e-02    640    9.681e-01     9.61e-10 
+ 67108864 202903299 4.738e-02   3.418e+01     4.807e-02    711    9.712e-01     9.72e-10 
+134217728 405017091 9.463e-02   7.495e+01     9.596e-02    781    9.738e-01     9.84e-10 
+
+
+Cycle 28
+  Number of cells: 268435456 |   Number of DoFs: 809244675
+     DoFs and constraint set up  (CPU/wall) 13.1999s/15.7179s
+     Setup matrices   (CPU/wall) 53.4207s/71.1438s
+     Compute rhs   (CPU/wall) 48.771s/48.1524s
+Total setup time: 135.014
+
+
+        Host RSS [MB]:            20613.6 [p3] 20736.6 20822.5 [p2]
+        Operator GPU views [MB]:  44547.8
+
+Time solve CG              249.123
+Time solve CG              252.436
+Explicit relative residual ||b - Ax||/||b||: 9.80198e-10
+matvec time fp64 0.187802 [p7] 0.18812 0.189661 [p0] DoFs/s: 5.3335e+08
+matvec time fp64 0.187852 [p7] 0.188171 0.189713 [p0] DoFs/s: 5.33202e+08
+Best timings for ndof = 809244675   mv 0.189661    CG total 249.123   CG per iter. 0.19282
+
+  cells     dofs     matvec   CG_tot_time CG_time/iters cg_its cg_reduction explicit_res 
+     4096     14739 1.572e-04   1.349e-02     5.621e-04     24    3.986e-01     2.59e-10 
+     8192     28611 1.661e-04   1.366e-02     3.595e-04     38    5.782e-01     9.07e-10 
+    16384     55539 1.573e-04   1.450e-02     3.223e-04     45    6.239e-01     6.03e-10 
+    32768    107811 2.055e-04   1.930e-02     3.938e-04     49    6.474e-01     5.60e-10 
+    65536    212355 2.130e-04   2.413e-02     3.134e-04     77    7.640e-01     9.93e-10 
+   131072    418275 2.533e-04   3.797e-02     4.173e-04     91    7.928e-01     6.67e-10 
+   262144    823875 4.041e-04   4.585e-02     4.727e-04     97    8.053e-01     7.53e-10 
+   524288   1635075 5.509e-04   1.006e-01     6.409e-04    157    8.761e-01     9.51e-10 
+  1048576   3244995 8.666e-04   1.789e-01     9.938e-04    180    8.909e-01     9.28e-10 
+  2097152   6440067 1.612e-03   3.458e-01     1.782e-03    194    8.983e-01     9.19e-10 
+  4194304  12830211 3.142e-03   1.064e+00     3.357e-03    317    9.363e-01     8.76e-10 
+  8388608  25560963 6.268e-03   2.313e+00     6.553e-03    353    9.428e-01     9.39e-10 
+ 16777216  50923779 1.242e-02   5.098e+00     1.304e-02    391    9.481e-01     8.81e-10 
+ 33554432 101649411 2.400e-02   1.572e+01     2.457e-02    640    9.681e-01     9.61e-10 
+ 67108864 202903299 4.738e-02   3.418e+01     4.807e-02    711    9.712e-01     9.72e-10 
+134217728 405017091 9.463e-02   7.495e+01     9.596e-02    781    9.738e-01     9.84e-10 
+268435456 809244675 1.897e-01   2.491e+02     1.928e-01   1292    9.841e-01     9.80e-10 
+
+
+Cycle 29
+  Number of cells: 536870912 |   Number of DoFs: 1616911875
+     DoFs and constraint set up  (CPU/wall) 25.5651s/30.5198s
