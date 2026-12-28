@@ -9,9 +9,6 @@
 
 \subsection{Scalable matrix-free multigrid for high-order DG methods on GPUs}
 \label{sec:rub-dg-mg}
-% Owner: Shubham. Data from the work submitted to a conference (double-blind):
-% do not reuse the paper's figures 1:1 and do not cite it by title.
-% Figures and tables: results/make_report_figures.py in the manuscript repository.
 
 Deliverable D1.9 introduced matrix-free kernels for discontinuous Galerkin (DG)
 discretizations on GPUs and a first multigrid solver for them. Since then, we have
@@ -190,8 +187,6 @@ development version of \texttt{deal.II}.
 
 \paragraph{Status.}
 % Relation to the WP1.1 goals and to exploitable result 1 (D4.4).
-% TODO(Martin): exploitable result 1 also mentions a comparison with PSCToolkit and
-% MUMPS components; not done in this work. How should we phrase this?
 With these results, the multigrid solver of WP1.1 runs on about a third of the JUPITER
 booster with a weak scaling efficiency of close to 90\%, and the same code runs on the
 AMD GPUs of LUMI with similar efficiency. The analysis identifies the latency of the
@@ -203,40 +198,172 @@ in incompressible flow solvers.
 \subsection{Raviart--Thomas discretization of the Navier--Stokes equations and mixed precision}
 \label{sec:rub-rt-ns}
 % Owners: Martin, Natalia.
-\textit{[To be provided by Martin Kronbichler and Natalia.]}
+\textit{[To be provided by Martin and Natalia.]}
 
 \subsection{Bake-off kernels and problems and the use of tensor cores}
 \label{sec:rub-bk-bp}
 % Owner: Enes.
-\textit{[To be provided by Enes Soydan.]}
+\textit{[To be provided by Enes.]}
 
 \subsection{Turbulent flow over periodic hills: adaptivity and semi-coarsening}
 \label{sec:rub-periodic-hill}
 % Owners: Martin, Shubham, Richard.
-\textit{[To be provided by Martin Kronbichler.]}
+\textit{[To be provided by Martin And Shubham.]}
 
 \subsection{Matrix-free algorithms for the Vlasov--Poisson problem}
 \label{sec:rub-vlasov}
-% Owner: Shubham. Present as an algorithmic assessment of matrix-free
-% algorithms under challenging data access and communication reduction.
+
+Complementary to the GPU work, we assessed matrix-free DG algorithms in a setting
+where the data movement between processes, rather than the arithmetic, determines the
+performance: the six-dimensional Vlasov--Poisson system of kinetic plasma physics.
+Although the application lies outside the human body, it is an extreme test case for
+the communication patterns of explicit high-order DG solvers, and the strategies
+developed here for reducing communication carry over to other bandwidth- and latency-bound
+parts of the dealii-X software stack. The work was carried out in collaboration with
+Katharina Kormann (RUB) and has been submitted for publication to \emph{The International
+Journal of High Performance Computing Applications}.
 
 \paragraph{Problem setting.}
+The Vlasov equation describes the evolution of a particle distribution function in
+phase space, i.e., in three dimensions of configuration space and three dimensions of
+velocity space. It is coupled to the Poisson equation for the electric potential in
+configuration space. In every stage of the explicit Runge--Kutta time integration, the
+solver integrates the distribution function over the velocity space to obtain the charge
+density, solves the three-dimensional Poisson equation, computes the electric field, and
+evaluates the six-dimensional advection operator. We use the matrix-free DG implementation
+of the \texttt{hyper.deal} library, which builds on \texttt{deal.II} and constructs the
+six-dimensional mesh as the tensor product of meshes in configuration and velocity space.
+The phase-space advection operator dominates the run time.
 
-\paragraph{Data access and communication reduction.}
+\paragraph{Data access and communication.}
+In six dimensions, a DG solver exchanges five-dimensional face data between processes,
+and the surface-to-volume ratio of the subdomains is much larger than in three
+dimensions. Table~\ref{tab:rub-ghost-volume} quantifies this effect for the synchronous
+algorithm (SA), which exchanges the ghost data in every Runge--Kutta stage. For the same
+536.9M unknowns per node, the ghost data per stage on 64 nodes amount to 130\,GB in six
+dimensions compared with 19.6\,GB in four dimensions, and the throughput per core drops from
+21.8 to 12.1~MDoF/s from one to 64 nodes, whereas it remains at 26--31~MDoF/s in four
+dimensions. Unlike the GPU multigrid solver of Section~\ref{sec:rub-dg-mg}, which is limited
+by the latency of small messages, the six-dimensional solver is thus limited by the volume
+of the exchanged data. The data layout matters as well: since the algorithms below access
+stored data per process-boundary face, the operator is vectorized within cells rather than
+across batches of cells, which would otherwise lead to divergent SIMD lanes.
+
+\input{figures/rub_tab_ghost_volume}
+
+\paragraph{Communication-avoiding algorithms.}
+The asynchronous DG method allows the fluxes on process-boundary faces to be computed
+from delayed data. Asynchrony-tolerant (AT) fluxes combine the stored fluxes of previous
+time levels such that the order of accuracy is retained despite the delay. Based on this
+method, we implemented two communication-avoiding algorithms in \texttt{hyper.deal}. The
+communication-avoiding algorithm CAA($L$) skips the halo exchange for $L$ time steps and
+uses AT fluxes in the meantime. Its stable CFL number, however, decreases with the delay,
+e.g., from 0.49 for SA to 0.15 for $L=5$ (Table~\ref{tab:rub-caa-variants}). The optimized
+variant CAA-O($T$--$C$), which we developed in this work, exchanges data only in the first
+stage of each Runge--Kutta step during $T$ time steps, followed by $C$ fully synchronous
+time steps. This bounds the delay to the offsets between the Runge--Kutta stages. As a
+result, CAA-O(5--3) reduces the number of exchanges by 42\% at a CFL limit of 0.48 compared
+with 0.49 for SA, and the accuracy is not affected by the communication reduction. The
+price is additional memory access to the stored fluxes: on 256 nodes, the computation time
+of the communication-avoiding variants increases by 5--10\% in six dimensions. The total
+memory data volume measured with hardware counters on two nodes, however, decreases from
+92.7\,TB for SA to 81.1\,TB for CAA-O(100--3), i.e., by 12\%.
+
+\input{figures/rub_tab_caa_variants}
 
 \paragraph{Results.}
+All experiments were run with polynomial degree $N_p=3$ on the Fritz cluster of NHR@FAU
+(two Intel Xeon Platinum 8360Y CPUs with 72 cores per node, HDR100 InfiniBand), with one
+MPI process per core. For six-dimensional advection on 256 nodes, the communication-avoiding
+variants reduce the total run time by 4--15\% compared with SA. Figure~\ref{fig:rub-adv-tts}
+takes the different CFL limits into account: on 64 nodes, CAA-O(5--3) reaches a lower time to
+solution than SA and CAA-O(5--4), as the saved communication outweighs the slightly larger
+number of time steps.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.6\textwidth}{!}{%
+\includegraphics[width=87mm]{figures/rub_adv-ws-k3-6d-G22-time-to-solution-P4608-v2}%
+\put(-245,85){\footnotesize{\rotatebox{90}{\footnotesize{Time (s)}}}}}
+\caption{Time to solution of six-dimensional advection with the synchronous algorithm (SA)
+and two optimized communication-avoiding variants, each at its stable CFL limit: computation,
+communication and total time on 64 nodes (4608 processes), $N_p=3$, 34.4B unknowns, final time
+$t_{\text{final}}=2.0$.}
+\label{fig:rub-adv-tts}
+\end{figure}
+
+For the complete Vlasov--Poisson solver, Figure~\ref{fig:rub-vp-weak} shows weak scaling with
+536.9M unknowns per node on up to 512 nodes (36,864 cores) and with 2.1B unknowns per node on
+up to 256 nodes. All runs perform the same number of time steps, i.e., all variants use the same
+time step. On 512 nodes, CAA($L=5$) and CAA-O(100--3) reduce the total run time by factors of
+1.76 and 1.72 and the time of the advection operator by factors of 1.85 and 1.90, and
+CAA-O(5--3) by factors of 1.18 and 1.23. The weak scaling efficiency of the total run time
+relative to one node is 26\% for SA, 29\% for CAA-O(5--3), and 39--40\% for CAA($L=5$) and
+CAA-O(100--3). With 2.1B unknowns per node, the ghost data per stage grow from 13.9\,GB on 4
+nodes to 357\,GB on 64 nodes, and on 256 nodes the throughput increases from 7.96~MDoF/s per
+core for SA to 9.64 for CAA-O(5--3) and 13.2 for CAA($L=5$) and CAA-O(100--3).
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\includegraphics[width=87mm]{figures/rub_vp-6d-ws-total-time-caa-v2}%
+\put(-147, -20){\small{(a) Total time}}%
+\put(-153,-4){\footnotesize{Nodes ($\times$ 72 CPUs)}}%
+\put(-245,70){\footnotesize{\rotatebox{90}{\footnotesize{Total time (s)}}}}%
+\put(-54, 140){\scriptsize{\textcolor{blue}{1.21$\times$}}}%
+\put(-54, 125){\scriptsize{\textcolor{magenta}{1.65$\times$}}}%
+\put(-54, 117){\scriptsize{\textcolor{cyan}{1.67$\times$}}}%
+\put(-36, 91){\scriptsize{\textcolor{blue}{1.18$\times$}}}%
+\put(-36, 72){\scriptsize{\textcolor{magenta}{1.72$\times$}}}%
+\put(-36, 62){\scriptsize{\textcolor{cyan}{1.76$\times$}}}%
+\includegraphics[width=87mm]{figures/rub_vp-6d-ws-step5-caa-v2}%
+\put(-155, -20){\small{(b) Advection time}}%
+\put(-153,-4){\footnotesize{Nodes ($\times$ 72 CPUs)}}%
+\put(-245,80){\footnotesize{\rotatebox{90}{\footnotesize{Time (s)}}}}%
+\put(-54, 152){\scriptsize{\textcolor{blue}{1.21$\times$}}}%
+\put(-54, 126){\scriptsize{\textcolor{magenta}{1.65$\times$}}}%
+\put(-54, 134){\scriptsize{\textcolor{cyan}{1.63$\times$}}}%
+\put(-36, 88){\scriptsize{\textcolor{blue}{1.23$\times$}}}%
+\put(-36, 51){\scriptsize{\textcolor{magenta}{1.90$\times$}}}%
+\put(-36, 63){\scriptsize{\textcolor{cyan}{1.85$\times$}}}}
+\vspace{0.6cm}
+\caption{Weak scaling of (a) the total run time and (b) the time of the advection operator of
+the six-dimensional Vlasov--Poisson solver for 200 time steps with the synchronous algorithm (SA)
+and the communication-avoiding variants, $N_p=3$, 536.9M (circles) and 2.1B (triangles) unknowns
+per node. The numbers give the speed-up over SA on 256 nodes (2.1B unknowns per node) and on
+512 nodes (536.9M unknowns per node). Dashed: ideal weak scaling.}
+\label{fig:rub-vp-weak}
+\end{figure}
+
+These speed-ups hold for the same time step. If each variant is run at its own stable CFL
+limit, estimated from the advection tests in Table~\ref{tab:rub-caa-variants}, CAA($L=5$)
+and CAA-O(100--3) need about three times as many time steps as SA, and are then generally
+slower than SA. CAA-O(5--3), in contrast, needs almost similar number of time steps
+and remains about 1.16 times faster.
+
+\paragraph{Lessons learned.}
+The study shows that a reduction of the communication volume translates only partly into
+a reduction of the run time, because the time also depends on latency, synchronization and
+the overlap with computation. The relevant measure is the time to solution, which weighs the
+saved communication against the stability limit: the variants with the largest communication
+savings pay off only when the time step is limited by accuracy rather than stability, whereas
+CAA-O(5--3) reduces the time to solution at the stability limit of the synchronous scheme.
+Algorithms that relax the data dependencies at the level of the numerical method can thus
+recover a part of the parallel efficiency at large scale. The same idea of relaxing
+synchronization is a candidate for the latency-bound coarse levels of the GPU multigrid
+solver in Section~\ref{sec:rub-dg-mg}.
 
 \subsection{Energy efficiency of matrix-free operators}
 \label{sec:rub-energy}
-% Collaboration with LRZ. Check overlap with the LRZ part in D5.4.
+% Collaboration with LRZ. 
 \textit{[To be written.]}
 
 \subsection{Multigrid for the elasticity of the alveolar network and GPU matrix assembly}
 \label{sec:rub-lung-assembly}
-% Owners: Ivan (short), Martin. Check whether this belongs to D2.5 (Lungs).
-\textit{[To be provided by Ivan Prusak and Martin Kronbichler.]}
+% Owners: Ivan, Martin.
+\textit{[To be provided by Ivan and Martin.]}
 
 \subsection{Coupled problems}
 \label{sec:rub-coupled}
-% Owner: Martin. Be consistent with the UNIPI part on MetricFlowX (WP1.2).
-\textit{[To be provided by Martin Kronbichler.]}
+% Owner: Martin. 
+\textit{[To be provided by Martin.]}
