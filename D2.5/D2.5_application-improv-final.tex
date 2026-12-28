@@ -8,6 +8,9 @@
 
 \usepackage{xspace}
 \usepackage{lipsum}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{subcaption}
 
 % Set the deliverable number (without the D prefix, it's added automatically)
 \setdeliverableNumber{2.5}
@@ -957,97 +960,235 @@ access together with the corresponding publications.
 \section{{Mechanobiology (UNIBS)}}
 \label{sec:section6}
 
-\subsection{{[Subsection Title]}}
+\subsection{Toward a Pre-Exascale Digital Twin of Cellular Mechanobiology}
 
-\subsection{{[Subsection Title]}}
+As discussed in Deliverables D2.1--D2.4, we employ a fully distributed-memory parallelization strategy leveraging MPI through \texttt{deal.II}'s \texttt{parallel::distributed::Triangulation} class. To manage the distinct physical phenomena characterizing the problem, we maintain a 3D bulk mesh (for the large-strain contact mechanics) and a 2D manifold mesh (where the surface chemo-diffusive receptor equations are solved), which remain independent (see Fig.~\ref{fig:Picture1:new}). At each macroscopic time step, the 3D displacement field computed by the bulk solver is evaluated, synchronized across MPI processes via ghost-value updates, and projected onto the non-matching 2D surface mesh. This field transfer enables the surface reaction-diffusion equations to be solved on the updated displacement field.
+%
+Because the two meshes are decoupled, the 3D bulk and 2D manifold can be refined or coarsened independently based on distinct physical criteria. Specifically, adaptive mesh refinement (AMR) is implemented within a Lagrangian framework that integrates global and local refinement strategies driven by \texttt{deal.II}'s \texttt{KellyErrorEstimator}.
 
 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.35\linewidth]{UNIBS/Picture1.png}
+    \caption{Triangulation adopted for the 3D bulk mesh (left, $10080$ hexahedral elements), distinguishing between the nucleus in blue and the cytoplasm in red, and the triangulation utilized for the 2D cell membrane manifold mesh (right, $1818$ faces). Specifically, for the cell-substrate contact problem, we prefer to employ a custom external \texttt{deal.II} script that extracts the outer boundary (skin) of the 3D hexahedral bulk mesh as an independent 2D quadrilateral manifold triangulation and uniformly refines it; the resulting pre-refined membrane mesh is then loaded directly into the main solver while remaining distinct from the 3D volumetric discretization.}
+    \label{fig:Picture1:new}
+\end{figure}
 
 
+The mechanical relaxation of the cell is relatively slow, whereas the biochemical reaction-diffusion of membrane receptors is extremely fast. To optimize computational efficiency without imposing impractical time increments on the 3D mechanics, we implemented a two-scale time integration scheme whereby the computationally expensive 3D large-strain mechanics and contact problems are solved using a coarser macroscopic time increment and, after transferring the mechanical displacements, the surface solver executes a sequence of smaller time sub-steps to resolve the rapid receptor dynamics stably and accurately.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Solving advection-diffusion-reaction equations for three interacting species on a dynamically deforming manifold is prone to numerical instabilities. Two stabilization techniques have been investigated and implemented, namely mass lumping and shock capturing. Mass lumping is the stabilization strategy currently employed for the simulations reported in this section.
+
+
+With respect to Deliverable D2.4, and in support of collaborative development within the dealii-X project, the updated solver has been reorganized. Specifically, substantial improvements in computational efficiency and scalability were achieved following a collaboration with Prof.\ Martin Kronbichler and his group in Bochum, during which the codebase underwent targeted refinement to enhance robustness and parallel performance.
+
+
+
+To quantify the impact of these improvements, a dedicated performance analysis was conducted to evaluate computational efficiency, MPI communication overhead, and potential resource bottlenecks in view of massively parallel architectures. Specifically, two benchmark simulations were carried out comparing the pre-Bochum and post-Bochum versions of the solver under identical settings, both executed in distributed parallel mode across $4$ MPI processes. The optimized post-Bochum implementation achieved a $67.7\%$ reduction in total execution time, decreasing the overall runtime from over $3.9\,\text{days}$ down to approximately $1.25\,\text{days}$, corresponding to a more than threefold ($\approx 3.1\times$) speedup. These results confirm the effectiveness of the distributed dual-mesh architecture, independent AMR, and sub-stepping optimizations in paving the way for scalable pre-exascale simulations.
+
+
+
+%________________________________________________________________________________________________
+\subsubsection{Summary of Key Achievements}
+%________________________________________________________________________________________________
+
+\begin{enumerate}
+    \item \textbf{Parallel Distributed Infrastructure and Dual-Mesh Architecture}, featuring independent adaptive mesh refinement (AMR) based on \texttt{KellyErrorEstimator}.
+    \item \textbf{Data Transfer on Non-Matching Grids} across MPI-distributed bulk and manifold triangulations.
+    \item \textbf{Multi-Scale Time Integration (Sub-Stepping Strategy)}, decoupling slow 3D mechanical relaxation from fast 2D receptor kinetics.
+    \item \textbf{Numerical Stabilization of the Chemo-Diffusive Fields} via mass lumping and shock-capturing techniques.
+    \item \textbf{Preliminary \textit{In Vitro}--\textit{In Silico} Co-Design}, validating simulated basal complex accumulation against experimental fluorescence time series.
+    \item \textbf{HPC Performance Analysis and $3\times$ Speedup}, identifying communication overheads and resource bottlenecks to enable scalability toward massively parallel architectures.
+\end{enumerate}
+
+
+
+\subsection{Protein Relocation on a Cardiomyocyte Domain (in Collaboration with POLIMI)}
+
+In collaboration with the POLIMI research group and with Prof.\ Luca Heltai (University of Pisa), the one-way coupled mechano-chemo-diffusive model was applied to an idealized cardiomyocyte cell geometry. Specifically, the volumetric mesh and its displacement fields were post-processed from a 3D--0D full-heart electromechanical simulation covering two conditions: \textit{baseline} and \textit{severe systemic hypertension} (referred to as \textit{severe} in the following). The activity assessed the adaptability of the main \texttt{deal.II} solver---originally developed for cellular geometries and cell-substrate contact scenarios---to complex biological domains imported from external mechanical simulations, highlighting both its methodological potential and the numerical challenges arising during data transfer.
+
+
+To illustrate the kinematics driving the mechano-chemical framework, Figures~\ref{fig:disp_baseline} and~\ref{fig:disp_severe} show the displacement field (expressed in $\mu\text{m}$) at five representative snapshots for the \textit{baseline} and \textit{severe} conditions, respectively. Both regimes employ a uniform time step of $\Delta t = 0.01\,\text{s}$, covering $80$ time steps (total duration $0.80\,\text{s}$) in the \textit{baseline} simulation and $72$ time steps (total duration $0.72\,\text{s}$) in the \textit{severe} simulation. Within the one-way coupling approach, these displacement histories serve as the shared kinematic input governing membrane deformation across four models: (1)~infinitely fast kinetics (\texttt{IFK}), (2)~infinitely fast kinetics with mobile complexes (\texttt{IFKd}), (3)~finite-rate kinetics under dilute conditions (\texttt{FRd}), and (4)~finite-rate kinetics under non-dilute conditions (\texttt{FR}).
+
+
+
+
+% -- Figura Baseline --
+\begin{figure}[htbp]
+    \centering
+    % -- First row: 3 snapshots --
+    \begin{subfigure}[b]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_0_base.png}
+        \caption{$t = 0.00\,\text{s}$.}
+        \label{fig:disp_baseline_a}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_20_base.png}
+        \caption{$t = 0.20\,\text{s}$.}
+        \label{fig:disp_baseline_b}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_40_base.png}
+        \caption{$t = 0.40\,\text{s}$.}
+        \label{fig:disp_baseline_c}
+    \end{subfigure}
+
+    \vspace{0.6em}
+
+    % -- Second row: 2 snapshots + colorbar --
+    \begin{subfigure}[c]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_60_base.png}
+        \caption{$t = 0.60\,\text{s}$.}
+        \label{fig:disp_baseline_d}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[c]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_80_base.png}
+        \caption{$t = 0.80\,\text{s}$.}
+        \label{fig:disp_baseline_e}
+    \end{subfigure}
+    \hfill
+    \begin{minipage}[c]{0.325\textwidth}
+        \centering
+        \includegraphics[width=0.75\textwidth]{UNIBS/Displacements/disp_leg_base.png}
+    \end{minipage}
+
+    \caption{Displacement field (in $\mu\text{m}$) for the \textit{baseline} simulation ($\Delta t = 0.01\,\text{s}$, $80$ steps, total duration $0.80\,\text{s}$) at five representative time instants.}
+    \label{fig:disp_baseline}
+\end{figure}
+
+% -- Figura Severe --
+\begin{figure}[htbp]
+    \centering
+    % -- First row: 3 snapshots --
+    \begin{subfigure}[b]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_0_sev.png}
+        \caption{$t = 0.00\,\text{s}$.}
+        \label{fig:disp_severe_a}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_20_sev.png}
+        \caption{$t = 0.20\,\text{s}$.}
+        \label{fig:disp_severe_b}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_40_sev.png}
+        \caption{$t = 0.40\,\text{s}$.}
+        \label{fig:disp_severe_c}
+    \end{subfigure}
+
+    \vspace{0.6em}
+
+    % -- Second row: 2 snapshots + colorbar --
+    \begin{subfigure}[c]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_60_sev.png}
+        \caption{$t = 0.60\,\text{s}$.}
+        \label{fig:disp_severe_d}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[c]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_72_sev.png}
+        \caption{$t = 0.72\,\text{s}$.}
+        \label{fig:disp_severe_e}
+    \end{subfigure}
+    \hfill
+    \begin{minipage}[c]{0.325\textwidth}
+        \centering
+        \includegraphics[width=0.75\textwidth]{UNIBS/Displacements/disp_leg_sev.png}
+    \end{minipage}
+
+    \caption{Displacement field (in $\mu\text{m}$) for the \textit{severe} simulation ($\Delta t = 0.01\,\text{s}$, $72$ steps, total duration $0.72\,\text{s}$) at five representative time instants.}
+    \label{fig:disp_severe}
+\end{figure}
+
+
+
+Analysis of the individual model results shows that, for the selected parameter set, the dilute and non-dilute finite-rate models (\texttt{FRd} and \texttt{FR}) are substantially equivalent, as are the infinitely fast kinetics models with and without complex mobility (\texttt{IFKd} and \texttt{IFK}). This is because surface concentrations remain far below steric saturation ($\theta_i \ll 1$) and lateral protein diffusion operates on a slower timescale than the other physical processes included, exerting a negligible impact on the temporal evolution of the molecular populations. In summary, the cross-framework comparison under both \textit{baseline} and \textit{severe} loading effectively reduces to contrasting Model~1 (\texttt{IFK}) and Model~3 (\texttt{FRd}), as illustrated in Figure~\ref{fig:cross_comp} (panels~\ref{fig:cross_baseline}--\ref{fig:cross_severe}).
+
+
+\begin{figure}[htbp!]
+    \centering
+    \begin{subfigure}[b]{0.82\linewidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Cross_Comp/Cross_Comp_Baseline.png}
+        \caption{Baseline loading ($t \in [0, 0.80]\,\text{s}$).}
+        \label{fig:cross_baseline}
+    \end{subfigure}\\[1ex]
+    \begin{subfigure}[b]{0.82\linewidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Cross_Comp/Cross_Comp_Severe.png}
+        \caption{Severe loading ($t \in [0, 0.72]\,\text{s}$).}
+        \label{fig:cross_severe}
+    \end{subfigure}
+    \caption{Cross-framework comparison of the total amounts of the molecular species: \texttt{IFK} versus \texttt{FRd}.}
+    \label{fig:cross_comp}
+\end{figure}
+
+
+
+
+\subsection{Verification and validation}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.99\linewidth]{UNIBS/PictureUNIBS2.png}
+    \caption{Coffee-ring formation of complexes during the first $60\,\text{s}$ of the adhesion phase, under a ligand availability of 90 molecules per square micron.}
+    \label{fig:Picture2}
+\end{figure}
+
+
+During the adhesion and migration phases (see Figs.~\ref{fig:Picture2}--\ref{fig:Picture4}), the solver dynamically updates the boundary conditions by identifying geometric features and applying specific kinematic constraints. This enables the accurate simulation of the cell adhering to and propelling itself across the substrate, assuming frictionless contact mechanics with a rigid obstacle that remains fixed over time. Surrogate bulk forces are designed to phenomenologically mimic the active contractile behavior of the cytoskeleton.
+.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.99\linewidth]{UNIBS/PictureUNIBS3.png}
+    \caption{One-way coupled model: membrane deformation affects complex concentrations via ${\alpha }_{R}=J\left\lVert {\boldsymbol{F}}^{-T}\vec{N}\right\rVert \frac{c_{L}^{\max}}{K_{\mathrm{eq}}}$.}
+    \label{fig:Picture3}
+\end{figure}
+
+
+The code dynamically manages different biological phases: Rolling/Floating, Adhesion (see Figure~\ref{fig:Picture2}), Migration/Contraction (Translocation) and, finally, Diffusion, where the cell maintains an approximately constant contact area with the substrate. Code verification has been achieved via manufactured solutions.
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.99\linewidth]{UNIBS/PictureUNIBS4.png}
+    \caption{Mechanical evolution of the cell during the Translocation and Diffusion phases.}
+    \label{fig:Picture4}
+\end{figure}
+
+To validate the model, experimental and numerical outcomes have been integrated in a co-design approach by tracking the time evolution of the total amount of complexes generated at the basal side of the cell in both \textit{in vitro} and \textit{in silico} experiments (Figure~\ref{fig:tot_quant}). The numerical predictions (brown curve) show consistent agreement with the \textit{in vitro} experimental measurements (red markers with error bars), with both datasets normalized to their respective values at $t = 1800\,\text{s}$.
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.99\textwidth]{UNIBS/complexes_evolution2.png}
+    \caption{Time evolution of the total amount of complexes generated at the basal side of the cell during the first 30 minutes of the experiments reported in \cite{RavelliGrilloCorsiniColtriniPrestaMitola}. Numerical results (brown line) are compared with experimental data (red markers with error bars), both normalized to the value at $1800\,\text{s}$.}
+    \label{fig:tot_quant}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.99\textwidth]{UNIBS/total_quant.png}
+    \caption{Time evolution of the total amounts of free ligands, free receptors, receptor--ligand complexes, total receptors, and total ligands, all normalized to the total amount of ligands at $t = 10\,\text{min}$ ($600\,\text{s}$).}
+    \label{fig:total_quantities}
+\end{figure}
 
 
 \newpage 
