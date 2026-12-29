@@ -66,9 +66,8 @@
 
 \begin{documentControl}
     \addVersion{0.1}{9.12.2026}{Ivan Prusak}{Open deliverable}
-    \addVersion{0.2}{29.12.2026}{Salvatore Filippone,}{PSCToolkit section}
-    \addVersion{}{}{Pasqua D'Ambra,
-        Fabio Durastante, Marco Feder}{}
+    \addVersion{0.2}{29.12.2026}{Salvatore Filippone, Pasqua D'Ambra,}{PSCToolkit section}
+    \addVersion{}{}{Fabio Durastante, Marco Feder}{}
     \addVersion{0.3}{[Date]}{[Author name]}{[Description of changes]}
     \addVersion{1.0}{[Date]}{[Author name]}{Final version}
 \end{documentControl}
@@ -141,6 +140,16 @@ the main PSBLAS library related to the handling of matrix and vector
 setup to align with the semantics behaviour that deal.II expects; of
 course these activities have required writing multiple interfaces and
 test cases that have been integrated into the deal.II code.
+An important aspect that had to be handled was the harmonization
+between the semantics of the matrix and vectors build procedures in
+PSCToolkit vs deal.II:  in particular the deal.II build procedures
+require the possibility of delaying the choice of  handling of multiple
+duplicated entries until assembly time.
+
+All new functionalities, included those described below, are  now
+available in the development version of PSCToolkit and will be
+published in a forthcoming release.
+
 
 
 \subsection{{Adding support for block matrices in PSCToolkit}}
@@ -179,7 +188,7 @@ Such methods had already been implemented for certain special cases,
 i.e. for the transfer operators between different levels of an AMG
 hierarchy; their usage has been extended, and their behaviour has been
 harmonized with the requirements from the deal.II code.
-The new data structure revolve around the matrix nest data structure
+The new data structures revolve around the matrix nest data structure
 
 \begin{lstlisting}[style=psblas-fortran]
 type :: psb_d_nest_sparse_mat
@@ -213,20 +222,12 @@ end type
 \end{lstlisting}
 
 The nested data support structures in particular define the tools to
-handle the Schur complement handling that is necessary for the
+handle the Schur complement processing that is necessary for the
 solution process. With these structures, the matrix nests can be
-handled through the Krylov subspace iterations.
+handled through the standard Krylov subspace iterations provided by
+PSCToolkit. 
 The effectiveness and tuning of the current setup is the subject of
 ongoing development work.
-
-
-Another aspect that had to be handled was the harmonization between the
-semantics of the matrix and vectors build procedures in PSCToolkit vs
-deal.II:  in particular the deal.II build procedures require the
-possibility of delaying the choice of  handling of multiple
-duplicated entries until assembly time. This functionality is now
-available in the development version of PSCToolkit and will be
-published in the next release.
 
 \subsection{{Interfacing PSCToolkit from deal.II}}
 
@@ -468,7 +469,7 @@ aggregation type to a matching-based aggregation, improves the
 performance of the other smoothers. The number of iterations required
 for convergence has been reduced significantly from the previous case
 and is now comparable to that required by the BLR smoother. Hence, the
-benefit of using a more sophisticated smoother has been lost in this
+benefit of using a more sophisticated smoother is less relevant in this
 case.
 \begin{figure}[htbp]
     \begin{subfigure}[h]{0.48\textwidth}
