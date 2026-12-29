@@ -179,13 +179,13 @@ Such methods had already been implemented for certain special cases,
 i.e. for the transfer operators between different levels of an AMG
 hierarchy; their usage has been extended, and their behaviour has been
 harmonized with the requirements from the deal.II code.
-PSBLAS represents a nested block matrix using two Fortran derived types:
+The new data structure revolve around the matrix nest data structure
 
 \begin{lstlisting}[style=psblas-fortran]
 type :: psb_d_nest_sparse_mat
-   integer(psb_ipk_)                           :: nrblocks = 0
-   integer(psb_ipk_)                           :: ncblocks = 0
-   type(psb_dspmat_type),         allocatable  :: mats(:,:)
+   integer(psb_ipk_)                  :: nrblocks = 0
+   integer(psb_ipk_)                  :: ncblocks = 0
+   type(psb_dspmat_type), allocatable :: mats(:,:)
 end type
 
 type :: psb_d_nest_matrix
@@ -199,7 +199,6 @@ type :: psb_d_nest_matrix
 
    ! The global matrix for Krylov solvers references the stored blocks
    ! through a_glob%a, without duplicating them.
-   ! desc_glob describes the union of the block halos.
    type(psb_d_nest_sparse_mat)                 :: block_storage
    type(psb_desc_nest_type)                    :: grid_desc
    type(psb_dspmat_type)                       :: a_glob
