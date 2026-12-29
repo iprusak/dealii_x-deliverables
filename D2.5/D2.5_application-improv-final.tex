@@ -94,110 +94,34 @@ Approval Date: [Date]
 \section{{Lungs (TUM)}}
 \label{sec:section2}
 
-\subsection{{[Subsection Title]}}
-
-\subsection{{[Subsection Title]}}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+This section reports on the progress of the lung application.
+
+We have spent this semester primarily setting up and running simulations on real and synthetic representative alveolar geometries. The real geometry is based on that proposed by \citet{rausch2011local}, obtained using synchrotron-based X-ray tomographic microscopy of rat lungs. We smoothed their mesh by solving a Laplace problem on the boundary to increase the robustness of our simulations. This mesh is shown in Figure~\ref{fig:PictureTUM1}.
+
+\begin{figure}[h!]
+      \centering
+      \includegraphics[width=\textwidth]{PictureTUM1.png}
+      \caption{Realistic alveolar geometry.}
+      \label{fig:PictureTUM1}
+\end{figure}
+
+The synthetic representative geometries we generated and used are based on tetrakaidecahedral (TKD) alveoli models, which are widely used in the lung modeling literature. Not only can these regularly shaped geometries be meshed with hexahedral cells, which are expected to increase solver performance compared to tetrahedral cells inevitably used for the real alveolar geometry, but they can also be constructed to enable periodic boundary conditions and thus homogenization of material parameters by serving as a Representative Elementary Volume (REV). The realistic alveolar geometry mesh and a selection of TKD meshes are shown in Figures~\ref{fig:PictureTUM1} and \ref{fig:PictureTUM2}, respectively.
+
+\begin{figure}[h!]
+      \centering
+      \includegraphics[width=\textwidth]{PictureTUM2.png}
+      \caption{Hexahedral TKD meshes of increasing size.}
+      \label{fig:PictureTUM2}
+\end{figure}
+
+In previous semesters, we extended the structural solver in ExaDG with the dynamic surfactant model. This semester, we used that model to perform microstructural simulations on the geometries mentioned above. To identify a macroscopic porous material model from the REV (upscaling), we performed simulations with no surface tension, with a constant surface tension, and with the dynamic surfactant model across many loading scenarios, such as the ones shown in Figure~\ref{fig:PictureTUM3}. However, with our CPU-based solver, performing these simulations on larger geometries across a multitude of loading scenarios at the required temporal resolution is costly. In particular, the addition of dynamic surfactants significantly slows computation compared to a purely elastic solver. Hence, we collaborated closely with our project partners at RUB to port the application to GPUs. This ongoing work is progressing well, and the preliminary results are promising.
+
+\begin{figure}[h!]
+      \centering
+      \includegraphics[width=\textwidth]{PictureTUM3.png}
+      \caption{Final deformed state of a TKD geometry under volumetric loading, anisotropic loading, and pure shear superimposed on inflation. $F$ is the deformation gradient and $J$ its determinant.}
+      \label{fig:PictureTUM3}
+\end{figure}
 
 \newpage
 
