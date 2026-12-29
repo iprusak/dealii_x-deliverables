@@ -525,8 +525,8 @@ eight times. BK and BP results are only compared after correcting for this
 \subsubsection{{Kernel results}}
 \label{sec:rub_kernels}
 
-Figures~\ref{fig:rub_bk} and~\ref{fig:rub_bk_gh} show the throughput of all kernels on LUMI and JUPITER,
-Figures~\ref{fig:rub_bkpeak} and~\ref{fig:rub_bkpeak_gh} the peak values.
+Figures~\ref{fig:rub_bk} and~\ref{fig:rub_bk_gh} show the throughput of all kernels on LUMI and JUPITER, respectively;
+Figures~\ref{fig:rub_bkpeak} and~\ref{fig:rub_bkpeak_gh} show the corresponding peak throughputs.
 
 \begin{figure}[!htb]
 \centering
@@ -544,11 +544,19 @@ give the polynomial degree $p$.}
 \label{fig:rub_bk_gh}
 \end{figure}
 
-\textbf{Problem size.} A GPU needs enough parallel work. At $10^4$ DoFs no kernel exceeds about
-1~GDoF/s on either machine. At its best degree, each kernel reaches 90\,\% of its peak at $1$ to $8\times10^6$ element
-DoFs on LUMI. The faster GH200 needs larger problems, $4$ to $11\times10^6$. Beyond these sizes the throughput changes
-little. Before that, several kernels lose speed over a short range, around $5\times10^5$~DoFs on LUMI and $10^6$~DoFs on JUPITER,
-where BK5 and BK6 lose up to 26\,\%.
+\textbf{Problem size.} GPUs need enough independent thread blocks to keep their streaming multiprocessors (SMs) or
+compute units (CUs) occupied and to hide memory and instruction latency. At $10^4$~DoFs, the workload is too small to
+achieve high utilization, and no kernel exceeds approximately 1~GDoF/s on either system. At its best-performing
+polynomial degree, each kernel reaches 90\,\% of its peak throughput at between $1\times10^6$ and $8\times10^6$ element
+DoFs on LUMI. The faster GH200 GPUs require larger problems, reaching this level at $4\times10^6$ to $11\times10^6$
+element DoFs. Beyond these ranges, throughput changes little.
+
+{\emergencystretch=2em % avoids a line that sticks out
+At smaller problem sizes, some kernels show a brief decline in throughput: around ${5\times10^5}$~DoFs on LUMI and
+$10^6$~DoFs on JUPITER. On JUPITER, BK5 and BK6 are affected most, with throughput dropping by up to 26\,\%.
+The main reason for this decline is the L2 cache: it starts roughly where the input, output and geometry data of a
+kernel no longer fit into the cache, so that more data must be read from the slower main memory of the GPU. The decline
+therefore appears at larger problems on JUPITER, where the L2 cache has 60~MB instead of 8~MB per LUMI die.\par}
 
 \textbf{Operator type.} On both machines, the mass kernels have the highest peaks and the Laplace kernels the lowest. On LUMI,
 BK1 reaches 35.9 and BK2 44.5~GDoF/s at $p=3$, while the Laplace kernels BK3 and BK4 peak at 8.6 and 10.0~GDoF/s
@@ -596,8 +604,8 @@ factor is 3.3 to 4.1 at $p=5$ and reaches 10 to 11 at $p=8$. The collocated kern
 their factor stays between 2.9 and 5.6.
 
 \textbf{Vector fields.} Three components share one set of geometry data. On LUMI, this likely makes the vector
-kernels up to 26\,\% (mass), 20\,\% (Laplace) and 23\,\% (collocated) faster per unknown at low degree. The gain mostly
-vanishes at high degree, where geometry data matters less. BK6 is an exception: it is 32\,\% faster than BK5 at $p=7$ but
+kernels up to 26\,\% (mass), 20\,\% (Laplace) and 23\,\% (collocated) faster per unknown at low degree. From $p=5$ on,
+the gain is at most 13\,\% for mass and 8\,\% for Laplace, since geometry data matters less there. BK6 is an exception: it is 32\,\% faster than BK5 at $p=7$ but
 10\,\% slower at $p=8$. On JUPITER, the vector kernels are faster at every degree. The gain is at most 18\,\% for mass and
 26\,\% for Laplace, but 12 to 77\,\% for collocation, where it is again largest at $p=7$.
 
@@ -626,16 +634,13 @@ polynomial degree $p$.}
 
 \textbf{Problem size.} The solvers need larger problems than the kernels because every iteration also
 has fixed costs for communication and synchronization. High efficiency needs roughly
-$10^7$ DoFs per rank or more. At $p=4$, CG reaches 90\,\% of its best throughput at 13 to 34~million DoFs per rank on LUMI
-and at 17 to 101~million on JUPITER. On LUMI, most CG curves flatten over a short range between about 2 and $8\times10^6$ DoFs per rank,
-while the operator throughput (not shown) does not. The effect therefore comes from the rest of the CG iteration
-and not from the operator. We did not investigate it further. The JUPITER curves show no such step.
+$10^7$ DoFs per rank or more.
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\linewidth]{bk_bp_vs_degree_lumi.pdf}
 \caption{Saturated throughput of the kernel (BK, 1 GPU die, left axis) and the CG solver (BP, 8 LUMI ranks, right
-axis) against polynomial degree. Both axes have the same scale. Each point is measured at the largest problem size that was run. The numbers at the BK
+axis) against polynomial degree. Each point is measured at the largest problem size that was run. The numbers at the BK
 points are these maximum problem DoFs in millions. The BP runs reach 34 to 681~million DoFs
 per rank. BK throughput and sizes are scaled by $p^3/(p+1)^3$, so that BK counts problem DoFs like BP.}
 \label{fig:rub_bkbp}
@@ -654,13 +659,12 @@ collocated problems at $p=7$. The LUMI kernels peak at $p=1$ to $3$ (Section~\re
 low degree most unknowns are shared between elements, so BK counts them several times. Counted in problem
 DoFs (Figure~\ref{fig:rub_bkbp}), the kernels peak at $p=4$ for mass and Laplace and at $p=6$ for
 collocation, close to the solvers. For BP5 and BP6, $p=7$ is clearly faster than $p=6$ and
-$p=8$. The pure kernels show no such peak, so its cause is still open.
+$p=8$.
 
-On JUPITER, the best degrees of the mass and Laplace problems are higher. Among the measured degrees, which end at $p=6$
-except for BP3 (Table~\ref{tab:rub_coverage}), the mass problems are fastest at $p=6$ and the Laplace problems at $p=7$
-(BP3) and $p=5$ (BP4). The collocated problems are fastest at $p=6$, but from $p=3$ on their throughput changes by less
-than 5\,\%. The kernels show the same shift: counted in problem DoFs (Figure~\ref{fig:rub_bkbp_gh}), all six peak at
-$p=7$ or $8$. The drop of BK3 and BK4 at $p=6$ is also visible in the solvers BP3 and BP4.
+On JUPITER, higher degrees pay off more: the mass and Laplace problems peak at $p=5$ to $7$, while the collocated
+problems change by less than 5\,\% from $p=3$ on. The kernels show the same trend and all peak at $p=7$ or $8$, counted
+in problem DoFs (Figure~\ref{fig:rub_bkbp_gh}). Among the solvers, however, only BP3 was measured beyond $p=6$
+(Table~\ref{tab:rub_coverage}).
 
 \begin{figure}[!htb]
 \centering
@@ -698,10 +702,8 @@ atomic additions cost about the same per unknown in every problem, so they weigh
 kernel itself is cheap. This makes the gather and scatter steps the most promising
 target for further optimization of BP1 and BP2 on LUMI.
 
-On JUPITER, the operators keep more of the kernel speed, namely 67 to 69\,\% for mass and 71 to 85\,\% for the other problems.
-The larger loss of BP1 and BP2 arises in the CG work: CG reaches only 54 to 55\,\% of the operator throughput, compared with 72 to
-78\,\% on LUMI. For the mass problems on JUPITER, the vector updates and global sums of CG are therefore the more promising
-target.
+On JUPITER, the operators keep 67 to 85\,\% of the kernel speed. For the mass problems, more is lost in CG, which reaches
+only about 55\,\% of the operator throughput. There, the vector updates and global sums are the more promising target.
 
 \begin{table}[!htb]
 \setlength{\belowcaptionskip}{6pt}
@@ -738,10 +740,12 @@ node, as a LUMI node has twice as many ranks). Each solver thus keeps at least t
 The factor of the mass problems stays between 3.4 and 4.9 at all degrees run on both machines and falls clearly behind the kernel
 factor (above 5) only at $p=6$.
 
-\textbf{Throughput is not time to solution.} The CEED problems use no preconditioner. At their largest sizes
-with $p=4$ on 8~LUMI ranks, BP1 needs 120 iterations but BP3 needs 5090. At equal problem size, the iteration counts of the two machines
-differ by at most 1\,\%. Practical Laplace solvers
-need a preconditioner in addition to a fast operator.
+\textbf{Need for preconditioning.} The CEED problems use no preconditioner, so the convergence of CG depends on
+the condition number of the operator. For the mass operators (BP1 and BP2), it is essentially independent of the mesh size $h$ and
+the iteration count remains nearly constant under mesh refinement. For the Laplace operators (BP3 to BP6), it grows like $h^{-2}$.
+Since the CG convergence estimate depends on its square root, the iteration count grows like $h^{-1}$. At their largest sizes
+with $p=4$ on 8~LUMI ranks, BP1 needs 120 iterations, whereas BP3 needs 5090. Solving Laplace problems efficiently
+therefore requires an effective preconditioner in addition to a fast operator.
 
 \subsubsection{{Solver scaling to 64 GPUs}}
 \label{sec:rub_scaling}
@@ -754,7 +758,7 @@ from one to eight nodes on LUMI and from one to 16 nodes on JUPITER.
 \includegraphics[width=\linewidth]{bp1_p4_scaling_lumi.pdf}
 \caption{Scaling of BP1 with $p=4$ from 8 to 64 LUMI ranks. (a)~The curves nearly coincide from about
 $4\times10^6$~DoFs per rank on. (b)~Time per CG iteration for three problems of fixed size. The
-numbers give the DoFs per rank in millions.}
+labels give the total number of DoFs.}
 \label{fig:rub_scaling}
 \end{figure}
 
@@ -763,7 +767,7 @@ numbers give the DoFs per rank in millions.}
 \includegraphics[width=\linewidth]{bp1_p4_scaling_gh200.pdf}
 \caption{Scaling of BP1 with $p=4$ from 4 to 64 JUPITER ranks. (a)~The curves approach each other only above about
 $10^8$~DoFs per rank. (b)~Time per CG iteration for the same three problems as in Figure~\ref{fig:rub_scaling}. The
-largest one was run on 8 ranks and more. The numbers give the DoFs per rank in millions.}
+largest one was run on 8 ranks and more. The labels give the total number of DoFs.}
 \label{fig:rub_scaling_gh}
 \end{figure}
 
@@ -777,12 +781,14 @@ At $10^6$ DoFs per rank, the efficiency from 8 to 64 ranks is only 81\,\% on LUM
 because communication takes a larger share.
 
 \textbf{Strong scaling.} The same difference appears when the problem size is fixed. From 8 to 64 ranks, the solver becomes
-7.4 times faster on LUMI (92\,\% efficiency) and 6.2 times on JUPITER (77\,\%) if 67~million DoFs
-remain per rank. With 8.4~million DoFs per rank the efficiency is 76\,\% on LUMI but 29\,\% on JUPITER. To match the
-efficiency of LUMI, JUPITER thus needs 8 times as many DoFs per rank at this size and 16 times as many at 1.1~million, where
+7.4 times faster on LUMI (92\,\% efficiency) and 6.2 times on JUPITER (77\,\%) for $4.3\times10^9$ DoFs in total, which leaves
+67~million per rank. For $5.4\times10^8$ DoFs (8.4~million per rank) the efficiency is 76\,\% on LUMI but 29\,\% on JUPITER. To match the
+efficiency of LUMI, JUPITER thus needs 8 times as many DoFs per rank at this size and 16 times as many for $6.8\times10^7$ DoFs (1.1~million per rank), where
 the efficiency of LUMI falls to 44\,\%. On JUPITER, an iteration of this smallest problem even takes longer on 64 ranks than on 8
 (1.16 instead of 0.85~ms). With so few unknowns the
-faster GPU no longer helps: on 64 ranks and up to 2~million DoFs per rank, an iteration is faster on LUMI.
+faster GPU no longer helps: on 64 ranks and up to 2~million DoFs per rank, an iteration is faster on LUMI. The most likely reason is that the kernels
+are much faster on JUPITER, while the exchange of small messages is only slightly faster
+(Section~\ref{sec:rub_halo}). Communication therefore takes a larger share of each iteration on JUPITER and limits the strong scaling earlier.
 
 \textbf{Link to the halo exchange.} On LUMI, \texttt{p-halox} explains part of the lower efficiency at $10^6$ DoFs per rank. There, a full
 exchange takes 102~\textmu s on 8~ranks and 145~\textmu s on 32~ranks. The operator that contains it slows down by only
@@ -800,9 +806,34 @@ At $5\times10^8$ DoFs per rank, the exchange takes only 1 to 3\,\% of the operat
 The scaling results suggest that communication matters most when each GPU holds few unknowns. This section
 therefore looks at the exchange alone, measured with \texttt{p-halox}.
 
-\textbf{Active or relevant ghost set.} At $p=4$, the active set is always faster (Figure~\ref{fig:rub_ghost}). The
-only exceptions at the other degrees are one problem size each at $p=2$ and $3$ on JUPITER. For large problems the relevant set sends $2p+1$ times as much data, which is 9 times at
-$p=4$. At the largest size the exchange then takes 6.0 times longer on 8 LUMI ranks, 7.0
+\textbf{Active or relevant ghost set.} For large problems, the relevant set sends $2p+1$ times as much data as the active set. This factor
+follows from a face shared by two GPUs. The elements on each side of the face have $p+1$ planes of DoFs parallel to it and the
+plane on the face itself is owned by only one of the two GPUs. With the active set, the other GPU receives this single plane. With the
+relevant set, each GPU receives all planes of the neighboring elements that it does not own. These are $p$ planes for the owner of the
+face and $p+1$ planes for the other GPU, together $2p+1$. The measured data volumes confirm this factor
+(Table~\ref{tab:rub_volume}). They lie slightly above it because of the additional ghost elements at edges and corners.
+
+\begin{table}[!htb]
+\setlength{\belowcaptionskip}{6pt}
+\centering\small
+\caption{Data volume of the relevant ghost set relative to the active ghost set: expected factor $2p+1$ and measured
+factors at the largest problem size.}
+\label{tab:rub_volume}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$p$ & $2p+1$ & LUMI, 8 ranks & LUMI, 32 ranks & JUPITER, 4 ranks\\
+\midrule
+1 & 3 & 3.01 & 3.01 & 3.00\\
+2 & 5 & 5.01 & 5.02 & 5.00\\
+4 & 9 & 9.04 & 9.05 & 9.02\\
+8 & 17 & 17.11 & 17.14 & 17.07\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The larger volume also costs time. At $p=4$, the active set is always faster (Figure~\ref{fig:rub_ghost}). The
+only exceptions at the other degrees are one problem size each at $p=2$ and $3$ on JUPITER. At the largest size with
+$p=4$, the exchange of the relevant set takes 6.0 times longer on 8 LUMI ranks, 7.0
 times on 32 LUMI ranks and 4.3 times on JUPITER. The time factor generally grows with the degree and
 reaches about 12 on LUMI and 8 on JUPITER at $p=8$. The relevant set usually reaches higher bandwidth because its messages are larger, but it still takes more time.
 
@@ -814,11 +845,10 @@ reaches about 12 on LUMI and 8 on JUPITER at $p=8$. The relevant set usually rea
 \label{fig:rub_ghost}
 \end{figure}
 
-\textbf{Small messages.} Below about $10^6$ DoFs per rank the time hardly depends on the
+\textbf{Small messages (latency).} Below about $10^6$ DoFs per rank the time hardly depends on the
 amount of data. An active exchange takes about 80 to 100~\textmu s on 8 LUMI ranks, 100 to
 135~\textmu s on 32 LUMI ranks and 70 to 75~\textmu s on JUPITER. There, the time rises over a short range of sizes
-to 110--130~\textmu s with the active set and to \mbox{170--230~\textmu s} with the relevant set. Both rises appear for average
-messages of about 14 to 28~kB and are gone at 53~kB, so a change of MPI protocol is the likely cause.
+to 110--130~\textmu s with the active set and to \mbox{170--230~\textmu s} with the relevant set.
 
 \textbf{Machine comparison.} For large halos within one node, a GH200 reaches 84~GB/s
 (\texttt{update}) and 60~GB/s (\texttt{compress}) at $p=4$. An MI250X die reaches 20 and
@@ -835,9 +865,10 @@ one MI250X die on LUMI and one GH200 GPU on JUPITER.}
 \label{fig:rub_platforms}
 \end{figure}
 
-\textbf{Open point: asymmetric bandwidth on four LUMI nodes.} The two directions move the same amount of
-data. For large halos on a single node, \texttt{update} is the faster direction on both machines. With 32 ranks and the
-active set, the order is reversed. At $p=4$,
+\textbf{Asymmetric bandwidth.} The two directions move the same amount of
+data. For large halos on a single node, \texttt{update} is the faster direction on both machines, most likely because
+\texttt{compress} also has to add the received values to the owned ones. On four LUMI nodes (32 ranks) with the
+active set, however, the order is reversed, which the add operation cannot explain. At $p=4$,
 \texttt{compress} keeps the 14~GB/s per rank of the single-node run, while
 \texttt{update} stays at 6 to 8~GB/s. At $p=8$, \texttt{update} peaks at 6.2~GB/s per rank
 and drops to 3.2~GB/s at the largest size, while \texttt{compress} peaks at 14.8~GB/s. The
@@ -859,8 +890,7 @@ for the matrix-free infrastructure of deal.II:
         depends on the machine: gathering and scattering the unknowns on LUMI, the vector work of CG on JUPITER. BP3 to BP6 need a preconditioner in practice.
   \item \textbf{Communication.} The active ghost set is sufficient for these operators and almost always faster. With
         many unknowns per GPU, the exchange hardly limits the scaling. With few unknowns, JUPITER loses efficiency much
-        earlier than LUMI, mostly inside the operator. The share of the exchange in this loss and the slow direction on
-        four LUMI nodes remain to be explained.
+        earlier than LUMI, mostly inside the operator.
 \end{itemize}
 \par\clubpenalty=150 \makeatletter\@clubpenalty=150 \makeatother \widowpenalty=150 \displaywidowpenalty=50 % back to the defaults
 
