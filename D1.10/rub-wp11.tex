@@ -169,7 +169,7 @@ behavior. On one JUPITER node, the hybrid solver is 1.2--1.6 times faster up to 
 \paragraph{Additive multigrid.}
 Additive multigrid methods process the levels independently and could thus hide the
 latency of the coarse levels behind the work on the fine levels. We implemented the
-Multadd method of Vassilevski and Yang, which recovers the convergence of the V-cycle
+Multadd method of \citet{VassilevskiYang2014}, which recovers the convergence of the V-cycle
 by smoothed transfer operators, and variants with cheaper transfer smoothers and
 level corrections. Table~\ref{tab:rub-additive-its} lists their iteration counts. Multadd
 needs the same number of iterations as the V-cycle, but it is 1.71--1.76 times slower
@@ -221,7 +221,7 @@ equations of Section~\ref{sec:rub-rt-ns}. A manuscript is in preparation.
 The solver uses the consistent splitting scheme with an $H(\mathrm{div})$-conforming
 discontinuous Galerkin discretization of the velocity, which removes the penalty terms that
 are otherwise needed to enforce the continuity of the normal velocity. It is implemented in
-the ExaDG flow solver on top of the matrix-free framework of \texttt{deal.II}: all operators
+the ExaDG flow solver~\citep{Arndt2020} on top of the matrix-free framework of \texttt{deal.II}: all operators
 are applied with sum factorization and SIMD vectorization over batches of cells, the
 spanwise periodicity is exploited in the operator evaluation, and the pressure Poisson
 equation is preconditioned by the mixed-precision hybrid multigrid method. The simulations
@@ -241,7 +241,7 @@ mesh.}
 
 \paragraph{Results.}
 At $\mathrm{Re}_H = 5{,}600$ and $10{,}595$, the mean flow and most turbulence statistics agree
-with the reference DNS of Krank et al.\ within the sampling error
+with the reference DNS of \citet{KrankHills2018} within the sampling error
 (Figure~\ref{fig:rub-ph-velocity}), and they do not change between $k=6$, 7 and 8, i.e., they
 are converged in resolution. With $k=6$, the solver needs about as many grid points per volume
 as the reference DNS. Beyond the resolution, the study
@@ -265,7 +265,7 @@ intervals, will be published as reference data.
 \includegraphics[width=\textwidth]{figures/rub_periodic_hill_Re10595_mean_u}
 \caption{Mean streamwise velocity profiles at several positions along the periodic hill at
 $\mathrm{Re}_H = 10{,}595$ for $k=6,7,8$ and on the optimized mesh, compared with DNS
-(Krank et al., 2018), LES (Breuer et al., 2009) and PIV measurements (Rapp and Manhart, 2011).
+\citep{KrankHills2018}, LES \citep{Breuer2009} and PIV measurements \citep{Rapp2011}.
 Shaded areas are the 95\% confidence intervals of the time averages.}
 \label{fig:rub-ph-velocity}
 \end{figure}
@@ -295,7 +295,7 @@ configuration space. In every stage of the explicit Runge--Kutta time integratio
 solver integrates the distribution function over the velocity space to obtain the charge
 density, solves the three-dimensional Poisson equation, computes the electric field, and
 evaluates the six-dimensional advection operator. We use the matrix-free DG implementation
-of the \texttt{hyper.deal} library, which builds on \texttt{deal.II} and constructs the
+of the \texttt{hyper.deal} library~\citep{Munch2021}, which builds on \texttt{deal.II} and constructs the
 six-dimensional mesh as the tensor product of meshes in configuration and velocity space.
 The phase-space advection operator dominates the run time.
 
