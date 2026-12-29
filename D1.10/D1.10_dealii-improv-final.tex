@@ -52,7 +52,7 @@
     \addVersion{0.1}{9.12.2026}{Ivan Prusak}{Open deliverable}
     \addVersion{0.2}{29.12.2026}{Salvatore Filippone,}{PSCToolkit section}
     \addVersion{}{}{Pasqua D'Ambra,
-      Fabio Durastante}{}
+        Fabio Durastante, Marco Feder}{}
     \addVersion{0.3}{[Date]}{[Author name]}{[Description of changes]}
     \addVersion{1.0}{[Date]}{[Author name]}{Final version}
 \end{documentControl}
@@ -122,9 +122,9 @@ developments in the context of the PSCToolkit package as related to
 the specific use in conjunction with dealii.X, detailed below.
 As a general background, a number of changes had to be introduced in
 the main PSBLAS library related to the handling of matrix and vector
-setup to align with the semantics behaviour that dealii expects; of
+setup to align with the semantics behaviour that deal.II expects; of
 course these activities have required writing multiple interfaces and
-test cases that have been integrated into the dealii code. 
+test cases that have been integrated into the deal.II code.
 
 
 \subsection{{Adding support for block matrices in PSCToolkit}}
@@ -133,27 +133,27 @@ In the course  of the last project period we have added support in
 PSCToolkit for matrices with a nested block structure, that is,
 matrices with the following structure
 \[ M =
-  \begin{bmatrix}
-  M_{11}   &  M_{12} & \cdots & M_{1 n_b} \\
-  M_{21}   &  M_{22} & \cdots & M_{2 n_b} \\
-  \vdots   & \vdots  & \ddots & \vdots \\
-  M_{n_b 1}   &  M_{n_b 2} & \cdots & M_{n_b n_b} \\
-  \end{bmatrix},
+    \begin{bmatrix}
+        M_{11}    & M_{12}    & \cdots & M_{1 n_b}   \\
+        M_{21}    & M_{22}    & \cdots & M_{2 n_b}   \\
+        \vdots    & \vdots    & \ddots & \vdots      \\
+        M_{n_b 1} & M_{n_b 2} & \cdots & M_{n_b n_b} \\
+    \end{bmatrix},
 \]
-where it is quite often the case that $M$ has a saddle-point structure 
+where it is quite often the case that $M$ has a saddle-point structure
 \[
-M = \begin{bmatrix}
-  A   &  B^T \\
-  B   &  -C
-  \end{bmatrix},
+    M = \begin{bmatrix}
+        A & B^T \\
+        B & -C
+    \end{bmatrix},
 \]
-with $B$ a rectangular block, and $C=0$, or $C$ is symmetric and 
+with $B$ a rectangular block, and $C=0$, or $C$ is symmetric and
 positive-semidefinite.
 
 These matrices appear in multiple application contexts; most relevant
 for the project is the RANS modelling for Navier-Stokes equations,
 and coupling of multiphisics, where square block typically represent
-the single physic terms, and rectangular block correspond to the 
+the single physic terms, and rectangular block correspond to the
 coupling or interface conditions.
 
 Support for these matrices requires handling multiple communication
@@ -162,7 +162,7 @@ sparse matrix with two different index spaces for rows and columns.
 Such methods had already been implemented for certain special cases,
 i.e. for the transfer operators between different levels of an AMG
 hierarchy; their usage has been extended, and their behaviour has been
-harmonized with the requirements from the dealii code.
+harmonized with the requirements from the deal.II code.
 The new data structures revolve around the  matrix nest data structure
 
 \lstset{language=Fortran}
@@ -205,66 +205,86 @@ handle the Schur complement handling that is necessary for the
 solution process. With these structures, the matrix nests can be
 handled through the Krylov subspace iterations.
 The effectiveness and tuning of the current setup is the subject of
-ongoing development work. 
+ongoing development work.
 
 
 Another aspect that had to be handled was the harmonization between the
 semantics of the matrix and vectors build procedures in PSCToolkit vs
-deali:  in particular the dealii build procedures require the
+deal.II:  in particular the deal.II build procedures require the
 possibility of delaying the choice of  handling of multiple
 duplicated entries until assembly time. This functionality is now
 available in the development version of PSCToolkit and will be
-published in the next release. 
+published in the next release.
 
-\subsection{{Interfacing PSCToolkit from dealii}}
+\subsection{{Interfacing PSCToolkit from deal.II}}
 
 The introduction of the support for block structured  matrices
 required again the development of the appropriate  interfaces and test
-codes. The relevant developments have been put into a fork of dealii 
+codes. The relevant developments have been put into a fork of deal.II
 available at \href{https://github.com/psctoolkit/dealii/tree/psctoolkit-block}{git\-hub.\-com\-/psc\-tool\-kit/deal\-ii/tree/psc\-tool\-kit-block},
 and will generate a PR as soon as the corresponding release of PSCToolkit
 is published.
 
+\subsubsection{Validation of Block Matrices for the Stokes Equations}
+
+The implementation of PSBLAS block matrices and vectors in the deal.II
+interface was validated by solving the Stokes equations in a
+lid-driven cavity. The equations were discretized using Taylor--Hood
+$\mathbb{Q}_2$--$\mathbb{Q}_1$ finite elements on a sequence of uniformly
+refined quadrilateral meshes.
+
+On each mesh, the resulting saddle-point system was solved using flexible
+GMRES (FGMRES) with the upper block triangular preconditioner $P$ defined as
+\[
+    P = \begin{bmatrix}
+        A & B^T \\
+        0 & Q
+    \end{bmatrix},
+\] where $A$ is the velocity Laplacian, $B$ is the (negative) discrete
+divergence matrix, and $Q$ is the pressure mass matrix.
+Each application of the preconditioner required two inner conjugate gradient
+solves, one for each diagonal block. Both inner solves used algebraic multigrid
+preconditioning provided by AMG4PSBLAS.
 
 \subsection{{Interfacing MUMPS Block Low-Rank Factorizations}}
 Block Low-Rank (BLR) matrices provide a data-sparse representation
-that exploits the low-rank structure 
+that exploits the low-rank structure
 naturally occurring in matrices arising from elliptic
-PDEs. The key observation is that well-separated 
+PDEs. The key observation is that well-separated
 off-diagonal blocks of such matrices can be accurately approximated by
-low-rank products, significantly 
+low-rank products, significantly
 reducing both memory and computational requirements.
 
 \subsubsection{Block Low-Rank Decomposition}
 
 Given the matrix $A_\ell=A\in\mathbb{R}^{n_\ell\times n_\ell}$,
-$\ell=0,1,\ldots,L-1$, we partition it into blocks 
+$\ell=0,1,\ldots,L-1$, we partition it into blocks
 \begin{equation*}
-  A_\ell = \begin{bmatrix} A_{1,1} & \cdots & A_{1,p} \\
-    \vdots &  \ddots  & \vdots \\
-    A_{p,1} &  \cdots & A_{p,p}
-  \end{bmatrix},   
+    A_\ell = \begin{bmatrix} A_{1,1} & \cdots & A_{1,p} \\
+                \vdots  & \ddots & \vdots  \\
+                A_{p,1} & \cdots & A_{p,p}
+    \end{bmatrix},
 \end{equation*}
 where each block $A_{i,j}\in\mathbb{R}^{b\times b}$ with $b$ being the
-block size and $p=n_\ell/b$ the number of blocks per dimension. 
+block size and $p=n_\ell/b$ the number of blocks per dimension.
 
 For off-diagonal blocks $(i,j)$ with $i\neq j$ that satisfy an
-admissibility condition, we approximate 
+admissibility condition, we approximate
 \begin{equation*}
-  A_{i,j} \approx U_{i,j}V_{i,j}^\top,
+    A_{i,j} \approx U_{i,j}V_{i,j}^\top,
 \end{equation*}
 where $U_{i,j}, V_{i,j}\in\mathbb{R}^{b\times r}$ with $r \ll b$ being
-the numerical rank. The admissibility condition 
+the numerical rank. The admissibility condition
 for elliptic PDEs is based on the geometric distance between clusters:
-a block $(i,j)$ is considered low-rank 
+a block $(i,j)$ is considered low-rank
 if the corresponding index sets $I_i$ and $I_j$ are sufficiently
-separated in the underlying domain geometry. 
+separated in the underlying domain geometry.
 Diagonal blocks remain full-rank, as they typically lack the low-rank structure.
 
 This representation yields a data-sparse matrix structure where
-full-rank diagonal blocks occupy $O(b^2)$ storage per block,  
+full-rank diagonal blocks occupy $O(b^2)$ storage per block,
 and Low-rank off-diagonal blocks occupy $O(2br)$ storage, a
-significant reduction when $r \ll b$. 
+significant reduction when $r \ll b$.
 
 
 The multifrontal method with BLR compression computes an approximate
@@ -272,26 +292,26 @@ factorization $A_L \approx LU$ by exploiting the low-rank structure
 during the factorization process. MUMPS implements
 this through:
 \begin{enumerate}
-  \item \textbf{Frontal matrix assembly and BLR clustering:} For each
-    node in the elimination tree, 
-    the frontal matrix is partitioned following geometric or
-    graph-based admissibility conditions. 
-    MUMPS uses a nested dissection ordering combined with halo-based
-    clustering to ensure that 
-    blocks have small diameters and aspect ratios, maximizing
-    compression potential. 
-  \item \textbf{Modified LU factorization:} The factorization follows
-    a block algorithm where 
-    low-rank blocks are compressed after each panel
-    factorization. MUMPS uses the FSCU variant 
-    (Factor, Solve, Compress, Update): compression is applied between
-    the solve and update phases, 
-    achieving a balance between accuracy and computational efficiency. 
-  \item \textbf{Galerkin coarse operators:} Contribution blocks (CBs)
-    computed during factorization 
-    are stored in BLR format and assembled into parent fronts,
-    enabling a hierarchical reduction 
-    of both memory and operations.
+    \item \textbf{Frontal matrix assembly and BLR clustering:} For each
+          node in the elimination tree,
+          the frontal matrix is partitioned following geometric or
+          graph-based admissibility conditions.
+          MUMPS uses a nested dissection ordering combined with halo-based
+          clustering to ensure that
+          blocks have small diameters and aspect ratios, maximizing
+          compression potential.
+    \item \textbf{Modified LU factorization:} The factorization follows
+          a block algorithm where
+          low-rank blocks are compressed after each panel
+          factorization. MUMPS uses the FSCU variant
+          (Factor, Solve, Compress, Update): compression is applied between
+          the solve and update phases,
+          achieving a balance between accuracy and computational efficiency.
+    \item \textbf{Galerkin coarse operators:} Contribution blocks (CBs)
+          computed during factorization
+          are stored in BLR format and assembled into parent fronts,
+          enabling a hierarchical reduction
+          of both memory and operations.
 \end{enumerate}
 The resulting LU factors $L$ and $U$ are stored in BLR format with
 high compression rates.
@@ -320,22 +340,22 @@ part.
 
 
 \begin{figure}[htbp]
-  \centering
-  \begin{subfigure}[t]{\textwidth}
     \centering
-    \includegraphics[width=\linewidth]{figures/blr_smoothing_eps_0p1_snapshots.pdf}
-    \caption{$\varepsilon=10^{-1}$}
-  \end{subfigure}
-  
-  \begin{subfigure}[t]{\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{figures/blr_smoothing_eps_0p01_snapshots.pdf}
-    \caption{$\varepsilon=10^{-2}$}
-  \end{subfigure}
-  \caption{Comparison of BLR smoother snapshots for two compression tolerances. Each panel shows
-  the solution/error surface after iterations $k=0,1,2,3,4,5$ on a $2000\times 2000$ grid,
-  with initial mode $\sin(\pi kx)\sin(\pi ky)$, $k=40$, and relaxation parameter $\omega=1$.}
-  \label{fig:blr-eps-comparison}
+    \begin{subfigure}[t]{\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/blr_smoothing_eps_0p1_snapshots.pdf}
+        \caption{$\varepsilon=10^{-1}$}
+    \end{subfigure}
+
+    \begin{subfigure}[t]{\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/blr_smoothing_eps_0p01_snapshots.pdf}
+        \caption{$\varepsilon=10^{-2}$}
+    \end{subfigure}
+    \caption{Comparison of BLR smoother snapshots for two compression tolerances. Each panel shows
+        the solution/error surface after iterations $k=0,1,2,3,4,5$ on a $2000\times 2000$ grid,
+        with initial mode $\sin(\pi kx)\sin(\pi ky)$, $k=40$, and relaxation parameter $\omega=1$.}
+    \label{fig:blr-eps-comparison}
 \end{figure}
 
 
@@ -357,7 +377,7 @@ with 8 OpenMP threads per rank. The value of the BLR threshold is
 fixed at $0.01$ for this problem.
 The AMG hierarchy is built with two strategies, the well-known
 aggregation based on Strength-of-Connection (SOC), and the aggregation
-based on matching. 
+based on matching.
 
 Figure~\ref{fig:blr_qtys} illustrates the performance quantities
 reported by the deal.ii solver. Assembly, setup and solve refer to the
@@ -371,17 +391,17 @@ specifically on the time taken to build the smoother and to perform
 the CG iterations. These are the ones most affected by the choice of
 the smoother. In addition, we will also look at the number of
 iterations required by the linear solver and the total elapsed time to
-arrive at the final solution.  
+arrive at the final solution.
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.5\linewidth]{figures/full_blr_2D_steel_soc_node.pdf} 
+    \includegraphics[width=0.5\linewidth]{figures/full_blr_2D_steel_soc_node.pdf}
     \caption{Variation of different performance parameters for the 2D elasticity problem for steel with the BLR smoother.}
     \label{fig:blr_qtys}
 \end{figure}
 
 Each of the sub-headings below specifies the choice of material,
 aggregation type used by the AMG preconditioner, and the ordering of
-the solution variables.  
+the solution variables.
 
 \noindent \textbf{Steel, SOC, node.}
 We can observe in Figure~\ref{fig:2D_steel_soc_node} that the time
@@ -390,7 +410,7 @@ smoothers. This is due to the large amount of time spent in the
 analysis phase of the direct solver. But, this eventually pays off, as
 the time for solution is lower with the BLR smoother due to very few
 CG iterations. Hence, the total elapsed time comes out to be similar
-with the other smoothers. 
+with the other smoothers.
 \begin{figure}[htbp]
     \begin{subfigure}[h]{0.48\textwidth}
         \centering
@@ -432,7 +452,7 @@ performance of the other smoothers. The number of iterations required
 for convergence has been reduced significantly from the previous case
 and is now comparable to that required by the BLR smoother. Hence, the
 benefit of using a more sophisticated smoother has been lost in this
-case. 
+case.
 \begin{figure}[htbp]
     \begin{subfigure}[h]{0.48\textwidth}
         \centering
@@ -864,9 +884,9 @@ case.
 \section{{WP1.5: Integration of MUMPS within deal.II (INPT)}}
 \label{sec:section6}
 
-In this section, we provide further performance studies using approximate computing techniques with MUMPS, building on our previous benchmark tests reported in Deliverable D1.9. We first discuss a direct usage of MUMPS on \texttt{deal.II} application problems. We present results on a larger matrix coming from a fine resolution mesh for the brain indentation problem with our collaborators at FAU Erlangen. We also present performance results and scaling tests on a medium-sized matrix from the mechanics simulation of a full 3D heart obtained from our collaborators at Politecnico di Milano. These tests have been carried out on the Kairos HPC cluster in Toulouse. 
+In this section, we provide further performance studies using approximate computing techniques with MUMPS, building on our previous benchmark tests reported in Deliverable D1.9. We first discuss a direct usage of MUMPS on \texttt{deal.II} application problems. We present results on a larger matrix coming from a fine resolution mesh for the brain indentation problem with our collaborators at FAU Erlangen. We also present performance results and scaling tests on a medium-sized matrix from the mechanics simulation of a full 3D heart obtained from our collaborators at Politecnico di Milano. These tests have been carried out on the Kairos HPC cluster in Toulouse.
 In the second part, we discuss an indirect usage via the utilization of BLR as a smoother for an AMG preconditioner for elliptic problems. This work is done in collaboration with researchers at the University of Pisa and University of Rome Tor Vergata. These tests have been performed on the MareNostrum (MN5) cluster at the Barcelona Supercomputing Center (BSC).
-Finally, we present some discussions around GPU acceleration with MUMPS. We briefly describe the GPU offloading algorithm used in MUMPS and present some initial results with the matrices arising from the brain and heart applications. 
+Finally, we present some discussions around GPU acceleration with MUMPS. We briefly describe the GPU offloading algorithm used in MUMPS and present some initial results with the matrices arising from the brain and heart applications.
 
 
 \subsection{Theoretical Background}
@@ -880,57 +900,57 @@ In this sub-section, we discuss the usage of MUMPS as a direct solver for \textt
 We follow up on the discussions presented in Deliverable D1.9 on the brain indentation problem. The linear systems are generated from the finite element discretization with hexahedral Q2-P1 elements in the ExaBrain library based on \texttt{deal.II} by our collaborators at FAU Erlangen. In this report, we shift from the previously studied medium-resolution matrix of 3 million degrees of freedom to a larger matrix coming from a fine-resolution mesh with 24 million degrees of freedom. The condition number of this larger system is $1.0 \times 10^{10}$ with a total operation count of $1.05 \times 10^{16}$ for full rank factorization.
 
 \begin{table}[htbp]
-\centering  
-\caption{Performance comparison between double precision and single precision factorization with iterative refinement for the brain indentation problem. Each case is run on 10 compute nodes with $24\text{MPI}\times8\text{th}$ per node.}  
-\begin{center}
-\begin{tabular}{ p{1.3cm}| p{1.3cm}| p{0.9cm}| p{1.65cm}| p{1.2cm}| p{1cm}| p{1.1cm}| p{1.1cm}| p{1.2cm} }
- % \hline
- \hline
- \hline
- \multirow{2}{2em}{} & \multicolumn{2}{c|}{Memory study (TB)} & \multirow{2}{2em}{FLOPS} & \multicolumn{3}{c|}{Elapsed time (sec)} & \multicolumn{2}{c}{Bwd error}\\ 
- & Size $\vert LU\vert$ & Memory used & & Facto & Solve & LU-IR (nb) & Initial & LU-IR\\
- \hline
- \hline
- Full rank (FR) & 2 & 3.28 & 1.05E+16 & 416.86 & 2.9 & $-$ & 4.95E-16 & $-$\\
- \hline
- BLR $\varepsilon=$1E-7 & 0.64 & 2.38 & 5.88E+14 & 194.63 & 1.14 & 126.14 (8) & 1.77E-7 & 1.51E-11\\
- \hline
- \multicolumn{9}{c}{Single precision factorization} \\
- \hline
- Full rank (FR) & 1 & 1.67 & 1.05E+16 & 214.4 & 1.33 & 93.74 (5) & 1.29E-8 & 1.56E-11\\
- \hline
- BLR $\varepsilon=$1E-7 & 0.3 & 1.23 & 5.88E+14 & 105.09 & 0.77 & 139.96 (9) & 2.23E-7 & 3.01E-14\\
- \hline
- \hline
-\end{tabular}  
-\end{center}
-\label{table:24M_SinD-IR}
+    \centering
+    \caption{Performance comparison between double precision and single precision factorization with iterative refinement for the brain indentation problem. Each case is run on 10 compute nodes with $24\text{MPI}\times8\text{th}$ per node.}
+    \begin{center}
+        \begin{tabular}{ p{1.3cm}| p{1.3cm}| p{0.9cm}| p{1.65cm}| p{1.2cm}| p{1cm}| p{1.1cm}| p{1.1cm}| p{1.2cm} }
+            % \hline
+            \hline
+            \hline
+            \multirow{2}{2em}{}    & \multicolumn{2}{c|}{Memory study (TB)} & \multirow{2}{2em}{FLOPS} & \multicolumn{3}{c|}{Elapsed time (sec)} & \multicolumn{2}{c}{Bwd error}                                            \\
+                                   & Size $\vert LU\vert$                   & Memory used              &                                         & Facto                         & Solve & LU-IR (nb) & Initial  & LU-IR    \\
+            \hline
+            \hline
+            Full rank (FR)         & 2                                      & 3.28                     & 1.05E+16                                & 416.86                        & 2.9   & $-$        & 4.95E-16 & $-$      \\
+            \hline
+            BLR $\varepsilon=$1E-7 & 0.64                                   & 2.38                     & 5.88E+14                                & 194.63                        & 1.14  & 126.14 (8) & 1.77E-7  & 1.51E-11 \\
+            \hline
+            \multicolumn{9}{c}{Single precision factorization}                                                                                                                                                              \\
+            \hline
+            Full rank (FR)         & 1                                      & 1.67                     & 1.05E+16                                & 214.4                         & 1.33  & 93.74 (5)  & 1.29E-8  & 1.56E-11 \\
+            \hline
+            BLR $\varepsilon=$1E-7 & 0.3                                    & 1.23                     & 5.88E+14                                & 105.09                        & 0.77  & 139.96 (9) & 2.23E-7  & 3.01E-14 \\
+            \hline
+            \hline
+        \end{tabular}
+    \end{center}
+    \label{table:24M_SinD-IR}
 \end{table}
 
-Table \ref{table:24M_SinD-IR} provides the comparison between performing double precision and single precision factorization for different quantities of interest. These results are obtained on 10 compute nodes with $24\text{MPI}\times8\text{th}$ per node. In the last two columns, we can observe that iterative refinement helps us recover the loss in accuracy due to approximate computing. Performing the numerical factorization in single precision, directly reduces the memory consumption by $50\%$. Combining single precision factorization with block low rank approximation, results in $85\%$ reduction in the size of factors and $75\%$ reduction in factorization time. Such large gains in memory efficiency point to the fact that we can probably get away with using fewer computational resources compared to the double precision full rank case. To further reduce the memory consumption and communication volume, we can activate compression of the contribution blocks of the frontal matrices; these correspond to temporary data that are produced in the course of the factorization. The large time taken up by the iterative refinement procedure is due to the fact that we are using a centralized matrix currently, which slows down the step of computing $(b-Ax)$, involving a sparse matrix-vector product. This can be improved by providing a distributed matrix as input, as shown in the next table. 
+Table \ref{table:24M_SinD-IR} provides the comparison between performing double precision and single precision factorization for different quantities of interest. These results are obtained on 10 compute nodes with $24\text{MPI}\times8\text{th}$ per node. In the last two columns, we can observe that iterative refinement helps us recover the loss in accuracy due to approximate computing. Performing the numerical factorization in single precision, directly reduces the memory consumption by $50\%$. Combining single precision factorization with block low rank approximation, results in $85\%$ reduction in the size of factors and $75\%$ reduction in factorization time. Such large gains in memory efficiency point to the fact that we can probably get away with using fewer computational resources compared to the double precision full rank case. To further reduce the memory consumption and communication volume, we can activate compression of the contribution blocks of the frontal matrices; these correspond to temporary data that are produced in the course of the factorization. The large time taken up by the iterative refinement procedure is due to the fact that we are using a centralized matrix currently, which slows down the step of computing $(b-Ax)$, involving a sparse matrix-vector product. This can be improved by providing a distributed matrix as input, as shown in the next table.
 
 \begin{table}[htbp]
-\centering  
-\caption{Final gain comparison for the larger brain matrix. Each case is run with single precision factorization and a BLR threshold of $\varepsilon=10^{-7}$. Each compute node is configured with $24\text{MPI}\times8\text{th}$.}  
-\begin{center}
-\begin{tabular}{ p{1.85cm}| p{1.5cm}| p{1cm}| p{1.7cm} | p{1.6cm}| p{1.2cm}| p{1cm}| p{1.1cm} }
- % \hline
- \hline
- \hline
- \multirow{2}{2em}{Resources} & \multicolumn{2}{c|}{Memory study (TB)} & \multirow{2}{2em}{FLOPS} & \multirow{2}{2em}{Comm. volume  (TB)} & \multicolumn{3}{c}{Elapsed time (sec)} \\ 
- & Size $\vert LU\vert$ & Memory used & & & Facto & Solve & LU-IR (nb)\\
- \hline
- \hline
- 10 nodes & 0.3 & 0.96 & 7.44E+14 & 1.83 & 89.22 & 0.66 & 29.17 (7) \\
- \hline
- 4 nodes & 0.3 & 0.82 & 6.76E+14 & 0.83 & 99.99 & 0.4 & 21.18 (7) \\
- \hline
- 3 nodes & 0.3 & 0.79 & 6.58E+14 & 0.62 & 109.95 & 0.39 & 17.7 (6) \\
- \hline
- \hline
-\end{tabular}  
-\end{center}
-\label{table:24M_SinD-IR_dist_CB}
+    \centering
+    \caption{Final gain comparison for the larger brain matrix. Each case is run with single precision factorization and a BLR threshold of $\varepsilon=10^{-7}$. Each compute node is configured with $24\text{MPI}\times8\text{th}$.}
+    \begin{center}
+        \begin{tabular}{ p{1.85cm}| p{1.5cm}| p{1cm}| p{1.7cm} | p{1.6cm}| p{1.2cm}| p{1cm}| p{1.1cm} }
+            % \hline
+            \hline
+            \hline
+            \multirow{2}{2em}{Resources} & \multicolumn{2}{c|}{Memory study (TB)} & \multirow{2}{2em}{FLOPS} & \multirow{2}{2em}{Comm. volume  (TB)} & \multicolumn{3}{c}{Elapsed time (sec)}                               \\
+                                         & Size $\vert LU\vert$                   & Memory used              &                                       &                                        & Facto  & Solve & LU-IR (nb) \\
+            \hline
+            \hline
+            10 nodes                     & 0.3                                    & 0.96                     & 7.44E+14                              & 1.83                                   & 89.22  & 0.66  & 29.17 (7)  \\
+            \hline
+            4 nodes                      & 0.3                                    & 0.82                     & 6.76E+14                              & 0.83                                   & 99.99  & 0.4   & 21.18 (7)  \\
+            \hline
+            3 nodes                      & 0.3                                    & 0.79                     & 6.58E+14                              & 0.62                                   & 109.95 & 0.39  & 17.7 (6)   \\
+            \hline
+            \hline
+        \end{tabular}
+    \end{center}
+    \label{table:24M_SinD-IR_dist_CB}
 \end{table}
 
 The results of these changes are highlighted in Table~\ref{table:24M_SinD-IR_dist_CB}. Each compute node is configured with $24\text{MPI}\times8\text{th}$. We can observe that the time taken by the iterative refinement procedure has reduced by almost $80\%$. By compressing the contribution blocks, we gain an additional $25\%$ in memory efficiency on average. Apart from peak memory, the factorization time has also reduced compared to the case of only compressing the factors. One of the reasons for this is the reduction in the communication volume between the processors. We can also observe some increase in the number of FLOPS. This is expected due to additional operations to carry out compression of the contribution blocks.
@@ -984,32 +1004,32 @@ A parallelized version of step-8 of the \texttt{deal.II} tutorial on linear elas
     \begin{tabular}{lrrrr}
         \hline
         Material
-        & $\lambda$ (\si{\pascal})
-        & $\mu$ (\si{\pascal})
-        & $E$ (\si{\pascal})
-        & $\nu$
+         & $\lambda$ (\si{\pascal})
+         & $\mu$ (\si{\pascal})
+         & $E$ (\si{\pascal})
+         & $\nu$
         \\
         \hline
         Steel
-        & \num{1.21e11}
-        & \num{8.08e10}
-        & \num{210e9}
-        & 0.30
+         & \num{1.21e11}
+         & \num{8.08e10}
+         & \num{210e9}
+         & 0.30
         \\
 
         Elastomer
-        & \num{3.29e7}
-        & \num{6.71e5}
-        & \num{2e6}
-        & 0.49
+         & \num{3.29e7}
+         & \num{6.71e5}
+         & \num{2e6}
+         & 0.49
         \\
-        
+
         \hline
-    \end{tabular}    
+    \end{tabular}
     \label{table:coefficients}
 \end{table}
 
-We perform strong scaling tests with a matrix of size 526,338 degrees of freedom and assign a BLR threshold of $\varepsilon=0.01$ for all MUMPS cases. The number of MPI ranks is varied from 1 to 64, with 8 OpenMP threads per rank. We focus on four important quantities for comparison: time taken for building the smoother, time taken for the CG iterations, number of CG iterations, and total elapsed time. These are the quantities most affected by the choice of smoother for the AMG preconditioner. 
+We perform strong scaling tests with a matrix of size 526,338 degrees of freedom and assign a BLR threshold of $\varepsilon=0.01$ for all MUMPS cases. The number of MPI ranks is varied from 1 to 64, with 8 OpenMP threads per rank. We focus on four important quantities for comparison: time taken for building the smoother, time taken for the CG iterations, number of CG iterations, and total elapsed time. These are the quantities most affected by the choice of smoother for the AMG preconditioner.
 
 \begin{figure}[htbp]
     \begin{subfigure}[h]{0.48\textwidth}
@@ -1088,48 +1108,48 @@ We plan to extend this study for more complex cases such as anisotropic diffusio
 In this sub-section, we elaborate on GPU acceleration with MUMPS, in accordance with sub work package WP1.5.4. For GPU usage in MUMPS, external libraries such as XKBlas \cite{gautier2020xkblas} take care of tiling, memory management on GPU and data transfers between CPU and GPU. The GPU offload algorithm for MUMPS can be summarized as shown in Algorithm \ref{algorithm_2}. $\text{AI}_{\text{threshold}}$ depends on the external GPU library, GPU type, and the number of CPU cores.
 
 \begin{algorithm}
-	\caption{GPU offloading}
-	\label{algorithm_2}
-	\begin{algorithmic}[1]
-	\STATE If (arithmetic intensity (AI) of frontal matrix) $\ge \text{AI}_{\text{threshold}}$ \\
+    \caption{GPU offloading}
+    \label{algorithm_2}
+    \begin{algorithmic}[1]
+        \STATE If (arithmetic intensity (AI) of frontal matrix) $\ge \text{AI}_{\text{threshold}}$ \\
         \STATE \quad Adjust blocking; asynchronous memory pinning\\
         \STATE \quad Wrap GEMM/TRSM to call XKBlas\\
-    \STATE Else\\
+        \STATE Else\\
         \STATE \quad Standard multicore processing of frontal matrix
-    \STATE End if \\
-	\end{algorithmic}
+        \STATE End if \\
+    \end{algorithmic}
 \end{algorithm}
 
 We present results with GPU acceleration for the medium resolution brain matrix (with 3M DoFs) and the heart matrix (with 7M DoFs). These results are obtained on the ARM partition of the Kairos cluster. Each node on the ARM partition consists of 4 GH200 GPUs with 864 GB of unified memory.
 
 \begin{table}[htbp]
-\centering  
-\caption{Results obtained on the GPU for the matrices arising from the brain and heart applications. These tests are run on 1 node with a configuration of $4\text{MPI} \times 72 \text{th}$.}  
-\begin{center}
-\begin{tabular}{ p{1.7cm}| p{1.5cm}| p{1cm}| p{1.9cm} | p{1.5cm}| p{1.1cm} | p{1.4cm} }
- % \hline
- \hline
- \hline
- \multirow{2}{2em}{Precision} & \multicolumn{2}{c|}{Factorization time (sec)} & \multicolumn{3}{c|}{GPU usage} & \multirow{2}{2em}{Speedup} \\ 
- & CPU & CPU + GPU & GPU FLOPS & $\%$ GPU FLOPS & Avg time on GPU & \\
- \hline
- \hline
- \multicolumn{7}{c}{Brain matrix (3M DoFs)} \\
- \hline
- double & 49.31 & 29.93 & 2.24E+14 & 98.41 & 4.5 & 1.65 \\
- \hline
- single & 29.06 & 17.92 & 2.24E+14 & 98.41 & 2.49 & 1.62 \\
- \hline
- \multicolumn{7}{c}{Heart matrix (7M DoFs)} \\
- \hline
- double & 34.23 & 19.52 & 1.32E+14 & 97.06 & 2.59 & 1.75 \\
- \hline
- single & 24.21 & 13.42 & 1.32E+14 & 97.06 & 2.14 & 1.8 \\
- \hline
- \hline
-\end{tabular}  
-\end{center}
-\label{table:gpu}
+    \centering
+    \caption{Results obtained on the GPU for the matrices arising from the brain and heart applications. These tests are run on 1 node with a configuration of $4\text{MPI} \times 72 \text{th}$.}
+    \begin{center}
+        \begin{tabular}{ p{1.7cm}| p{1.5cm}| p{1cm}| p{1.9cm} | p{1.5cm}| p{1.1cm} | p{1.4cm} }
+            % \hline
+            \hline
+            \hline
+            \multirow{2}{2em}{Precision} & \multicolumn{2}{c|}{Factorization time (sec)} & \multicolumn{3}{c|}{GPU usage} & \multirow{2}{2em}{Speedup}                                           \\
+                                         & CPU                                           & CPU + GPU                      & GPU FLOPS                  & $\%$ GPU FLOPS & Avg time on GPU &      \\
+            \hline
+            \hline
+            \multicolumn{7}{c}{Brain matrix (3M DoFs)}                                                                                                                                           \\
+            \hline
+            double                       & 49.31                                         & 29.93                          & 2.24E+14                   & 98.41          & 4.5             & 1.65 \\
+            \hline
+            single                       & 29.06                                         & 17.92                          & 2.24E+14                   & 98.41          & 2.49            & 1.62 \\
+            \hline
+            \multicolumn{7}{c}{Heart matrix (7M DoFs)}                                                                                                                                           \\
+            \hline
+            double                       & 34.23                                         & 19.52                          & 1.32E+14                   & 97.06          & 2.59            & 1.75 \\
+            \hline
+            single                       & 24.21                                         & 13.42                          & 1.32E+14                   & 97.06          & 2.14            & 1.8  \\
+            \hline
+            \hline
+        \end{tabular}
+    \end{center}
+    \label{table:gpu}
 \end{table}
 
 Table \ref{table:gpu} illustrates the results obtained on multi-GPU configurations for double and single precision factorization cases. These are run on 1 node with $4\text{MPI} \times 72 \text{th}$ per node. We achieve very good GPU utilization with $97-98\%$ of the operations being performed on the GPU and a speedup of between $1.6-1.8$ for the various cases.
@@ -1137,7 +1157,7 @@ Table \ref{table:gpu} illustrates the results obtained on multi-GPU configuratio
 
 
 
-\newpage 
+\newpage
 
 \section{{Conclusion}} \label{sec:conclusion}
 
