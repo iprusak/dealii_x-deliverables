@@ -225,11 +225,16 @@ available at \href{https://github.com/psctoolkit/dealii/tree/psctoolkit-block}{g
 and will generate a PR as soon as the corresponding release of PSCToolkit
 is published.
 
-\subsubsection{Validation of Block Matrices for the Stokes Equations}
+A separate \href{https://github.com/dealii/dealii/pull/20473}{pull request~\#20473}
+was opened in the upstream deal.II repository to add support for
+factorizing PSBLAS sparse matrices with MUMPS. The proposed wrappers
+allow users to perform this factorization from deal.II applications
+without calling MUMPS routines directly.
+
+\subsubsection{Validation of interface for block matrices}
 
 The implementation of PSBLAS block matrices and vectors in the deal.II
-interface was validated by solving the Stokes equations in a
-lid-driven cavity. The equations were discretized using Taylor--Hood
+interface was validated by solving the Stokes problem in a lid-driven cavity. The equations were discretized using Taylor--Hood
 $\mathbb{Q}_2$--$\mathbb{Q}_1$ finite elements on a sequence of uniformly
 refined quadrilateral meshes.
 
@@ -244,7 +249,7 @@ GMRES (FGMRES) with the upper block triangular preconditioner $P$ defined as
 divergence matrix, and $Q$ is the pressure mass matrix.
 Each application of the preconditioner required two inner conjugate gradient
 solves, one for each diagonal block. Both inner solves used algebraic multigrid
-preconditioning provided by AMG4PSBLAS.
+preconditioning provided by AMG4PSBLAS. This test will be part of the forthcoming PR about block matrices.
 
 \subsection{{Interfacing MUMPS Block Low-Rank Factorizations}}
 Block Low-Rank (BLR) matrices provide a data-sparse representation
