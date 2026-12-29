@@ -166,38 +166,38 @@ harmonized with the requirements from the dealii code.
 The new data structures revolve around the  matrix nest data structure
 {\footnotesize
 \lstset{language=Fortran}
-\begin{lstlisting}
-  type :: psb_d_nest_sparse_mat
-    integer(psb_ipk_)                         :: nrblocks = 0
-    integer(psb_ipk_)                         :: ncblocks = 0
-    type(psb_dspmat_type), allocatable        :: mats(:,:)
-  end type
-  type :: psb_d_nest_matrix
-    type(psb_ctxt_type)                          :: context
-    integer(psb_ipk_)                            :: n_fields  = 0
-    logical                                      :: assembled = .false.
-    ! construction state
-    ! one descriptor per field
-    type(psb_desc_type),           allocatable   :: field_desc(:)
-    type(psb_d_nest_block_buffer), allocatable   :: block_buffer(:,:)
-    ! triplets per block (i,j)
-    ! products (owned; the pointers in a_glob%a point in here)
+\begin{lstlisting}[basicstyle=\footnotesize, breaklines]
+type :: psb_d_nest_sparse_mat
+   integer(psb_ipk_)                         :: nrblocks = 0
+   integer(psb_ipk_)                         :: ncblocks = 0
+   type(psb_dspmat_type), allocatable        :: mats(:,:)
+ end type
+ type :: psb_d_nest_matrix
+   type(psb_ctxt_type)                          :: context
+   integer(psb_ipk_)                            :: n_fields  = 0
+   logical                                      :: assembled = .false.
+   ! construction state
+   ! one descriptor per field
+   type(psb_desc_type),           allocatable   :: field_desc(:)
+   type(psb_d_nest_block_buffer), allocatable   :: block_buffer(:,:)
+   ! triplets per block (i,j)
+   ! products (owned; the pointers in a_glob%a point in here)
     type(psb_d_nest_sparse_mat)                  :: block_storage
-    type(psb_desc_nest_type)                     :: grid_desc
-    ! the matrix to hand to Krylov    
-    type(psb_dspmat_type)                        :: a_glob
-    ! the global descriptor    
-    type(psb_desc_type)                          :: desc_glob 
-    ! per-block (selective) halo-exchange support.  block_col_desc(i,j) carries
-    ! ONLY block (i,j)'s own off-process columns (a subset of field j's union
-    ! halo), so its halo can be exchanged independently of the rest of column j;
-    ! blk2field(i,j) maps its local columns onto the field-j local columns the
-    ! block matrix is localized against.  These coexist with a_glob/desc_glob
-    ! (the fused union path) WITHOUT a second copy of the blocks.
-    type(psb_desc_type),            allocatable   :: block_col_desc(:,:)
-    type(psb_d_nest_blk2field_map), allocatable   :: blk2field(:,:)
-  end type
-    
+   type(psb_desc_nest_type)                     :: grid_desc
+   ! the matrix to hand to Krylov    
+   type(psb_dspmat_type)                        :: a_glob
+   ! the global descriptor    
+   type(psb_desc_type)                          :: desc_glob 
+   ! per-block (selective) halo-exchange support.  block_col_desc(i,j) 
+   ! carries ONLY block (i,j)'s own off-process columns (a subset of 
+   ! field j's union halo), so its halo can be exchanged independently 
+   ! of the rest of column j; blk2field(i,j) maps its local columns 
+   ! onto the field-j local columns the block matrix is localized 
+   ! against.  These coexist with a_glob/desc_glob (the fused union 
+   ! path) WITHOUT a second copy of the blocks.
+   type(psb_desc_type),            allocatable   :: block_col_desc(:,:)
+   type(psb_d_nest_blk2field_map), allocatable   :: blk2field(:,:)
+end type   
 \end{lstlisting}
 }
 The nested data support structures in particular define the tools to
