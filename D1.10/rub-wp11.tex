@@ -15,19 +15,23 @@ discretizations on GPUs and a first multigrid solver for them. Since then, we ha
 turned this solver into a complete GPU implementation, optimized the communication
 in the solver and in \texttt{deal.II}, and studied its scalability on up to 8192
 NVIDIA GH200 GPUs of JUPITER and 1024 graphics compute dies (GCDs) of the AMD MI250X
-GPUs of LUMI. Part of these results has been submitted to a conference for publication. This section
+GPUs of LUMI. Part of these results has been submitted to a conference for publication in 2027. This section
 summarizes the main findings and reports supporting measurements.
 
 \paragraph{Discretization and solver.}
-We consider the Poisson equation, which represents the pressure Poisson equation of
-projection and splitting schemes for the incompressible Navier--Stokes equations, on
+We consider the Poisson equation as a model problem for elliptic problems. It is a component
+in many sophisticated solvers of coupled problems in the dealii-X consortium. One
+example is its role as the pressure Poisson equation of
+projection and splitting schemes for the incompressible Navier--Stokes equations.
+For developing the exascale infrastructure of the deal.II library, we consider the
+Poisson equation on
 a cube with Dirichlet boundary conditions. It is discretized by the symmetric interior
-penalty method (see the bilinear form in D1.9) with tensor-product polynomials of higher
+penalty method (see the bilinear form in D1.9 or, for example,~\cite{Kronbichler2018} and references therein) with tensor-product polynomials of higher
 degrees (here, $p=4$) on hexahedral meshes. Even though the mesh is Cartesian, all operators use
-the general code path for deformed cells, which loads the geometric factors at every
+the general code path for deformed cells or variable-anisotropic coefficients, which loads the geometric factors at every
 quadrature point. The linear system is solved by the conjugate gradient (CG) method in
 double precision, preconditioned by one V-cycle of a hybrid multigrid method in single
-precision. The V-cycle first transfers from the DG space to the continuous finite
+precision \citep{prusak2026}. The V-cycle first transfers from the DG space to the continuous finite
 element space of the same degree on the same mesh, then reduces the polynomial degree
 one by one to 1, and finally coarsens the mesh. All levels are smoothed by a
 Chebyshev iteration of degree 5 around the point Jacobi method, and the coarsest level
@@ -42,12 +46,14 @@ whose median exceeds their fastest solve by more than 15\% are considered distur
 jobs on the system and are excluded.
 
 \paragraph{Communication.}
-Three changes reduce the cost of the data exchange between the GPUs. First, the DG
+We developed three main ingredients to reduce the cost of data exchange between the
+GPUs as a means to improve the scalability issues documented in the last report. First, the DG
 operator sends only the values and normal derivatives at the faces between subdomains
-(50 values per face for $p=4$) instead of all 125 coefficients of the neighboring cells.
-This exchange is 2.1--2.5 times faster on two JUPITER nodes and 1.8--2.1 times faster
-on one LUMI node, and the DG operator evaluation becomes up to 1.3 times faster.
-Second, the ghost exchange of the continuous levels in \texttt{deal.II} launched one
+(50 values per face for $p=4$) instead of all 125 coefficients of the neighboring cells,
+an observation also made in \cite{KronbichlerKormann2019} for CPUs.
+The part of the operator evaluation exchanging data of adjacent processes is 2.1--2.5 times faster on two JUPITER nodes and 1.8--2.1 times faster
+on one LUMI node with these changes, making the overall DG operator evaluation up to 1.3 times faster.
+Second, the ghost exchange of the continuous levels in the generic \texttt{deal.II} implementation launched one
 packing kernel and waited for the device once per neighboring process, so that a
 single exchange took 120--180\,$\mu$s on JUPITER, compared with an MPI latency of
 3--5\,$\mu$s. We therefore implemented an exchange that packs and unpacks the data for
@@ -56,9 +62,13 @@ PR~\href{https://github.com/dealii/dealii/pull/20330}{\#20330}\footnote{retrieve
 (opened and merged in October 2026), and that synchronizes the device only once per
 exchange, in PR~\href{https://github.com/dealii/dealii/pull/20339}{\#20339}\footnote{retrieved on 29.12.2026}
 (opened in October and merged in November 2026). Both are part of the development version of
-\texttt{deal.II}.
+\texttt{deal.II} and
+will be part of the upcoming release in summer 2027.
 Third, on levels with at least $10^6$ unknowns per GPU, the exchange is overlapped with
-the computation on cells that do not depend on remote data.
+the computation on cells that do not depend on remote data. We chose this threshold
+because the partitioning into different sets of cells (called colors in \texttt{deal.II})
+leads to an increase in the number of cells, which only leads to an increase of
+efficiency if the workload is sufficiently high.
 Figure~\ref{fig:rub-comm} shows the effect of these steps on the complete solver. On
 64 GPUs, the new exchange reduces the solve time from 193.5 to 104.1\,ms for 131M
 unknowns and from 139.9 to 57.0\,ms for 1M unknowns, i.e., by factors of 1.9 and 2.5.
@@ -89,7 +99,7 @@ bandwidth of a GH200 GPU in a roofline analysis, and its throughput saturates at
 Figure~\ref{fig:rub-weak} shows the weak scaling efficiency relative to one node
 (4 GPUs). With 131M unknowns per GPU, the solve time grows from 829\,ms on one node to
 932\,ms on 4096 GPUs (1024 nodes), an efficiency of 89\%. The largest run, with 1.07 trillion
-unknowns on 8192 GPUs (2048 nodes, about a third of the JUPITER booster), is solved in
+unknowns on 8192 GPUs (2048 nodes, about a third of the exascale system JUPITER booster), is solved in
 1.14\,s with six instead of five CG iterations, an efficiency of 87\% per CG iteration.
 For small loads of 2M unknowns per GPU, the efficiency drops to 57--71\% on 128--4096
 GPUs, because the solve time approaches the latency limit of about 50--100\,ms. The
@@ -162,7 +172,7 @@ at 2M unknowns per GCD, the efficiency on 512 GCDs increases from 64\% to 75\%, 
 large loads both variants perform alike. On 128--512 GCDs, the solve time of the hybrid
 solver varies more from solve to solve, with medians 15--40\% above the fastest solve.
 We keep these runs in Table~\ref{tab:rub-lumi-cpu-gpu}, as excluding them would hide this
-behavior. On one JUPITER node, the hybrid solver is 1.2--1.6 times faster up to 4M unknowns.
+behavior. On one JUPITER node, the hybrid solver is 1.2--1.6 times faster up to 4M unknowns per GPU.
 
 \input{figures/rub_tab_lumi_cpu_gpu}
 
@@ -195,7 +205,11 @@ With these results, the multigrid solver of WP1.1 runs on about a third of the J
 booster with a weak scaling efficiency of close to 90\%, and the same code runs on the
 AMD GPUs of LUMI with similar efficiency. The analysis identifies the latency of the
 coarse levels as the main obstacle for strong scaling, and the hybrid CPU--GPU solver
-reduces it by about a third. Future work concerns communication-avoiding and asynchronous
+reduces it by about a third. As discussed above, the fine level are memory-bandwidth
+limited according to roofline performance arguments,
+and provide almost full utilization of the memory interface, again aligning
+the performance model with the actual implementation.
+Future work concerns communication-avoiding and asynchronous
 coarse-level strategies, device-initiated communication, and the application of the solver
 in incompressible flow solvers.
 
