@@ -16,6 +16,22 @@
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{listings}
 
+\lstdefinestyle{psblas-fortran}{
+    language=[90]Fortran,
+    basicstyle=\footnotesize\ttfamily,
+    columns=fullflexible,
+    keepspaces=true,
+    breaklines=true,
+    keywordstyle=\color{EUblue}\bfseries,
+    commentstyle=\color{black!65}\itshape,
+    backgroundcolor=\color{EUblue!3},
+    frame=leftline,
+    rulecolor=\color{EUblue!65},
+    framesep=6pt,
+    xleftmargin=7pt,
+    xrightmargin=7pt
+}
+
 % SET the deliverable number (without the D prefix, it's added automatically)
 \setdeliverableNumber{1.10}
 
@@ -163,41 +179,38 @@ Such methods had already been implemented for certain special cases,
 i.e. for the transfer operators between different levels of an AMG
 hierarchy; their usage has been extended, and their behaviour has been
 harmonized with the requirements from the deal.II code.
-The new data structures revolve around the  matrix nest data structure
+PSBLAS represents a nested block matrix using two Fortran derived types:
 
-\lstset{language=Fortran}
-\begin{lstlisting}[basicstyle=\footnotesize, breaklines]
+\begin{lstlisting}[style=psblas-fortran]
 type :: psb_d_nest_sparse_mat
-   integer(psb_ipk_)                         :: nrblocks = 0
-   integer(psb_ipk_)                         :: ncblocks = 0
-   type(psb_dspmat_type), allocatable        :: mats(:,:)
- end type
- type :: psb_d_nest_matrix
-   type(psb_ctxt_type)                          :: context
-   integer(psb_ipk_)                            :: n_fields  = 0
-   logical                                      :: assembled = .false.
-   ! construction state
-   ! one descriptor per field
-   type(psb_desc_type),           allocatable   :: field_desc(:)
-   type(psb_d_nest_block_buffer), allocatable   :: block_buffer(:,:)
-   ! triplets per block (i,j)
-   ! products (owned; the pointers in a_glob%a point in here)
-    type(psb_d_nest_sparse_mat)                  :: block_storage
-   type(psb_desc_nest_type)                     :: grid_desc
-   ! the matrix to hand to Krylov    
-   type(psb_dspmat_type)                        :: a_glob
-   ! the global descriptor    
-   type(psb_desc_type)                          :: desc_glob 
-   ! per-block (selective) halo-exchange support.  block_col_desc(i,j) 
-   ! carries ONLY block (i,j)'s own off-process columns (a subset of 
-   ! field j's union halo), so its halo can be exchanged independently 
-   ! of the rest of column j; blk2field(i,j) maps its local columns 
-   ! onto the field-j local columns the block matrix is localized 
-   ! against.  These coexist with a_glob/desc_glob (the fused union 
-   ! path) WITHOUT a second copy of the blocks.
-   type(psb_desc_type),            allocatable   :: block_col_desc(:,:)
-   type(psb_d_nest_blk2field_map), allocatable   :: blk2field(:,:)
-end type   
+   integer(psb_ipk_)                           :: nrblocks = 0
+   integer(psb_ipk_)                           :: ncblocks = 0
+   type(psb_dspmat_type),         allocatable  :: mats(:,:)
+end type
+
+type :: psb_d_nest_matrix
+   type(psb_ctxt_type)                         :: context
+   integer(psb_ipk_)                           :: n_fields = 0
+   logical                                     :: assembled = .false.
+
+   ! Assembly: one descriptor per field and one triplet buffer per block.
+   type(psb_desc_type),           allocatable  :: field_desc(:)
+   type(psb_d_nest_block_buffer), allocatable  :: block_buffer(:,:)
+
+   ! The global matrix for Krylov solvers references the stored blocks
+   ! through a_glob%a, without duplicating them.
+   ! desc_glob describes the union of the block halos.
+   type(psb_d_nest_sparse_mat)                 :: block_storage
+   type(psb_desc_nest_type)                    :: grid_desc
+   type(psb_dspmat_type)                       :: a_glob
+   type(psb_desc_type)                         :: desc_glob
+
+   ! Selective halo exchange: block_col_desc(i,j) covers only the
+   ! off-process columns of block (i,j), a subset of the halo of field j.
+   ! blk2field(i,j) maps block-local column indices to field-local indices.
+   type(psb_desc_type),            allocatable :: block_col_desc(:,:)
+   type(psb_d_nest_blk2field_map), allocatable :: blk2field(:,:)
+end type
 \end{lstlisting}
 
 The nested data support structures in particular define the tools to
