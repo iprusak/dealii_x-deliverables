@@ -129,15 +129,32 @@ test cases that have been integrated into the dealii code.
 \subsection{{Adding support for block matrices in PSCToolkit}}
 
 In the course  of the last project period we have added support in
-PSCToolkit for matrices with a nested block strucutre, that is,
+PSCToolkit for matrices with a nested block structure, that is,
 matrices with the following structure
 \[ M =
-  \begin{pmatrix}
-  A   &  B^T \\
-  B   &  C
-  \end{pmatrix},
+  \begin{bmatrix}
+  M_{11}   &  M_{12} & \cdots & M_{1 n_b} \\
+  M_{21}   &  M_{22} & \cdots & M_{2 n_b} \\
+  \vdots   & \vdots  & \ddots & \vdots \\
+  M_{n_b 1}   &  M_{n_b 2} & \cdots & M_{n_b n_b} \\
+  \end{bmatrix},
 \]
-where it is quite often the case that $C=0$.
+where it is quite often the case that $M$ has a saddle-point structure 
+\[
+M = \begin{bmatrix}
+  A   &  B^T \\
+  B   &  -C
+  \end{bmatrix},
+\]
+with $B$ a rectangular block, and $C=0$, or $C$ is symmetric and 
+positive-semidefinite.
+
+These matrices appear in multiple application contexts; most relevant
+for the project is the RANS modelling for Navier-Stokes equations,
+and coupling of multiphisics, where square block typically represent
+the single physic terms, and rectangular block correspond to the 
+coupling or interface conditions.
+
 Support for these matrices requires handling multiple communication
 descriptors, therefore methods must be implemented  handle a given
 sparse matrix with two different index spaces for rows and columns.
@@ -184,9 +201,6 @@ The nested data support structures in particular define the tools to
 handle the Schur complement handling that is necessary for the
 solution process. With these structures, the matrix nests can be
 handled through the Krylov subspace iterations.
-
-Nested matrices appear in multiple application contexts; most relevant
-for the project is the RANS modelling for Navier-Stokes equations.
 The effectiveness and tuning of the current setup is the subject of
 ongoing development work. 
 
@@ -203,8 +217,10 @@ published in the next release.
 
 The introduction of the support for block structured  matrices
 required again the development of the appropriate  interfaces and test
-codes. The relevant developments  have been put into dealii with the
-PR   ?????
+codes. The relevant developments have been put into a fork of dealii 
+available at \href{https://github.com/psctoolkit/dealii/tree/psctoolkit-block}{git\-hub.\-com\-/psc\-tool\-kit/deal\-ii/tree/psc\-tool\-kit-block},
+and will generate a PR as soon as the corresponding release of PSCToolkit
+is published.
 
 
 \subsection{{Interfacing MUMPS Block Low-Rank Factorizations}}
@@ -220,20 +236,20 @@ reducing both memory and computational requirements.
 
 Given the matrix $A_\ell=A\in\mathbb{R}^{n_\ell\times n_\ell}$,
 $\ell=0,1,\ldots,L-1$, we partition it into blocks 
-\begin{equation}
+\begin{equation*}
   A_\ell = \begin{bmatrix} A_{1,1} & \cdots & A_{1,p} \\
     \vdots &  \ddots  & \vdots \\
     A_{p,1} &  \cdots & A_{p,p}
   \end{bmatrix},   
-\end{equation}
+\end{equation*}
 where each block $A_{i,j}\in\mathbb{R}^{b\times b}$ with $b$ being the
 block size and $p=n_\ell/b$ the number of blocks per dimension. 
 
 For off-diagonal blocks $(i,j)$ with $i\neq j$ that satisfy an
 admissibility condition, we approximate 
-\begin{equation}
+\begin{equation*}
   A_{i,j} \approx U_{i,j}V_{i,j}^\top,
-\end{equation}
+\end{equation*}
 where $U_{i,j}, V_{i,j}\in\mathbb{R}^{b\times r}$ with $r \ll b$ being
 the numerical rank. The admissibility condition 
 for elliptic PDEs is based on the geometric distance between clusters:
