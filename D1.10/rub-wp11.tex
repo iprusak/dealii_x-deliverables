@@ -51,8 +51,12 @@ Second, the ghost exchange of the continuous levels in \texttt{deal.II} launched
 packing kernel and waited for the device once per neighboring process, so that a
 single exchange took 120--180\,$\mu$s on JUPITER, compared with an MPI latency of
 3--5\,$\mu$s. We therefore implemented an exchange that packs and unpacks the data for
-all neighbors with a single kernel each and synchronizes the device only once per exchange.
-These improvements have been contributed to the development version of \texttt{deal.II}.
+all neighbors with a single kernel each, in
+PR~\href{https://github.com/dealii/dealii/pull/20330}{\#20330}\footnote{retrieved on 29.12.2026}
+(opened and merged in October 2026), and that synchronizes the device only once per
+exchange, in PR~\href{https://github.com/dealii/dealii/pull/20339}{\#20339}\footnote{retrieved on 29.12.2026}
+(opened in October and merged in November 2026). Both are part of the development version of
+\texttt{deal.II}.
 Third, on levels with at least $10^6$ unknowns per GPU, the exchange is overlapped with
 the computation on cells that do not depend on remote data.
 Figure~\ref{fig:rub-comm} shows the effect of these steps on the complete solver. On
