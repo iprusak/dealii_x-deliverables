@@ -164,7 +164,7 @@ i.e. for the transfer operators between different levels of an AMG
 hierarchy; their usage has been extended, and their behaviour has been
 harmonized with the requirements from the dealii code.
 The new data structures revolve around the  matrix nest data structure
-{\footnotesize
+
 \lstset{language=Fortran}
 \begin{lstlisting}[basicstyle=\footnotesize, breaklines]
 type :: psb_d_nest_sparse_mat
@@ -199,7 +199,7 @@ type :: psb_d_nest_sparse_mat
    type(psb_d_nest_blk2field_map), allocatable   :: blk2field(:,:)
 end type   
 \end{lstlisting}
-}
+
 The nested data support structures in particular define the tools to
 handle the Schur complement handling that is necessary for the
 solution process. With these structures, the matrix nests can be
@@ -354,7 +354,10 @@ consider a square domain with a mesh generated from performing uniform
 refinement 9 times. This results in 262,144 elements and 526,338
 degrees of freedom. The number of MPI ranks is varied from 1 to 64,
 with 8 OpenMP threads per rank. The value of the BLR threshold is
-fixed at $0.01$ for this problem.  
+fixed at $0.01$ for this problem.
+The AMG hierarchy is built with two strategies, the well-known
+aggregation based on Strength-of-Connection (SOC), and the aggregation
+based on matching. 
 
 Figure~\ref{fig:blr_qtys} illustrates the performance quantities
 reported by the deal.ii solver. Assembly, setup and solve refer to the
