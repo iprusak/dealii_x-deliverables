@@ -202,7 +202,7 @@ in incompressible flow solvers.
 \subsection{Raviart--Thomas discretization of the Navier--Stokes equations and mixed precision}
 \label{sec:rub-rt-ns}
 % Owners: Martin, Natalia.
-We have developed a fully discrete model of Navier--Stokes equations with Raviart--Thomas elements\textcolor{red}{cite preprint}. Consistent splitting formulation of the equations decouples the velocity and pressure updates, and linearly implicit convective term avoids solving a non-linear momentum equation for each time step. The development of the method and further numerical properties can be found in \textcolor{red}{cite preprint}. The method was initially implemented on CPUs, it allows us the thorough investigation of the properties before porting it to GPU.
+We have developed a fully discrete model of the Navier--Stokes equations with Raviart--Thomas elements\textcolor{red}{cite preprint}. Consistent splitting formulation of the equations decouples the velocity and pressure updates, and linearly implicit convective term avoids solving a non-linear momentum equation for each time step. The development of the method and further numerical properties can be found in \textcolor{red}{cite preprint}. The method was initially implemented on CPUs, which allowed a thorough investigation of its properties before porting it to GPUs.
 
 As a next step, we developed the linearly implicit convective operator on GPUs. In contrast to \textcolor{red}{cite preprint}, we employed the divergence formulation instead of the convective one. It reads as 
 \begin{equation*}
@@ -215,15 +215,18 @@ As a next step, we developed the linearly implicit convective operator on GPUs. 
 		+ \left(\ve{v}, (\ve{u} \otimes \ve{w})\,\ve{n}\right)_{F_b \cap \Gamma_N}
 	\end{aligned}
 \end{equation*}
-with $\ve{w}$ being the convective velocity (extrapolated from the previous time steps), $K$ referring to a cell with outward unit normal $\ve{n}$, $F_i$ and $F_b$ corresponding to its interior and boundary faces, and $\Gamma_N$ and $\Gamma_D$ to the Neumann and Dirichlet parts of the boundary, respectively. Furthermore, $\{\!\{\cdot\}\!\}$ and $[\![\cdot]\!]$ denote the standard average and jump operators, and $\Lambda$ is the stabilization parameter of the local Lax--Friedrichs flux.. 
+with $\ve{w}$ being the convective velocity (extrapolated from the previous time steps), $K$ referring to a cell with outward unit normal $\ve{n}$, $F_i$ and $F_b$ corresponding to its interior and boundary faces, and $\Gamma_N$ and $\Gamma_D$ to the Neumann and Dirichlet parts of the boundary, respectively. Furthermore, $\{\!\{\cdot\}\!\}$ and $[\![\cdot]\!]$ denote the standard average and jump operators, and $\Lambda$ is the stabilization parameter of the local Lax--Friedrichs flux.
 
 Raviart--Thomas functions are mapped from the reference cell to the physical one via a contravariant Piola transformation 
 \begin{equation*}
 	    \ve{P}_{F_e}\widetilde{\ve{u}}_h^{\,e}(\ve{\xi}) = J\ve{F}_e(\ve{\xi})^{-1}D\ve{F}_e(\ve{\xi})\widetilde{\ve{u}}_h(\ve{\xi})
 \end{equation*}
-with  $D\ve{F}_e(\ve{\xi})$ and $J\ve{F}_e(\ve{\xi})$ being the Jacobian of the mapping $\ve{F}_e$ and the determinant of the Jacobian, respectively. Therefore, for non-affine meshes gradients in the Laplace and convective operators contain additional terms involving $\nabla D\ve{F}_e$. We extended out initial affine GPU implementation, so that the both operators support  general meshes.
+with  $D\ve{F}_e(\ve{\xi})$ and $J\ve{F}_e(\ve{\xi})$ being the Jacobian of the mapping $\ve{F}_e$ and the determinant of the Jacobian, respectively. Therefore, for non-affine meshes gradients in the Laplace and convective operators contain additional terms involving $\nabla D\ve{F}_e$. We extended our initial affine GPU implementation, so that both operators support  general meshes.
 
-Together with the previously developed DG and Raviart--Thomas kernels, these operators establish a solid foundation for exascale simulations of the incompressible Navier--Stokes equations.
+Together with the previously developed DG and Raviart--Thomas kernels~\citep{prusak2026}, these operators establish a solid foundation for exascale simulations of the incompressible Navier--Stokes equations.
+
+% Owner: Martin.
+\textit{[Mixed precision: to be provided by Martin.]}
 
 \input{rub-wp11-bench}
 
