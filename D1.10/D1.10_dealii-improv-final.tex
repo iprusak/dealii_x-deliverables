@@ -14,6 +14,7 @@
 \usepackage{algorithm}
 \usepackage{algorithmic}
 \usepackage{amsmath,amssymb,amsfonts}
+\usepackage{listings}
 
 % SET the deliverable number (without the D prefix, it's added automatically)
 \setdeliverableNumber{1.10}
@@ -49,7 +50,8 @@
 
 \begin{documentControl}
     \addVersion{0.1}{9.12.2026}{Ivan Prusak}{Open deliverable}
-    \addVersion{0.2}{[Date]}{[Author name]}{[Description of changes]}
+    \addVersion{0.2}{29.12.2026}{Salvatore Filippone, Pasqua D'Ambra,
+      Fabio Durastante}{PSCToolkit section}
     \addVersion{0.3}{[Date]}{[Author name]}{[Description of changes]}
     \addVersion{1.0}{[Date]}{[Author name]}{Final version}
 \end{documentControl}
@@ -136,16 +138,58 @@ matrices with the following structure
   \end{pmatrix},
 \]
 where it is quite often the case that $C=0$.
-
-These matrices appear in multiple application contexts; most relevant
-for the project is the RANS modelling for Navier-Stokes equations.
 Support for these matrices requires handling multiple communication
 descriptors, therefore methods must be implemented  handle a given
 sparse matrix with two different index spaces for rows and columns.
 Such methods had already been implemented for certain special cases,
 i.e. for the transfer operators between different levels of an AMG
 hierarchy; their usage has been extended, and their behaviour has been
-harmonized with the requirements from the dealii code. 
+harmonized with the requirements from the dealii code.
+The new data structures revolve around the  matrix nest data structure
+\lstset{language=Fortran}
+\begin{lstlisting}
+  type :: psb_d_nest_sparse_mat
+    integer(psb_ipk_)                         :: nrblocks = 0
+    integer(psb_ipk_)                         :: ncblocks = 0
+    type(psb_dspmat_type), allocatable        :: mats(:,:)
+  end type
+  type :: psb_d_nest_matrix
+    type(psb_ctxt_type)                          :: context
+    integer(psb_ipk_)                            :: n_fields  = 0
+    logical                                      :: assembled = .false.
+    ! construction state
+    ! one descriptor per field
+    type(psb_desc_type),           allocatable   :: field_desc(:)
+    type(psb_d_nest_block_buffer), allocatable   :: block_buffer(:,:)
+    ! triplets per block (i,j)
+    ! products (owned; the pointers in a_glob%a point in here)
+    type(psb_d_nest_sparse_mat)                  :: block_storage
+    type(psb_desc_nest_type)                     :: grid_desc
+    ! the matrix to hand to Krylov    
+    type(psb_dspmat_type)                        :: a_glob
+    ! the global descriptor    
+    type(psb_desc_type)                          :: desc_glob 
+    ! per-block (selective) halo-exchange support.  block_col_desc(i,j) carries
+    ! ONLY block (i,j)'s own off-process columns (a subset of field j's union
+    ! halo), so its halo can be exchanged independently of the rest of column j;
+    ! blk2field(i,j) maps its local columns onto the field-j local columns the
+    ! block matrix is localized against.  These coexist with a_glob/desc_glob
+    ! (the fused union path) WITHOUT a second copy of the blocks.
+    type(psb_desc_type),            allocatable   :: block_col_desc(:,:)
+    type(psb_d_nest_blk2field_map), allocatable   :: blk2field(:,:)
+  end type
+    
+\end{lstlisting}
+The nested data support structures in particular define the tools to
+handle the Schur complement handling that is necessary for the
+solution process. With these structures, the matrix nests can be
+handled through the Krylov subspace iterations.
+
+Nested matrices appear in multiple application contexts; most relevant
+for the project is the RANS modelling for Navier-Stokes equations.
+The effectiveness and tuning of the current setup is the subject of
+ongoing development work. 
+
 
 Another aspect that had to be handled was the harmonization between the
 semantics of the matrix and vectors build procedures in PSCToolkit vs
