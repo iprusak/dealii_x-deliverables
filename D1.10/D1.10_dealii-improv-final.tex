@@ -68,8 +68,7 @@
 
 \begin{documentControl}
     \addVersion{0.1}{9.12.2026}{Ivan Prusak}{Open deliverable}
-    \addVersion{0.2}{29.12.2026}{Salvatore Filippone, Pasqua D'Ambra,}{PSCToolkit section}
-    \addVersion{}{}{Fabio Durastante, Marco Feder}{}
+    \addVersion{0.2}{29.12.2026}{S.~Filippone, P.~D'Ambra, F.~Durastante, M.~Feder}{PSCToolkit section}
     \addVersion{0.3}{[Date]}{[Author name]}{[Description of changes]}
     \addVersion{1.0}{[Date]}{[Author name]}{Final version}
 \end{documentControl}
@@ -507,21 +506,20 @@ Demonstrated in the project code. D1.8, Section~3, documents the MPI-parallel mu
 \section{{WP1.4: Integration of PSCToolkit within deal.II (UNITOV)}}
 \label{sec:section5}
 
-During the course of the dealii.X project there have been multiple
-developments in the context of the PSCToolkit package as related to
-the specific use in conjunction with dealii.X, detailed below.
+During the course of the dealii-X project there have been multiple
+developments in the context of the PSCToolkit package~\citep{d2021amg}
+related to its use in conjunction with deal.II, detailed below.
 As a general background, a number of changes had to be introduced in
 the main PSBLAS library related to the handling of matrix and vector
-setup to align with the semantics behaviour that deal.II expects; of
-course these activities have required writing multiple interfaces and
+setup to align with the semantics that deal.II expects; these activities have required writing multiple interfaces and
 test cases that have been integrated into the deal.II code.
 An important aspect that had to be handled was the harmonization
-between the semantics of the matrix and vectors build procedures in
-PSCToolkit vs deal.II:  in particular the deal.II build procedures
-require the possibility of delaying the choice of  handling of multiple
+between the semantics of the matrix and vector build procedures in
+PSCToolkit and deal.II: in particular, the deal.II build procedures
+require the possibility of delaying the choice of how to handle
 duplicated entries until assembly time.
 
-All new functionalities, included those described below, are  now
+All new functionalities, including those described below, are now
 available in the development version of PSCToolkit and will be
 published in a forthcoming release.
 
@@ -529,7 +527,7 @@ published in a forthcoming release.
 
 \subsection{{Adding support for block matrices in PSCToolkit}}
 
-In the course  of the last project period we have added support in
+In the course of the last project period, we have added support in
 PSCToolkit for matrices with a nested block structure, that is,
 matrices with the following structure
 \[ M =
@@ -551,19 +549,19 @@ with $B$ a rectangular block, and $C=0$, or $C$ is symmetric and
 positive-semidefinite.
 
 These matrices appear in multiple application contexts; most relevant
-for the project is the RANS modelling for Navier-Stokes equations,
-and coupling of multiphisics, where square block typically represent
-the single physic terms, and rectangular block correspond to the
+for the project are RANS models of the Navier--Stokes equations
+and multiphysics couplings, where the square blocks typically represent
+the single-physics terms and the rectangular blocks correspond to the
 coupling or interface conditions.
 
 Support for these matrices requires handling multiple communication
-descriptors, therefore methods must be implemented  handle a given
+descriptors; therefore, methods must be implemented to handle a given
 sparse matrix with two different index spaces for rows and columns.
 Such methods had already been implemented for certain special cases,
-i.e. for the transfer operators between different levels of an AMG
-hierarchy; their usage has been extended, and their behaviour has been
+i.e., for the transfer operators between different levels of an AMG
+hierarchy; their usage has been extended, and their behavior has been
 harmonized with the requirements from the deal.II code.
-The new data structures revolve around the matrix nest data structure
+The new data structures revolve around the matrix nest data structure:
 
 \begin{lstlisting}[style=psblas-fortran]
 type :: psb_d_nest_sparse_mat
@@ -601,19 +599,18 @@ handle the Schur complement processing that is necessary for the
 solution process. With these structures, the matrix nests can be
 handled through the standard Krylov subspace iterations provided by
 PSCToolkit. 
-The effectiveness and tuning of the current setup is the subject of
+The effectiveness and tuning of the current setup are the subject of
 ongoing development work.
 
 \subsection{{Interfacing PSCToolkit from deal.II}}
 
-The introduction of the support for block structured  matrices
-required again the development of the appropriate  interfaces and test
-codes. The relevant developments have been put into a fork of deal.II
-available at \href{https://github.com/psctoolkit/dealii/tree/psctoolkit-block}{git\-hub.\-com\-/psc\-tool\-kit/deal\-ii/tree/psc\-tool\-kit-block},
-and will generate a PR as soon as the corresponding release of PSCToolkit
-is published.
+The introduction of the support for block-structured matrices
+again required the development of the appropriate interfaces and test
+codes. The relevant developments have been put into a fork of deal.II,\footnote{\url{https://github.com/psctoolkit/dealii/tree/psctoolkit-block}, retrieved on 29.12.2026}
+and a pull request will be opened as soon as the corresponding release
+of PSCToolkit is published.
 
-A separate \href{https://github.com/dealii/dealii/pull/20473}{pull request~\#20473}
+A separate pull request, \#20473,\footnote{\url{https://github.com/dealii/dealii/pull/20473}, retrieved on 29.12.2026}
 was opened and merged in the upstream deal.II repository to add support for
 factorizing PSBLAS sparse matrices with MUMPS. The proposed wrappers
 allow users to perform this factorization from deal.II applications
@@ -637,10 +634,10 @@ GMRES (FGMRES) with the upper block triangular preconditioner $P$ defined as
 divergence matrix, and $Q$ is the pressure mass matrix.
 Each application of the preconditioner required two inner conjugate gradient
 solves, one for each diagonal block. Both inner solves used algebraic multigrid
-preconditioning provided by AMG4PSBLAS. This test will be part of the forthcoming PR about block matrices.
+preconditioning provided by AMG4PSBLAS. This test will be part of the forthcoming pull request on block matrices.
 
 \subsection{{Interfacing MUMPS Block Low-Rank Factorizations}}
-Block Low-Rank (BLR) matrices provide a data-sparse representation
+Block Low-Rank (BLR) matrices~\citep{amestoy2015improving} provide a data-sparse representation
 that exploits the low-rank structure
 naturally occurring in matrices arising from elliptic
 PDEs. The key observation is that well-separated
@@ -676,7 +673,7 @@ Diagonal blocks remain full-rank, as they typically lack the low-rank structure.
 
 This representation yields a data-sparse matrix structure where
 full-rank diagonal blocks occupy $O(b^2)$ storage per block,
-and Low-rank off-diagonal blocks occupy $O(2br)$ storage, a
+and low-rank off-diagonal blocks occupy $O(br)$ storage, a
 significant reduction when $r \ll b$.
 
 
@@ -709,17 +706,17 @@ this through:
 The resulting LU factors $L$ and $U$ are stored in BLR format with
 high compression rates.
 
-The basic interfacing of MUMPS in PSCToolkit was alreawdy available in
+The basic interfacing of MUMPS in PSCToolkit was already available in
 previous versions of the library; the interface had been written in
 such a way that it is possible to have precise control over the
-behaviour of the MUMPS code being called. Therefore, in principle it
+behavior of the MUMPS code being called. Therefore, in principle, it
 was only necessary to make sure to invoke MUMPS with the appropriate
 combination of parameters specifying the BLR factorization. In
-practice, a few more detailes had to be taken care of, including the
+practice, a few more details had to be taken care of, including the
 use of the smoother at different levels in the AMG hierarchy whereas
 it was previously only used at the coarsest level, and handling the
 input data requirement of providing the global lower (or upper)
-triangle of the matrix, given the simmetry of the global matrix and
+triangle of the matrix, given the symmetry of the global matrix and
 hence the computation of the Cholesky factorization instead of the
 $LU$. Another aspect that required the availability of the latest
 MUMPS release was the interfacing at the level of the global vector
@@ -755,130 +752,84 @@ part.
 Figure~\ref{fig:blr-eps-comparison} compares the spatial error snapshots for the two
 compression tolerances. In this test, both settings damp high-frequency content rapidly,
 while the stricter tolerance $\varepsilon=10^{-2}$ preserves a slightly more accurate
-application of the BLR factors. This is consistent with the expected tradeoff: larger
+application of the BLR factors. This is consistent with the expected trade-off: larger
 $\varepsilon$ gives stronger compression, while smaller $\varepsilon$
 gives a more faithful approximation of the full-rank factors.
 
 \subsubsection{2D elasticity}
 
-Here, we present some preliminary  results obtained on the linear elasticity problem
-on a 2D plate described in the previous section. We
-consider a square domain with a mesh generated from performing uniform
-refinement 9 times. This results in 262,144 elements and 526,338
-degrees of freedom. The number of MPI ranks is varied from 1 to 64,
-with 8 OpenMP threads per rank. The value of the BLR threshold is
-fixed at $0.01$ for this problem.
-The AMG hierarchy is built with two strategies, the well-known
-aggregation based on Strength-of-Connection (SOC), and the aggregation
-based on matching.
+The BLR smoother has been tested, in a joint study with INPT, on the
+2D linear elasticity benchmark described in
+Section~\ref{sec:inpt-blr-smoother}. The problem setup and the results
+for steel with the well-known aggregation based on
+strength of connection (SOC) are reported there
+(Figure~\ref{fig:2D_steel_soc_node}). We recall that the mesh is
+obtained with 9 uniform refinements of a square domain, resulting in
+262,144 elements and 526,338 degrees of freedom, that the number of
+MPI ranks is varied from 1 to 64, with 8 OpenMP threads per rank, and
+that the BLR threshold is fixed at $0.01$. Here we complement those
+results with the breakdown of the solver phases and with a second
+strategy for building the AMG hierarchy, namely aggregation based on
+matching.
 
 Figure~\ref{fig:blr_qtys} illustrates the performance quantities
-reported by the deal.ii solver. Assembly, setup and solve refer to the
-three main phases of the deal.ii solver. During the assembly phase,
+reported by the deal.II solver. Assembly, setup and solve refer to the
+three main phases of the solver. During the assembly phase,
 the local and global stiffness matrices are assembled. The setup phase
 is dedicated to ordering the degrees of freedom and satisfying the
 constraints imposed. The solve phase is where the AMG preconditioners
 are built and applied and the linear system is solved using CG. Hence,
 for this study, we are most interested in the solve phase and
-specifically on the time taken to build the smoother and to perform
-the CG iterations. These are the ones most affected by the choice of
-the smoother. In addition, we will also look at the number of
+specifically in the time taken to build the smoother and to perform
+the CG iterations. These are the quantities most affected by the choice of
+the smoother. In addition, we also look at the number of
 iterations required by the linear solver and the total elapsed time to
 arrive at the final solution.
+
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.5\linewidth]{figures/full_blr_2D_steel_soc_node.pdf}
-    \caption{Variation of different performance parameters for the 2D elasticity problem for steel with the BLR smoother.}
+    \caption{Performance quantities for the 2D elasticity problem for steel with the BLR smoother and SOC aggregation.}
     \label{fig:blr_qtys}
 \end{figure}
 
-Each of the sub-headings below specifies the choice of material,
-aggregation type used by the AMG preconditioner, and the ordering of
-the solution variables.
+Figure~\ref{fig:2D_steel_match_node} shows the results for steel
+with node ordering of the solution variables when the
+aggregation type is changed to matching-based aggregation. This
+improves the performance of the other smoothers: the number of
+iterations required for convergence is reduced significantly with
+respect to the SOC case and is now comparable to that required by the
+BLR smoother. Hence, the benefit of using a more sophisticated
+smoother is less relevant in this case.
 
-\noindent \textbf{Steel, SOC, node.}
-We can observe in Figure~\ref{fig:unitov_2D_steel_soc_node} that the time
-taken to build the BLR smoother is much higher compared to the other
-smoothers. This is due to the large amount of time spent in the
-analysis phase of the direct solver. But, this eventually pays off, as
-the time for solution is lower with the BLR smoother due to very few
-CG iterations. Hence, the total elapsed time comes out to be similar
-with the other smoothers.
-\begin{figure}[htbp]
-    \begin{subfigure}[h]{0.48\textwidth}
-        \centering
-        \includegraphics[width=1\textwidth]{figures/smoother_2D_steel_soc_node.pdf}
-        \caption{}
-        \label{}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[h]{0.48\textwidth}
-        \centering
-        \includegraphics[width=1\textwidth]{figures/cg_2D_steel_soc_node.pdf}
-        \caption{}
-        \label{}
-    \end{subfigure}
-    \vfill
-    \begin{subfigure}[h]{0.48\textwidth}
-        \centering
-        \includegraphics[width=1\textwidth]{figures/iter_2D_steel_soc_node.pdf}
-        \caption{}
-        \label{}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[h]{0.48\textwidth}
-        \centering
-        \includegraphics[width=1\textwidth]{figures/elapsed_2D_steel_soc_node.pdf}
-        \caption{}
-        \label{}
-    \end{subfigure}
-    \centering
-    \caption{Comparison of (A) time to build the smoother, (B) time taken by the CG solve, (C) number of CG iterations, and (D) total elapsed time for the different smoother choices with SOC aggregation and node ordering.}
-    \label{fig:unitov_2D_steel_soc_node}
-\end{figure}
-
-
-\noindent \textbf{Steel, matching-based, node.}
-Figure~\ref{fig:2D_steel_match_node} illustrates that by changing the
-aggregation type to a matching-based aggregation, improves the
-performance of the other smoothers. The number of iterations required
-for convergence has been reduced significantly from the previous case
-and is now comparable to that required by the BLR smoother. Hence, the
-benefit of using a more sophisticated smoother is less relevant in this
-case.
 \begin{figure}[htbp]
     \begin{subfigure}[h]{0.48\textwidth}
         \centering
         \includegraphics[width=1\textwidth]{figures/smoother_2D_steel_match_node.pdf}
         \caption{}
-        \label{}
     \end{subfigure}
     \hfill
     \begin{subfigure}[h]{0.48\textwidth}
         \centering
         \includegraphics[width=1\textwidth]{figures/cg_2D_steel_match_node.pdf}
         \caption{}
-        \label{}
     \end{subfigure}
     \vfill
     \begin{subfigure}[h]{0.48\textwidth}
         \centering
         \includegraphics[width=1\textwidth]{figures/iter_2D_steel_match_node.pdf}
         \caption{}
-        \label{}
     \end{subfigure}
     \hfill
     \begin{subfigure}[h]{0.48\textwidth}
         \centering
         \includegraphics[width=1\textwidth]{figures/elapsed_2D_steel_match_node.pdf}
         \caption{}
-        \label{}
     \end{subfigure}
     \centering
-    \caption{Comparison of (A) time to build the smoother, (B) time taken by the CG solve, (C) number of CG iterations, and (D) total elapsed time for the different smoother choices with matching-based aggregation and node ordering.}
+    \caption{Comparison of (a) time to build the smoother, (b) time taken by the CG solve, (c) number of CG iterations, and (d) total elapsed time for the different smoother choices with matching-based aggregation and node ordering.}
     \label{fig:2D_steel_match_node}
 \end{figure}
-
 
 \newpage
 
@@ -993,6 +944,7 @@ The results for strong scaling speedup obtained for the different cases are plot
 
 
 \subsection{BLR as a Smoother for AMG Preconditioning}
+\label{sec:inpt-blr-smoother}
 In this sub-section, we explore an indirect usage of the block low rank approximation of MUMPS as a smoother for AMG preconditioning strategies (for sub work package WP1.5.2). This study is carried out on the AMG implementation available in the PSCToolkit library~\citep{d2021amg}, with our collaborators at the University of Pisa and University of Rome Tor Vergata. The idea is to use the BLR feature of MUMPS as a global, distributed smoother to generate the approximate factors of a symmetric positive definite matrix for the AMG preconditioner. Tests have been performed on the 2D elasticity problem in \texttt{deal.II} for different material choices and compared with other smoother options available in PSCToolkit.
 
 
