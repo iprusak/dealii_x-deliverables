@@ -194,7 +194,7 @@ strategy, as it adds neither work on the fine levels nor iterations.
 
 \paragraph{Software.}
 The solver, the benchmark programs and the scripts are available in the
-\texttt{portable-multigrid} repository of dealii-X\footnote{\url{https://github.com/dealii-X/portable-multigrid}, retrieved on 28.12.2026}.
+\texttt{portable-multigrid} repository of dealii-X.\footnote{\url{https://github.com/dealii-X/portable-multigrid}, retrieved on 28.12.2026}
 The solver builds on the portable matrix-free framework of \texttt{deal.II}, including
 the batched evaluation kernels that our group developed and contributed to the
 development version of \texttt{deal.II}.
@@ -215,10 +215,10 @@ in incompressible flow solvers.
 
 \subsection{Raviart--Thomas discretization of the Navier--Stokes equations and mixed precision}
 \label{sec:rub-rt-ns}
-% Owners: Martin, Natalia.
-We have developed a fully discrete model of the Navier--Stokes equations with Raviart--Thomas elements\textcolor{red}{cite preprint}. Consistent splitting formulation of the equations decouples the velocity and pressure updates, and linearly implicit convective term avoids solving a non-linear momentum equation for each time step. The development of the method and further numerical properties can be found in \textcolor{red}{cite preprint}. The method was initially implemented on CPUs, which allowed a thorough investigation of its properties before porting it to GPUs.
 
-As a next step, we developed the linearly implicit convective operator on GPUs. In contrast to \textcolor{red}{cite preprint}, we employed the divergence formulation instead of the convective one. It reads as 
+We have developed a fully discrete model of the Navier--Stokes equations with Raviart--Thomas elements\textcolor{red}{cite preprint}. A consistent splitting formulation of the equations decouples the velocity and pressure updates, and a linearly implicit treatment of the convective term avoids solving a non-linear momentum equation for each time step. The development of the method and further numerical properties can be found in \textcolor{red}{cite preprint}. The method was initially implemented on CPUs, which allowed a thorough investigation of its properties, and then ported to GPUs. A version with explicit treatment of the convective term was used in a setting with mixed precision on GPUs \citep{prusak2026}, as described in more detail below.
+
+As a next step, we developed an implementation of the linearly implicit convective operator on GPUs. In contrast to \textcolor{red}{cite preprint}, we employed the divergence formulation instead of the convective one. It reads as 
 \begin{equation*}
 	\begin{aligned}
 		c_{\mathrm{div}}(\ve{u}, \ve{w}, \ve{v}) :={}
@@ -231,16 +231,55 @@ As a next step, we developed the linearly implicit convective operator on GPUs. 
 \end{equation*}
 with $\ve{w}$ being the convective velocity (extrapolated from the previous time steps), $K$ referring to a cell with outward unit normal $\ve{n}$, $F_i$ and $F_b$ corresponding to its interior and boundary faces, and $\Gamma_N$ and $\Gamma_D$ to the Neumann and Dirichlet parts of the boundary, respectively. Furthermore, $\{\!\{\cdot\}\!\}$ and $[\![\cdot]\!]$ denote the standard average and jump operators, and $\Lambda$ is the stabilization parameter of the local Lax--Friedrichs flux.
 
-Raviart--Thomas functions are mapped from the reference cell to the physical one via a contravariant Piola transformation 
+For spatial discretization, we developed a new implementation based on
+Raviart--Thomas finite elements. These elements have excellent stability and
+conservation properties, but were traditionally considered too expensive for
+production computations. With the matrix-free algorithms developed in the RUB
+group, we could close this gap. A crucial ingredient in these developments is
+to construct a mapped from the reference to the physical cell via a
+contravariant Piola transformation
 \begin{equation*}
 	    \ve{P}_{F_e}\widetilde{\ve{u}}_h^{\,e}(\ve{\xi}) = J\ve{F}_e(\ve{\xi})^{-1}D\ve{F}_e(\ve{\xi})\widetilde{\ve{u}}_h(\ve{\xi})
 \end{equation*}
-with  $D\ve{F}_e(\ve{\xi})$ and $J\ve{F}_e(\ve{\xi})$ being the Jacobian of the mapping $\ve{F}_e$ and the determinant of the Jacobian, respectively. Therefore, for non-affine meshes gradients in the Laplace and convective operators contain additional terms involving $\nabla D\ve{F}_e$. We extended our initial affine GPU implementation, so that both operators support  general meshes.
+with $D\ve{F}_e(\ve{\xi})$ and $J\ve{F}_e(\ve{\xi})$ being the Jacobian of the
+mapping $\ve{F}_e$ and the determinant of the Jacobian, respectively. For
+non-affine meshes, gradients in the Laplace and convective operators contain
+additional terms involving $\nabla D\ve{F}_e$. We extended our initial affine
+GPU implementation, so that both operators support general meshes, which was
+tested on the periodic hill case further described below.
 
-Together with the previously developed DG and Raviart--Thomas kernels~\citep{prusak2026}, these operators establish a solid foundation for exascale simulations of the incompressible Navier--Stokes equations.
+In \cite{prusak2026}, we developed a mixed-precision scheme for execution of
+the core algorithms on GPUs and utilize the higher compute capability and
+lower memory transfer of lower-precision formats. We could demonstrate that
+the matrix-free operator evaluation kernels for both the DG elements (for the
+pressure Poisson solver according to the previous subsection) and
+Raviart--Thomas elements show an almost perfect 2$\times$ speedup when going
+from FP64 to FP32 number formats. However, flow simulations at high
+resolution, such as production runs with more than 10 billion spatial
+unknowns, also require tight solver tolerances on the order of $10^{-10}$ for
+not altering the turbulent flow properties. Therefore, we developed an
+algorithm based on the iterative refinement idea, where an accurate initial
+guess is computed by a least-squares projection from solutions at previous
+time steps~\citep{Lohner2004}. The overall steps of a mixed-precision
+Navier--Stokes solver based consistent splitting with Raviart--Thomas proposed
+in our work are thus:
+\begin{itemize}
+\item Compute pressure right-hand side (FP64).
+\item Compute initial guess for the pressure Poisson using the projective
+  procedure of \cite{Lohner2004} (FP32 for dot products, FP64 for vector).
+\item Solve pressure Poisson equation in FP32 with multigrid V-cycle in FP32
+  if required residual reduction is at most $10^{3}$, otherwise use CG in
+  FP64 with multigrid V-cycle in FP32 as described above.
+\item Compute velocity right-hand side (FP64).
+\item Compute initial guess either by projection (in mixed FP32/FP64 format)
+  or by extrapolation from 4 previous time-step solutions (in FP64 to avoid
+  cancellation effects).
+\item Compute diagonal preconditioner in FP32 or BF16.
+\item Solve linear system for velocity in FP32; typically with accurate
+  initial guess this requires at most a reduction by $10^2$ to $10^3$.
+\end{itemize}
+These operators establish a solid foundation for exascale simulations of the incompressible Navier--Stokes equations.
 
-% Owner: Martin.
-\textit{[Mixed precision: to be provided by Martin.]}
 
 \input{rub-wp11-bench}
 
