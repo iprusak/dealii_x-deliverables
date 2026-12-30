@@ -38,8 +38,23 @@
 
 % Abstract and Keywords Section
 \begin{deliverableTable}
-    \tableEntry{Abstract}{}
-    \tableEntry{Keywords}{Keyword 1; Keyword 2; Keyword 3; Keyword 4; Keyword 5}
+    \tableEntry{Abstract}{This deliverable is the final report on the biomedical
+        applications of the dealii-X project, which build on the high-performance
+        capabilities of the deal.II finite element library. It describes the work carried
+        out since deliverable D2.4 (July 2026) and states what has been achieved and what
+        remains open. The lung section reports simulations of the alveolar microstructure
+        with a dynamic surfactant model (TUM) and the port of this solver to GPUs (RUB).
+        The heart section reports matrix-free solvers for cardiac mechanics,
+        electromechanics and poromechanics (POLIMI). The brain section reports full brain
+        simulations at MRI resolution with a poro-viscoelastic model (FAU). The liver
+        section reports a mixed-dimensional model that couples the tissue with its
+        vascular networks (FVB-WIAS). The mechanobiology section reports a cell model
+        with receptor dynamics on the membrane and its application to a cardiomyocyte
+        (UNIBS). Two further sections report how the heart model drives the other organ and
+        cell models in the Virtual Human (UNIPI) and the Coral platform, in which these
+        workflows are built and run (Dualistic and eXact lab).}
+    \tableEntry{Keywords}{Applications; Exascale; Digital twins; Lung; Heart; Brain; Liver;
+        Mechanobiology; Multi-organ coupling; Low-code platform}
 \end{deliverableTable}
 
 \newpage
@@ -75,27 +90,51 @@ Approval Date: [Date]
 
 \section{{Introduction}}
 
+The dealii-X project develops digital twins of human organs that run on pre-exascale
+and exascale computers. Work Package~2 builds these applications on the
+\texttt{deal.II} finite element library and on the solver components developed in
+Work Package~1, which are reported in deliverable D1.10: models of the lungs, the
+heart, the brain and the liver, and a model of cell mechanobiology. In the last
+reporting period, the applications were also connected to each other. Recordings of
+the heart model drive a simulation of the systemic circulation, which supplies the
+liver and the brain, as well as the lung and cell models, and the Coral platform makes
+the resulting workflows available through a graphical interface.
+
 \subsection{{Purpose of the Document}}
 
+This deliverable is the final report of Work Package~2. It collects the contributions
+of the application partners TUM, RUB, POLIMI, FAU, FVB-WIAS, UNIBS and UNIPI and of the
+platform developers Dualistic and eXact lab into a single document. Each section
+describes the work carried out since deliverable D2.4 of July 2026: the models and
+solvers, their verification, and the performance measured. Where the partners assess
+their work against the tasks, key performance indicators and milestones of the Grant
+Agreement, the sections also state which objectives have been met and which have not.
+
 \subsection{{Structure of the Document}}
+The remainder of this document has one section per application, followed by the
+coupling of the applications, the platform and the conclusion:
 \begin{itemize}
-    \item Section~\ref{sec:section2}: Lungs (TUM)
+    \item Section~\ref{sec:section2}: Lungs (TUM, RUB)
     \item Section~\ref{sec:section3}: Heart (POLIMI)
     \item Section~\ref{sec:section4}: Brain (FAU)
     \item Section~\ref{sec:section5}: Liver (FVB-WIAS)
     \item Section~\ref{sec:section6}: Mechanobiology (UNIBS)
-    \item Section~\ref{sec:unipi-virtual-human}: Multi-organ coupling (UNIPI)
+    \item Section~\ref{sec:unipi-virtual-human}: Multi-organ coupling in the Virtual Human (UNIPI)
     \item Section~\ref{sec:section7}: dealii-X platform (Dualistic/eXact-Lab)
+    \item Section~\ref{sec:conclusion}: Conclusion
 \end{itemize}
 
 \newpage
 
-\section{{Lungs (TUM)}}
+\section{{Lungs (TUM, RUB)}}
 \label{sec:section2}
 
-This section reports on the progress of the lung application.
+This section reports on the progress of the lung application. Section~\ref{sec:tum-lung-micro} describes the microstructural simulations of the alveoli carried out by TUM with the CPU-based solver ExaDG, and Section~\ref{sec:rub-lung-gpu} the port of this solver to GPUs, which RUB carried out together with TUM.
 
-We have spent this semester primarily setting up and running simulations on real and synthetic representative alveolar geometries. The real geometry is based on that proposed by \citet{rausch2011local}, obtained using synchrotron-based X-ray tomographic microscopy of rat lungs. We smoothed their mesh by solving a Laplace problem on the boundary to increase the robustness of our simulations. This mesh is shown in Figure~\ref{fig:PictureTUM1}.
+\subsection{Microstructural simulations of the alveoli (TUM)}
+\label{sec:tum-lung-micro}
+
+In this reporting period, we primarily set up and ran simulations on real and synthetic representative alveolar geometries. The real geometry is based on that proposed by \citet{rausch2011local}, obtained using synchrotron-based X-ray tomographic microscopy of rat lungs. We smoothed their mesh by solving a Laplace problem on the boundary to increase the robustness of our simulations. This mesh is shown in Figure~\ref{fig:PictureTUM1}.
 
 \begin{figure}[h!]
       \centering
@@ -104,7 +143,7 @@ We have spent this semester primarily setting up and running simulations on real
       \label{fig:PictureTUM1}
 \end{figure}
 
-The synthetic representative geometries we generated and used are based on tetrakaidecahedral (TKD) alveoli models, which are widely used in the lung modeling literature. Not only can these regularly shaped geometries be meshed with hexahedral cells, which are expected to increase solver performance compared to tetrahedral cells inevitably used for the real alveolar geometry, but they can also be constructed to enable periodic boundary conditions and thus homogenization of material parameters by serving as a Representative Elementary Volume (REV). The realistic alveolar geometry mesh and a selection of TKD meshes are shown in Figures~\ref{fig:PictureTUM1} and \ref{fig:PictureTUM2}, respectively.
+The synthetic representative geometries we generated and used are based on tetrakaidecahedral (TKD) alveoli models, which are widely used in the lung modeling literature. Not only can these regularly shaped geometries be meshed with hexahedral cells, which are expected to increase solver performance compared to tetrahedral cells inevitably used for the real alveolar geometry, but they can also be constructed to enable periodic boundary conditions and thus homogenization of material parameters by serving as a Representative Elementary Volume (REV). A selection of TKD meshes is shown in Figure~\ref{fig:PictureTUM2}.
 
 \begin{figure}[h!]
       \centering
@@ -113,7 +152,7 @@ The synthetic representative geometries we generated and used are based on tetra
       \label{fig:PictureTUM2}
 \end{figure}
 
-In previous semesters, we extended the structural solver in ExaDG with the dynamic surfactant model. This semester, we used that model to perform microstructural simulations on the geometries mentioned above. To identify a macroscopic porous material model from the REV (upscaling), we performed simulations with no surface tension, with a constant surface tension, and with the dynamic surfactant model across many loading scenarios, such as the ones shown in Figure~\ref{fig:PictureTUM3}. However, with our CPU-based solver, performing these simulations on larger geometries across a multitude of loading scenarios at the required temporal resolution is costly. In particular, the addition of dynamic surfactants significantly slows computation compared to a purely elastic solver. Hence, we collaborated closely with our project partners at RUB to port the application to GPUs. This ongoing work is progressing well, and the preliminary results are promising.
+In earlier reporting periods, we extended the structural solver in ExaDG with the dynamic surfactant model. In this period, we used that model to perform microstructural simulations on the geometries mentioned above. To identify a macroscopic porous material model from the REV (upscaling), we performed simulations with no surface tension, with a constant surface tension, and with the dynamic surfactant model across many loading scenarios, such as the ones shown in Figure~\ref{fig:PictureTUM3}. However, with our CPU-based solver, performing these simulations on larger geometries across a multitude of loading scenarios at the required temporal resolution is costly. In particular, the addition of dynamic surfactants significantly slows computation compared to a purely elastic solver. Hence, we collaborated closely with our project partners at RUB to port the application to GPUs. The resulting GPU solver covers the materials, boundary conditions and surface tension models used here, on both the TKD and the real geometries, and is described in Section~\ref{sec:rub-lung-gpu}.
 
 \begin{figure}[h!]
       \centering
@@ -952,6 +991,47 @@ To validate the model, experimental and numerical outcomes have been integrated 
 \newpage 
 
 \section{{Conclusion}} \label{sec:conclusion}
+
+This report has documented the progress of the applications of the dealii-X project
+since deliverable D2.4. For the lungs, TUM simulated real and synthetic alveolar
+geometries with the dynamic surfactant model, and RUB ported the solver to GPUs: the
+GPU solver reproduces the results of ExaDG, computes a breathing cycle on the real
+geometry with 12.8 million unknowns in 18 to 25 minutes on four GPUs, and was run with
+up to 2.31 billion unknowns on 32 GPUs. For the heart, POLIMI developed matrix-free
+solvers for mechanics, electromechanics and poromechanics in \texttt{life$^x$}. On 768
+processes, the mechanics solver is 8 to 14 times faster than the matrix-based one for
+polynomial degrees 2 to 4, the electromechanical solver is coupled with a model of the
+circulation, and the poromechanics solver was run over a full cardiac cycle on an
+idealized left ventricle. For the brain, FAU reached the resolution of the MRI data
+with ExaBrain: a full brain simulation with 24.3 million unknowns runs on eight compute
+nodes in about 8.8 hours, a resolution 38 times higher than at the beginning of the
+project. For the liver, FVB-WIAS and UNIPI developed a mixed-dimensional model that
+couples the elastic tissue with one-dimensional blood flow, and set up a prototype
+application on a patient-specific geometry with completed arterial, portal and venous
+networks. For cell mechanobiology, UNIBS made its solver about three times faster in a
+collaboration with RUB and applied it to a cardiomyocyte that deforms as computed by
+the heart model in baseline conditions and with severe systemic hypertension.
+
+The applications were also connected in the Virtual Human. UNIPI used recordings of
+the heart model in these two conditions to drive one simulation of the systemic
+circulation, which supplies the liver and brain models, and passed the pulmonary and
+cellular data of the same recordings to the lung and cell models. Dualistic and
+eXact lab extended the Coral platform from single executables to such coupled
+workflows, which can be composed in a graph editor, operated from a dashboard and
+executed on a workstation or on an HPC system.
+
+The sections also name what remains open at the end of the reporting period. On the
+real lung geometry with quadratic elements, the GPU solver does not yet complete a
+simulation robustly in a single run, and its scalability study on the EuroHPC systems
+was postponed. For the heart, the GPU port, the extension of the matrix-free solvers
+to hemodynamics and the mesh adaptation were not completed, the large
+electromechanical runs are short scalability tests, with full heartbeats as the next
+step, and the link between the organ and the cell is one-way. The brain model was not
+ported to GPUs. In the Virtual Human, the pressure computed in the circulation is not
+fed back to the heart, and a discrepancy in the hepatic volume balance of the
+hypertensive case limits conclusions on the perfusion of the liver. The runs recorded
+for the platform test the execution of the workflows and not their parallel
+performance.
 
 \bibliographystyle{plainnat}
 \bibliography{../common/bibliography.bib}
