@@ -183,9 +183,15 @@ $p$ & material, level & DoFs (double) & residual & linearize & tangent & residua
 \paragraph{Surface tension.}
 The surface tension on the alveolar walls enters as a boundary term that
 depends on the current area of each face and, for the dynamic surfactant
-model, on a history variable per face. We implemented its residual and
-consistent tangent as face kernels on quadrilaterals and triangles, with the
-surfactant state stored on the device and advanced there after each time step.
+model, on two history variables per face, the surfactant concentration and
+the area at the last time step. We implemented its residual and consistent
+tangent as face kernels on quadrilaterals and triangles, with the surfactant
+state stored on the device and advanced there after each time step. The
+kernel integrates a time step of the surfactant kinetics in closed form,
+including a switch between the regimes of the model within the step. Since the
+surface tension is constant on a face and depends on its area, the tangent
+contains, besides the geometric part, a term that couples all unknowns of a
+face.
 The term uses the same vectors and constraints as the cell operators, so that
 it is added to the residual, the tangent and the diagonal without further data
 transfer.
@@ -204,7 +210,9 @@ to the values of a sparse matrix with a fixed sparsity pattern, using a
 precomputed map from the element entries to the nonzero entries. This takes
 68\,ms per matrix on an A100 GPU, a factor of 138, and reproduces the host
 matrix to round-off. The same assembly is available on tetrahedra and
-includes the surface tension term.
+includes the surface tension term; for the tissue sample of D2.5 with 1.8
+million unknowns on the lowest-degree level, it takes about 1.1\,s per matrix
+on four A100 GPUs.
 
 \paragraph{Parallel infrastructure and boundary conditions.}
 The operators work on the distributed vectors of \texttt{deal.II} with
