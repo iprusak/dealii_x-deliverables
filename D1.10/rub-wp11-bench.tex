@@ -355,7 +355,7 @@ p4est library~\citep{p4est}. Compared with the pure kernels, each operator appli
 \begin{itemize}[nosep]
   \item masks Dirichlet boundary values (BP3 to BP6),
   \item copies the global unknowns to the elements through an index table (called \emph{scatter} when seen from the perspective of the global vector, or \emph{gather} when interpreted from one element at a time),
-  \item adds the element results to the global vector with atomic operations (called \emph{gather} when seen from the perspective of the global vector, or \emph{gather} when interpreted from one element),
+  \item adds the element results to the global vector with atomic operations (called \emph{gather} when seen from the perspective of the global vector, or \emph{scatter} when interpreted from one element),
   \item exchanges the values shared between GPUs through GPU-aware MPI.
 \end{itemize}
 To hide the exchange time, the elements of each GPU are split into three groups
