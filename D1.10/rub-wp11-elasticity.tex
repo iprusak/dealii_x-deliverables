@@ -41,12 +41,30 @@ nothing (level 0, the tangent is recomputed from $\ve{u}$ in every application)
 over the displacement gradient (level 1, 9 numbers in 3D) to the folded
 coefficients of the Ogden tangent in the eigenbasis (level 5, 27 numbers), which
 removes the eigensolver and all exponentials from the application of the
-tangent. Table~\ref{tab:rub-elast-hex} shows the trade-off. For the Ogden
+tangent. Whether to store or to recompute the data of the linearization is a
+known trade-off of matrix-free methods for finite-strain problems, studied for
+CPUs in~\cite{schussnig2025matrixfree}; on GPUs, the stored data additionally
+competes for the limited device memory. The relevant measure is the cost of one
+Newton iteration, which consists of one linearization and $n$ applications of
+the tangent,
+\begin{equation*}
+  t_{\mathrm{Newton}} \sim \frac{1}{T_{\mathrm{lin}}} + \frac{n}{T_{\mathrm{tan}}},
+\end{equation*}
+with the throughputs $T_{\mathrm{lin}}$ of the linearization and
+$T_{\mathrm{tan}}$ of the tangent. Table~\ref{tab:rub-elast-hex} lists both
+for the storage levels. For the Ogden
 material at $p=4$ in double precision on an A100 GPU, level 5 applies the
 tangent 4.0 times faster than level 0 and 2.1 times faster than level 1, at the
 price of 138 bytes per unknown and of a linearization step that is 1.6 times
 slower than the plain residual. On the GH200 GPUs, the corresponding factors
-are 2.6, 2.3 and 1.8. The stored data can be kept in single precision while the
+are 2.6, 2.3 and 1.8. In terms of the Newton iteration, the more expensive
+linearization of level 5 is recovered by the first application of the tangent
+($n \ge 1$) on both GPUs. Since a Newton iteration of the multigrid-preconditioned
+solver of D2.5 applies the tangent on the finest level more than a hundred times
+(about 20 iterations of the linear solver, each with one operator application
+and the Chebyshev smoothing), its cost is governed by $T_{\mathrm{tan}}$, and
+level 5 is the preferred choice whenever the stored data fits into the device memory.
+The stored data can be kept in single precision while the
 operator works in double precision, which halves this memory and makes the
 tangent of the Ogden material up to 1.4 times faster on tetrahedra at $p=2$,
 because its application is limited by the memory traffic of the stored data.
