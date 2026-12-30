@@ -44,14 +44,15 @@ for the coupling operator and its transpose.
 
 \subsection{WP1.2.3. Model order reduction for the digital twins}
 
-The application partners agreed on dimensional reduction for the
-vascular model. \href{https://github.com/luca-heltai/metric-flow-x}{MetricFlowX}
-is a deal.II-based library for solving flow equations on metric graphs.
-Each edge represents a vessel. Geometry and conservation laws determine
-the reduced variables before discretisation, without a snapshot basis
-from principal component analysis or proper orthogonal decomposition.
-The model provides flow rates, pressures and cross-sectional areas
-at the anatomical locations required by the organ models.
+The organ models require flow rates, pressures and cross-sectional
+areas at specific anatomical locations. To provide these quantities,
+we agreed with the application partners to prioritise geometric
+reduction. In \href{https://github.com/luca-heltai/metric-flow-x}{MetricFlowX},
+a deal.II-based library for flow on metric graphs, each edge represents
+a vessel. Geometry and conservation laws determine the reduced variables
+before discretisation. UNIPI did not implement the planned snapshot-based
+reduction using principal component analysis or proper orthogonal
+decomposition.
 
 D1.9 described the implicit hybridizable discontinuous Galerkin method
 and the 37-artery benchmark. \citet{DeviHeltaiMuller2026}
@@ -160,8 +161,10 @@ the embedded geometry.
 \paragraph{Scope at month 27.}
 WP1.2.2 covered the non-matching interfaces required by the applications.
 The fractional and boundary integral operators identified for exploration
-remain outside this demonstration. WP1.2.4 used the external MUMPS
-interface without developing a separate hierarchical matrix library.
+remain outside this demonstration. For WP1.2.4, UNIPI used the
+block low-rank factorization in MUMPS to precondition the harmonic
+problem. We did not implement or integrate hierarchical matrix solvers
+or preconditioners.
 For the WP1.2.5 block preconditioners, the remaining challenge is to
 retain robustness on imported grids within a fixed memory budget.
 \par\endgroup
