@@ -31,12 +31,20 @@ The common infrastructure with RUB uses remote point evaluation and
 \texttt{FECouplingValues} to evaluate finite element fields across mesh
 partitions. The project demonstrated coupling by penalties and by
 distributed Lagrange multipliers (D1.4, D1.7 and D2.3). The first review
-confirmed milestone 7, led by RUB. Two further contributions remain
-under review in deal.II. The coupling interface assembles interpolation
-and penalty terms on independently distributed meshes. The step-80
-tutorial illustrates immersed fluid--structure interaction. In
-November 2026, we extended assembly in ImmersX to partially supported
-coupling regions. The sampled support determines
+confirmed milestone 7, led by RUB. Two deal.II pull requests
+remain under review.
+\href{https://github.com/dealii/dealii/pull/19525}{PR~\#19525} adds
+an interface for assembling interpolation and penalty terms on
+independently distributed meshes.
+\href{https://github.com/dealii/dealii/pull/18888}{PR~\#18888} introduces
+the step-80 tutorial on immersed fluid--structure interaction.
+
+\href{https://github.com/luca-heltai/immersx}{ImmersX} is a deal.II-based
+library for coupling finite element fields on independent meshes.
+Its coupling operators and block solvers allow us to embed a vessel
+network in a tissue model without aligning the tissue mesh with the
+vessels. In November 2026, we extended assembly in ImmersX to partially
+supported coupling regions. The sampled support determines
 which multiplier constraints enter both the coupling and its transpose.
 This matters when an embedded vessel crosses a tissue boundary.
 
@@ -45,16 +53,18 @@ This matters when an embedded vessel crosses a tissue boundary.
 In agreement with the application partners, we concentrated the
 reduced-order modelling task on dimensional reduction. The relevant
 outputs are flow rates, pressures and vessel areas at anatomical
-locations. MetricFlowX retains these quantities on a network of
-one-dimensional vessels. The geometry and the conservation laws define
+locations. \href{https://github.com/luca-heltai/metric-flow-x}{MetricFlowX}
+is a deal.II-based library for solving flow equations on metric graphs.
+Each edge represents a one-dimensional vessel, and junction conditions
+couple the flow in adjacent vessels. The geometry and the conservation laws define
 the reduced variables before discretisation. This choice addresses
 the modelling objective of WP1.2.3 through geometric reduction in
 place of a snapshot basis obtained by principal component analysis
 or proper orthogonal decomposition.
 
 D1.9 described the implicit hybridizable discontinuous Galerkin method
-and the 37-artery benchmark. \href{https://arxiv.org/abs/2610.40080}{Devi
-et al.} detail the treatment of junctions. In October 2026,
+and the 37-artery benchmark. \citet{DeviHeltaiMuller2026}
+describe how Riemann problems couple the vessels at junctions. In October 2026,
 MetricFlowX gained support for tabulated inflow and terminal traces.
 In November we added a mass conservation check using the derivative
 supplied by IDA. In deal.II, we fixed the vector minimum on empty MPI
@@ -73,12 +83,12 @@ limits of the resulting volume balances.
 \subsection{WP1.2.4 and WP1.2.5. Low-rank and block preconditioning}
 
 The first periodic report recorded the early start of WP1.2.5 in
-response to application needs. The studies by Benzi et al.\ cover
-\href{https://doi.org/10.1016/j.cma.2025.118522}{fictitious domains}
-and \href{https://doi.org/10.1016/j.camwa.2026.10.042}{elliptic interfaces}.
-Their \href{https://arxiv.org/abs/2610.30357}{variational framework}
-also covers mixed-dimensional constraints. In the final period we
-implemented block solvers for the reduced systems and tested the
+response to application needs. \citet{BenziEtAl2026Fictitious,BenziEtAl2026Interface}
+developed augmented Lagrangian preconditioners for fictitious domain
+and elliptic interface problems. Their variational framework also
+covers mixed-dimensional constraints~\citep{BenziEtAl2026Unified}.
+In the final period we implemented block solvers for the reduced
+systems and tested the
 block low-rank (BLR) capability of MUMPS developed under WP1.5.
 Our contribution concerns its use in preconditioners for deal.II
 applications. Section~\ref{sec:section6} reports the complementary
