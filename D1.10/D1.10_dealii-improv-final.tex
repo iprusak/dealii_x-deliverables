@@ -63,8 +63,26 @@
 
 % Abstract and Keywords Section
 \begin{deliverableTable}
-    \tableEntry{Abstract}{}
-    \tableEntry{Keywords}{Keyword 1; Keyword 2; Keyword 3; Keyword 4; Keyword 5}
+    \tableEntry{Abstract}{This deliverable is the final report on the improvements made
+        to the deal.II finite element library in Work Package 1 of the dealii-X project.
+        It describes the work carried out since deliverable D1.9 (July 2026) in the five
+        activities of the work package and states what has been achieved and what remains
+        open. RUB reports a matrix-free multigrid solver for discontinuous Galerkin
+        discretizations that scales to 8192 GPUs of JUPITER and to the AMD GPUs of LUMI,
+        node-level benchmarks of the matrix-free kernels and of the halo exchange,
+        Raviart--Thomas and hyperelasticity operators on GPUs, and large-scale studies of
+        turbulent flow and of communication-avoiding algorithms. UNIPI reports the coupling
+        of vascular networks to tissue on independent meshes, with geometrically reduced
+        flow models and block and low-rank preconditioners. SISSA reports adaptive and
+        quadrature-free polytopal discontinuous Galerkin methods and new analysis results
+        for polytopal, unfitted space--time and virtual element discretizations. UNITOV
+        reports support for block matrices in PSCToolkit and the use of MUMPS block
+        low-rank factorizations as smoothers in algebraic multigrid. INPT reports block
+        low-rank and mixed-precision factorizations with MUMPS for brain and heart
+        problems, and first results with GPU acceleration.}
+    \tableEntry{Keywords}{deal.II; exascale computing; matrix-free methods on GPUs;
+        multigrid and algebraic preconditioners; polytopal discretizations; sparse direct
+        solvers}
 \end{deliverableTable}
 
 \newpage
@@ -100,15 +118,47 @@ Approval Date: [Date]
 
 \section{{Introduction}}
 
+The dealii-X project extends the \texttt{deal.II} finite element library and the solver
+libraries around it with the numerical methods and implementations needed for
+simulations of digital twins of the human body on exascale computers. Work Package~1
+develops these capabilities in the library itself and in the libraries that
+\texttt{deal.II} interfaces: matrix-free operators and multigrid solvers for GPUs,
+coupling across independent meshes and reduced models, polygonal and polyhedral
+discretizations, the algebraic multigrid preconditioners of PSCToolkit, and the sparse
+direct solver MUMPS. The applications of Work Package~2 build on these components;
+their use in the organ models is reported in deliverable D2.5.
+
 \subsection{{Purpose of the Document}}
 
+This deliverable is the final report of Work Package~1. It documents the work carried
+out since deliverable D1.9 of July 2026 and, together with the earlier deliverables
+of the work package, to which it refers for background, gives the status of each
+activity at the end of the reporting period. Each partner describes the methods
+developed, the software in which they are available, including the pull requests to
+\texttt{deal.II}, and the measurements obtained, most of them on the EuroHPC systems
+JUPITER, LUMI and MareNostrum~5. Where the partners assess their work against the
+tasks and milestones of the Grant Agreement, the sections also state which objectives
+have been met and which have not.
+
+The contributions address different layers of the simulation stack, but share one aim:
+to reduce the time to solution by using the structure of the problem and of the
+hardware. Matrix-free operators avoid storing the system matrix and thereby reduce the
+data moved through memory, and mixed precision reduces it further. Geometric reduction
+replaces three-dimensional flow in vessels by models on graphs. Polytopal
+discretizations give geometric flexibility and coarse spaces for multigrid. Block
+low-rank compression reduces the memory and the time of sparse factorizations, either
+in a direct solver or in a smoother within algebraic multigrid.
+
 \subsection{{Structure of the Document}}
+The remainder of this document has one section per activity of the work package,
+followed by the conclusion:
 \begin{itemize}
     \item Section~\ref{sec:section2}: WP1.1: Extending and improving the exascale capabilities of deal.II (RUB)
     \item Section~\ref{sec:section3}: WP1.2: Improvement of pre-exascale modules of the deal.II library (UNIPI)
     \item Section~\ref{sec:section4}: WP1.3: Experimental polygonal discretization module for deal.II (SISSA)
     \item Section~\ref{sec:section5}: WP1.4: Integration of PSCToolkit within deal.II (UNITOV)
     \item Section~\ref{sec:section6}: WP1.5: Integration of MUMPS within deal.II (INPT)
+    \item Section~\ref{sec:conclusion}: Conclusion
 \end{itemize}
 
 \newpage
@@ -894,6 +944,57 @@ Table~\ref{table:gpu} illustrates the results obtained on multi-GPU configuratio
 \newpage 
 
 \section{{Conclusion}} \label{sec:conclusion}
+
+This report has documented the improvements made to \texttt{deal.II} and to the solver
+libraries it interfaces since deliverable D1.9. RUB turned the matrix-free multigrid
+solver for discontinuous Galerkin discretizations into a complete GPU implementation
+and optimized its communication, with the new ghost exchange merged into
+\texttt{deal.II}. The solver reaches a weak scaling efficiency of 89\% on 4096 GPUs of
+JUPITER and solves a Poisson problem with 1.07 trillion unknowns in 1.14\,s on 8192
+GPUs, and the same code runs on the AMD GPUs of LUMI. The node-level benchmarks follow
+the CEED kernels from a single GPU to complete solvers on 64 GPUs on both machines and
+quantify the cost of the halo exchange. RUB further ported a Raviart--Thomas
+discretization of the incompressible Navier--Stokes equations with mixed precision and
+the operators of finite-strain elasticity to GPUs, performed direct numerical
+simulations of the periodic hill flow, and showed that communication-avoiding
+algorithms reduce the run time of a six-dimensional Vlasov--Poisson solver by a factor
+of up to 1.76 on 512 nodes. UNIPI coupled vascular networks to tissue on independent
+meshes with the libraries ImmersX and MetricFlowX, added block preconditioners that
+separate the large tissue solve from the small set of constraints, and solved a coupled
+liver problem with more than ten million unknowns. SISSA developed adaptive refinement
+and coarsening and quadrature-free assembly for agglomerated polytopal meshes, the
+latter up to 95 times faster than Gauss quadrature in the volume assembly at degree
+six, and obtained a discrete inf--sup constant independent of the polynomial degree for
+the Oseen problem and the optimal temporal order for an unfitted space--time method on
+moving domains. UNITOV added matrices with nested block structure to PSCToolkit,
+contributed wrappers to \texttt{deal.II} that factorize PSBLAS matrices with MUMPS, and,
+together with INPT, used block low-rank factorizations as smoothers in algebraic
+multigrid, which remained convergent for a nearly incompressible material where other
+smoothers did not. INPT showed for a brain problem with 24 million unknowns that single
+precision combined with block low-rank compression reduces the size of the factors by
+85\% and the factorization time by 75\%, with iterative refinement recovering the
+accuracy, studied the strong scaling of the factorization for a heart problem, and
+obtained speedups of 1.6 to 1.8 from offloading the factorization to GPUs.
+
+Much of this work is part of the development version of \texttt{deal.II} or of the
+libraries it interfaces. The sections also name what remains open at the end of the
+reporting period. For the GPU multigrid solver, the latency of the coarse levels limits
+strong scaling; moving these levels to the CPU cores reduces it, and
+communication-avoiding and asynchronous coarse-level strategies are the next step. A
+performance analysis of the elasticity operators on LUMI is outstanding. Two pull
+requests of UNIPI on coupling across independently distributed meshes are under review,
+the planned snapshot-based model reduction and hierarchical matrix solvers were not
+implemented, and the block preconditioners are not yet robust on all imported grids
+within a fixed memory budget. For the polygonal module, the agglomeration framework
+has been submitted to the \texttt{deal.II} core library, the new adaptive and
+quadrature-free modules still have to be merged into the main polyDEAL code, the
+proof-of-concept virtual element implementation in \texttt{deal.II} was not undertaken,
+and a scalable polygonal preconditioner for a multiphysics application has not been
+demonstrated. The block-matrix support of PSCToolkit awaits the next release of the
+library, after which the corresponding interface will be submitted to
+\texttt{deal.II}. For MUMPS, the block low-rank factorization scales less well with the
+number of processes than the full-rank one, and the GPU results are a first step
+towards larger problems.
 
 \bibliographystyle{plainnat}
 \bibliography{../common/bibliography}
