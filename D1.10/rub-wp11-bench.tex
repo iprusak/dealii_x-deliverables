@@ -363,10 +363,17 @@ according to Figure~\ref{fig:rub_overlap}. Interior elements, i.e., elements wit
 are those with unknowns located on other MPI processes.
 The solver is the standard deal.II CG method without preconditioning. The diagonal (Jacobi)
 preconditioner used in~\cite{fischer2020} is omitted, since it mainly affects the number of
-iterations and reduces the throughput per iteration only slightly. The implementation builds on
+iterations and reduces the throughput per iteration only slightly (see Figure~\ref{fig:rub_jacobi} for BP3). The implementation builds on
 the GPU version of the data locality optimizations of \cite{Kronbichler2023},
 which was improved during this period with PR~\href{https://github.com/dealii/dealii/pull/20414}{\#20414}.\footnote{retrieved on 29.12.2026}
 
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{bp3_lumi_16p_jacobi_vs_none_per_process.pdf}
+\caption{CG throughput per rank of BP3 with $p=4$ on 16 LUMI ranks (two nodes), without and with a
+diagonal (Jacobi) preconditioner. For large problems, Jacobi lowers the throughput by only 2 to 3\,\%.}
+\label{fig:rub_jacobi}
+\end{figure}
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\linewidth]{operator_overlap.pdf}
