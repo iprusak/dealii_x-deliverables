@@ -39,7 +39,7 @@ quadrature point, independent of the degree, and the products
 $\partial_j\varphi_i\,\partial_l\varphi_i$ are tensor products of the
 entrywise squares of the one-dimensional shape matrices, so that the sum over
 the quadrature points is a sum-factorized integration. In the measurements
-reported below, the diagonal costs as much as 1.4 to 3.9 applications of the
+reported below, the diagonal costs as much as 1.3 to 3.7 applications of the
 tangent, depending on the material and the storage level. The operators
 further provide
 integrals of the stress, the volume and $\det \ve{F}$ for the macroscopic
@@ -67,8 +67,8 @@ with the throughputs $T_{\mathrm{lin}}$ of the linearization and
 $T_{\mathrm{tan}}$ of the tangent. Table~\ref{tab:rub-elast-hex} lists both
 for the storage levels. For the Ogden
 material at $p=4$ in double precision on an A100 GPU, level 5 applies the
-tangent 4.0 times faster than level 0 and 2.1 times faster than level 1, at the
-price of 138 bytes per unknown and of a linearization step that is 1.6 times
+tangent 3.2 times faster than level 0 and 1.7 times faster than level 1, at the
+price of 138 bytes per unknown and of a linearization step that is 1.5 times
 slower than the plain residual. On the GH200 GPUs, the corresponding factors
 are 2.6, 2.3 and 1.8. In terms of the Newton iteration, the more expensive
 linearization of level 5 is recovered by the first application of the tangent
@@ -95,7 +95,10 @@ in double precision: residual, residual with storing the linearization data
 cluster for 25.6 million unknowns and on the four GH200 GPUs of a JUPITER
 node for 405 million unknowns (101 million per GPU). Level 0 stores nothing,
 level 1 the displacement gradient, level 5 the folded coefficients of the
-Ogden tangent. The last column gives the stored data per unknown.}
+Ogden tangent. The last column gives the stored data per unknown. The A100
+numbers were measured with the code of 30 December 2026, the GH200 numbers
+with the code of 3 December 2026, before changes to the number of cells per
+batch and to the storage of the indices.}
 \label{tab:rub-elast-hex}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -105,33 +108,40 @@ Ogden tangent. The last column gives the stored data per unknown.}
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}
 $p$ & material, level & residual & linearize & tangent & residual & linearize & tangent & bytes/DoF \\
 \midrule
-2 & linear   & 4.83 & --   & 4.83 & 8.56 & --   & 8.56 & 0 \\
-2 & SVK, 0   & 4.68 & 4.69 & 1.98 & 8.45 & 8.48 & 4.55 & 0 \\
-2 & SVK, 1   & 4.69 & 3.81 & 3.97 & 8.48 & 6.70 & 6.72 & 80 \\
-2 & Ogden, 0 & 2.07 & 2.07 & 0.99 & 4.02 & 4.00 & 1.83 & 0 \\
-2 & Ogden, 1 & 2.07 & 1.90 & 1.20 & 4.02 & 3.72 & 2.22 & 80 \\
-2 & Ogden, 5 & 2.08 & 1.18 & 2.70 & 4.02 & 2.15 & 5.13 & 239 \\
+2 & linear   & 5.09 & --   & 5.09 & 8.56 & --   & 8.56 & 0 \\
+2 & SVK, 0   & 4.93 & 4.93 & 2.30 & 8.45 & 8.48 & 4.55 & 0 \\
+2 & SVK, 1   & 4.93 & 4.01 & 4.21 & 8.48 & 6.70 & 6.72 & 80 \\
+2 & Ogden, 0 & 2.38 & 2.39 & 1.15 & 4.02 & 4.00 & 1.83 & 0 \\
+2 & Ogden, 1 & 2.38 & 2.16 & 1.37 & 4.02 & 3.72 & 2.22 & 80 \\
+2 & Ogden, 5 & 2.38 & 1.34 & 2.84 & 4.02 & 2.15 & 5.13 & 239 \\
 \midrule
-4 & linear   & 6.51 & --   & 6.51 & 11.87 & --    & 11.87 & 0 \\
-4 & SVK, 0   & 6.43 & 6.43 & 2.36 & 11.63 & 11.62 & 5.96 & 0 \\
-4 & SVK, 1   & 6.41 & 5.08 & 5.46 & 11.54 & 9.26  & 9.39 & 46 \\
-4 & Ogden, 0 & 2.98 & 2.98 & 1.01 & 5.92  & 5.91  & 2.84 & 0 \\
-4 & Ogden, 1 & 2.98 & 2.72 & 1.93 & 5.94  & 5.38  & 3.21 & 46 \\
-4 & Ogden, 5 & 2.98 & 1.92 & 4.09 & 5.93  & 3.26  & 7.40 & 138 \\
+4 & linear   & 6.16 & --   & 6.16 & 11.87 & --    & 11.87 & 0 \\
+4 & SVK, 0   & 6.05 & 6.06 & 2.38 & 11.63 & 11.62 & 5.96 & 0 \\
+4 & SVK, 1   & 6.05 & 4.93 & 5.29 & 11.54 & 9.26  & 9.39 & 46 \\
+4 & Ogden, 0 & 3.45 & 3.44 & 1.27 & 5.92  & 5.91  & 2.84 & 0 \\
+4 & Ogden, 1 & 3.45 & 3.15 & 2.48 & 5.94  & 5.38  & 3.21 & 46 \\
+4 & Ogden, 5 & 3.44 & 2.34 & 4.12 & 5.93  & 3.26  & 7.40 & 138 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Performance on hexahedra.}
-The residual of the linear and the SVK model reaches 4.7--4.8\,GDoF/s at
-$p=2$ and 6.4--6.5\,GDoF/s at $p=4$ in double precision on an A100 GPU, and
-8.4--8.5 and 10.9--11.1\,GDoF/s in single precision. The Ogden residual costs a factor of 2.2
-more because of the eigensolver. On the GH200 GPUs of JUPITER, the residuals
-are 1.8--2.0 times faster per GPU: 8.6 and 11.9\,GDoF/s for linear elasticity at
-$p=2$ and $p=4$, and 5.1 and 7.4\,GDoF/s for the Ogden tangent at level 5. On the A100 GPU and the same mesh, the non-batched cell
-loop of the portable framework of \texttt{deal.II} reaches
-0.36\,GDoF/s at $p=2$ and 2.2\,GDoF/s at $p=4$ for linear elasticity. The
-batched kernels are thus 13 and 3 times faster, and they are the reason why
+The residual of the linear and the SVK model reaches 4.9--5.1\,GDoF/s at
+$p=2$ and 6.1--6.2\,GDoF/s at $p=4$ in double precision on an A100 GPU. The
+Ogden residual costs a factor of 1.8 to 2.1 more because of the eigensolver.
+For the plain operator application of the linear and the SVK model, a kernel
+specialized for this case, which we ported from the benchmark suite of the
+project, is faster than the general batched kernels of
+Table~\ref{tab:rub-elast-hex}: it reaches 6.6 and 9.5\,GDoF/s for linear
+elasticity at $p=2$ and $p=4$. In single precision, the version of the
+kernels of early December reached 8.4--8.5\,GDoF/s at $p=2$ and
+10.9--11.1\,GDoF/s at $p=4$ for the residual of the two models. On the GH200
+GPUs of JUPITER, the same earlier version reached 8.6 and 11.9\,GDoF/s per GPU
+for linear elasticity at $p=2$ and $p=4$, and 5.1 and 7.4\,GDoF/s for the
+Ogden tangent at level 5. On the A100 GPU and the same mesh, the non-batched
+cell loop of the portable framework of \texttt{deal.II} reaches
+0.36\,GDoF/s at $p=2$ and 1.9\,GDoF/s at $p=4$ for linear elasticity. The
+batched kernels are thus 14 and 3 times faster, and they are the reason why
 low polynomial degrees, which the alveolar meshes require, run efficiently on
 GPUs.
 
@@ -146,7 +156,7 @@ $p \le 2$, and one thread per element and quadrature point within a team, which
 is faster for $p=3$ in double precision. Elements with affine geometry store
 one Jacobian per element. Table~\ref{tab:rub-elast-tet} lists the throughput at
 the largest size that fits on the GPU. At $p=2$, the residual on tetrahedra
-reaches 4.6\,GDoF/s for linear elasticity, compared to 4.8\,GDoF/s on
+reaches 4.6\,GDoF/s for linear elasticity, compared to 5.1\,GDoF/s on
 hexahedra in Table~\ref{tab:rub-elast-hex}, which was measured on the A100
 model with 40\,GB and a lower memory bandwidth, and the Ogden tangent at level 5 reaches 1.4\,GDoF/s in double and
 2.9\,GDoF/s in single precision.
@@ -216,8 +226,10 @@ on four A100 GPUs.
 
 \paragraph{Parallel infrastructure and boundary conditions.}
 The operators work on the distributed vectors of \texttt{deal.II} with
-32-bit local indices and exchange only the ghost values that the cell
-loop reads, as for the continuous levels in
+32-bit local indices and store only the data that the kernels read, which
+reduced the memory of operator and vectors from 232 to 130 bytes per unknown
+at $p=2$ and from 146 to 87 at $p=4$. They exchange only the ghost values
+that the cell loop reads, as for the continuous levels in
 Section~\ref{sec:rub-dg-mg}. Representative volumes of the alveolar
 network are loaded by a macroscopic deformation gradient with periodic
 fluctuations of the displacement. For this purpose, we added support for
