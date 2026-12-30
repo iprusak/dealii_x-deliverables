@@ -3,9 +3,6 @@
 % Labels: sec:rub-lung-gpu, tab:rub-lung-validation, tab:rub-lung-scaling.
 % The operators (kernels, storage levels, tetrahedra, surface term, device
 % assembly, periodic constraints) are reported in D1.10 and not repeated here.
-%
-% Missing bibliography entries (not added to common/bibliography.bib yet):
-% the Wiechert/Otis surfactant model, MueLu, ExaDG.
 
 \subsection{GPU port of the alveolar mechanics solver (RUB)}
 \label{sec:rub-lung-gpu}
@@ -13,10 +10,11 @@
 Together with TUM, we ported the alveolar mechanics application to GPUs. The
 port is a new solver in the \texttt{portable-multigrid} repository, built on
 the matrix-free hyperelasticity operators described in deliverable D1.10, and
-covers the cases of the ExaDG application: the Ogden material, symmetry and
+covers the cases of the ExaDG~\cite{Arndt2020} application: the Ogden
+material~\cite{ogden1972large}, symmetry and
 periodic boundary conditions with a prescribed macroscopic deformation
 gradient $\boldsymbol{F}$, constant surface tension and the dynamic surfactant
-model, on hexahedral and tetrahedral meshes. Porting the solver and making it
+model~\cite{otis1994dynamic,wiechert2009modeling}, on hexahedral and tetrahedral meshes. Porting the solver and making it
 fast had our highest priority in the reporting period, since the advancements
 of the model planned in this work package depend on simulations that can be
 repeated quickly. The problem is very challenging for a GPU solver: a
@@ -38,7 +36,8 @@ substeps. The linear systems are solved by the conjugate gradient method, or
 by GMRES when the surface tension makes the tangent indefinite. The
 preconditioner is a $p$-multigrid method that reduces the polynomial degree
 to 1 with Chebyshev smoothers on all levels and continues with one V-cycle of
-the algebraic multigrid method MueLu of Trilinos, which runs on the device.
+the algebraic multigrid method MueLu~\cite{muelu2019guide} of Trilinos, which
+runs on the device.
 The residual is evaluated in double precision; the multigrid levels, the
 stored linearization data and the algebraic multigrid can run in single
 precision. The tangent of the surface tension enters the smoothers and the
