@@ -205,7 +205,7 @@ With these results, the multigrid solver of WP1.1 runs on about a third of the J
 booster with a weak scaling efficiency of close to 90\%, and the same code runs on the
 AMD GPUs of LUMI with similar efficiency. The analysis identifies the latency of the
 coarse levels as the main obstacle for strong scaling, and the hybrid CPU--GPU solver
-reduces it by about a third. As discussed above, the fine level are memory-bandwidth
+reduces it by about a third. As discussed above, the fine levels are memory-bandwidth
 limited according to roofline performance arguments,
 and provide almost full utilization of the memory interface, again aligning
 the performance model with the actual implementation.
@@ -250,7 +250,7 @@ GPU implementation, so that both operators support general meshes, which was
 tested on the periodic hill case further described below.
 
 In \cite{prusak2026}, we developed a mixed-precision scheme for execution of
-the core algorithms on GPUs and utilize the higher compute capability and
+the core algorithms on GPUs and utilized the higher compute capability and
 lower memory transfer of lower-precision formats. We could demonstrate that
 the matrix-free operator evaluation kernels for both the DG elements (for the
 pressure Poisson solver according to the previous subsection) and
@@ -262,7 +262,7 @@ not altering the turbulent flow properties. Therefore, we developed an
 algorithm based on the iterative refinement idea, where an accurate initial
 guess is computed by a least-squares projection from solutions at previous
 time steps~\citep{Lohner2004}. The overall steps of a mixed-precision
-Navier--Stokes solver based consistent splitting with Raviart--Thomas proposed
+Navier--Stokes solver based on consistent splitting with Raviart--Thomas proposed
 in our work are thus:
 \begin{itemize}[nosep]
 \item Compute pressure right-hand side (FP64).
