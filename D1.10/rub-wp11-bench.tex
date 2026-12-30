@@ -422,8 +422,8 @@ eight times. BK and BP results are only compared after correcting for this
 \subsubsection{{Kernel results}}
 \label{sec:rub_kernels}
 
-Figures~\ref{fig:rub_bk} and~\ref{fig:rub_bk_gh} show the throughput of all kernels on LUMI and JUPITER, respectively;
-Figures~\ref{fig:rub_bkpeak} and~\ref{fig:rub_bkpeak_gh} show the corresponding peak throughputs.
+Figures~\ref{fig:rub_bk} and~\ref{fig:rub_bk_gh} show the throughput of all kernels as a function of problem size on LUMI and JUPITER, respectively.
+Figures~\ref{fig:rub_bkpeak} and~\ref{fig:rub_bkpeak_gh} present the corresponding peak throughputs as a function of the polynomial degree, illustrating the efficiency of different polynomial degrees in a more compact form that the two previous figures.
 
 \begin{figure}[!htb]
 \centering
@@ -441,25 +441,25 @@ give the polynomial degree $p$.}
 \label{fig:rub_bk_gh}
 \end{figure}
 
-\textbf{Problem size.} GPUs need enough independent thread blocks to keep their streaming multiprocessors (SMs) or
+\textbf{Problem size.} GPUs need enough independent thread blocks to keep their streaming multiprocessors (SMs) with the individual
 compute units (CUs) occupied and to hide memory and instruction latency. At $10^4$~DoFs, the workload is too small to
 achieve high utilization and no kernel exceeds approximately 1~GDoF/s on either system. At its best-performing
-polynomial degree, each kernel reaches 90\,\% of its peak throughput at between $1\times10^6$ and $8\times10^6$ element
-DoFs on LUMI. The faster GH200 GPUs require larger problems, reaching this level at $4\times10^6$ to $11\times10^6$
-element DoFs. Beyond these ranges, throughput changes little.
+polynomial degree, each kernel reaches 90\,\% of its peak throughput in a range between $1\times10^6$ and $8\times10^6$ element
+DoFs on LUMI. The faster GH200 GPUs require larger problems, reaching 90\% efficiency at $4\times10^6$ to $11\times10^6$
+element DoFs. Beyond these ranges, throughput changes little and a plateau is reached, similarly to older results in \cite{fischer2020}.
 
 {\emergencystretch=2em % avoids a line that sticks out
-At smaller problem sizes, some kernels show a brief decline in throughput: around ${5\times10^5}$~DoFs on LUMI and
+At smaller problem sizes, some kernels show a jump in throughput at a size of around ${5\times10^5}$~DoFs on LUMI and
 $10^6$~DoFs on JUPITER. On JUPITER, BK5 and BK6 are affected most, with throughput dropping by up to 26\,\%.
-The main reason for this decline is the L2 cache: it starts roughly where the input, output and geometry data of a
+The main reason for this sudden change is the L2 cache: throughput drops roughly where the input, output and geometry data of a
 kernel no longer fit into the cache, so that more data must be read from the slower main memory of the GPU. The decline
-therefore appears at larger problems on JUPITER, where the L2 cache has 60~MB instead of 8~MB per LUMI die.\par}
+therefore appears at larger problems on JUPITER, where the L2 cache has 60~MB instead of 8~MB per LUMI die. Similar observations were made in the past also for CPU systems~\citep{Kronbichler2023}.\par}
 
 \textbf{Operator type.} On both machines, the mass kernels have the highest peaks and the Laplace kernels the lowest. On LUMI,
 BK1 reaches 35.9 and BK2 44.5~GDoF/s at $p=3$, while the Laplace kernels BK3 and BK4 peak at 8.6 and 10.0~GDoF/s
 at $p=2$. On JUPITER, the peaks are 95.3 (BK1, $p=6$) and 99.6~GDoF/s (BK2, $p=7$) for mass and 23.2 (BK3, $p=7$) and
 26.7~GDoF/s (BK4, $p=5$) for Laplace. The Laplace kernels are slower because they evaluate three derivatives and read six
-geometry values per quadrature point instead of one. Collocation (BK5, BK6) removes the interpolation and uses fewer
+geometry values per quadrature point instead of one, leading to a higher memory transfer, additional computations and higher access to shared memory. Collocation (BK5, BK6) removes the interpolation and uses fewer
 points, which raises the peaks to 14.3 and 17.6~GDoF/s at $p=1$ on LUMI and to 51.4 ($p=1$) and 67.3~GDoF/s ($p=3$)
 on JUPITER.
 
@@ -478,18 +478,17 @@ on JUPITER.
 \end{figure}
 
 \textbf{Polynomial degree.} The largest difference between the machines appears at high degree. On LUMI, the kernels slow
-down there. At $p=1$ and $2$, the batches give every thread block at least 64~threads (Table~\ref{tab:rub_batch}), so
-BK1 and BK3 are likely limited by memory speed.
+down as $p$ is increased. At $p=1$ and $2$, the batches give every thread block at least 64~threads (Table~\ref{tab:rub_batch}), so
+BK1 and BK3 are primarily limited by memory bandwidth.
 Calculated from the data they must read and write, both move about 1.1~TB/s
 at $p=2$, which is 70\,\% of the 1.6~TB/s nominal memory bandwidth of one die~\citep{mi250}. At high
-degree this rate falls to 0.2~TB/s ($p=8$), so memory transfer is no longer the limit. There, each
-element needs more arithmetic and alone exceeds the 10~kB budget of shared memory, so a
+degree this rate falls to 0.2~TB/s ($p=8$), so memory transfer is no longer the limit. There, a higher number of arithmetic per unknown needs to be performed. Furthermore, the local data arrays exceeds the 10~kB budget of shared memory, so a
 thread block holds only one element. BK3 at $p=8$ reaches 26\,\% of its best value,
 while the collocated BK5 keeps 57\,\%.
 The main reason for this drop is the small shared memory: an MI250X compute unit has 64~kB~\citep{lumi} and holds only one
 thread block of the BK3 kernel at $p=8$, but a GH200 multiprocessor has 228~kB~\citep{nvidia_hopper}.
 
-On JUPITER, the mass and Laplace kernels keep their speed with the same batches. BK1 and BK3 move 2.7 and 2.6~TB/s at $p=2$ and still
+On JUPITER, the throughput of the mass and Laplace kernels is much more stable as $p$ is increased. BK1 and BK3 move 2.7 and 2.6~TB/s at $p=2$ and still achieve a throughput of
 2.4 and 1.8~TB/s at $p=8$, where they reach 95\,\% and 94\,\% of their best throughput. For these kernels,
 $p=1$ is the slowest degree, with 56 to 63\,\% of the best value. The speed still drops in two cases: BK3 and BK4 are 20\,\%
 and 31\,\% slower at $p=6$ than at $p=5$ and BK5 and BK6 fall to 56\,\% ($p=7$) and 61\,\% ($p=8$) of their best
@@ -500,7 +499,7 @@ faster than an MI250X die for mass and Laplace and 3.1 to 4.0 times for the coll
 factor is 3.3 to 4.1 at $p=5$ and reaches 10 to 11 at $p=8$. The collocated kernels slow down on both machines, so
 their factor stays between 2.9 and 5.6.
 
-\textbf{Vector fields.} Three components share one set of geometry data. On LUMI, this likely makes the vector
+\textbf{Vector fields.} Three components share one set of geometry data. On LUMI, this makes the vector
 kernels up to 26\,\% (mass), 20\,\% (Laplace) and 23\,\% (collocated) faster per unknown at low degree. From $p=5$ on,
 the gain is at most 13\,\% for mass and 8\,\% for Laplace, since geometry data matters less there. BK6 is an exception: it is 32\,\% faster than BK5 at $p=7$ but
 10\,\% slower at $p=8$. On JUPITER, the vector kernels are faster at every degree. The gain is at most 18\,\% for mass and
@@ -508,10 +507,10 @@ the gain is at most 13\,\% for mass and 8\,\% for Laplace, since geometry data m
 
 \subsubsection{{Solver results on one node}}
 \label{sec:rub_solver}
-The solvers place these kernels inside a complete CG iteration on a distributed mesh. The runs use one node of each
+For the solver benchmarks labeled `BP', these kernels are placed inside a CG iterative solver on a distributed mesh as described above. The runs use one node of each
 machine, which is 8 ranks on LUMI and 4 ranks on JUPITER. For the two machines, Figures~\ref{fig:rub_cg}
-and~\ref{fig:rub_cg_gh} show the CG throughput. Figures~\ref{fig:rub_bkbp} and~\ref{fig:rub_bkbp_gh} compare it with the
-kernels and Figures~\ref{fig:rub_bppeak} and~\ref{fig:rub_bppeak_gh} compare scalar and vector problems.
+and~\ref{fig:rub_cg_gh} show the CG throughput as a function of the problem size. Figures~\ref{fig:rub_bkbp} and~\ref{fig:rub_bkbp_gh} compare the throughput at large sizes (plateau value on the right of the previous figures) as a function of the polynomial degree with the
+kernels. Figures~\ref{fig:rub_bppeak} and~\ref{fig:rub_bppeak_gh} compare the throughput of scalar and vector problems.
 
 \begin{figure}[!htb]
 \centering
@@ -584,8 +583,13 @@ and BP5, while BP2 and BP1 differ by at most 3\,\% from $p=2$ on.
 
 \textbf{Cost of CG.} At the best degrees, CG reaches 72 to 87\,\% of the operator throughput on LUMI and 50 to 75\,\% on
 JUPITER (Table~\ref{tab:rub_key}). The rest of the iteration time is
-spent on vector updates and global sums. On both machines, this share is largest for the fast mass
-operators and smallest for the Laplace operators.
+spent on vector updates and global sums, which are memory intensive. With updates
+in the \texttt{deal.II} library, we use fused kernels following a variant of the
+pipelined conjugate gradient method according to \cite{Kronbichler2023}.
+On both machines, the share of vector operations is largest for the fast mass
+operators and smallest for the Laplace operators. This follows precisely
+the expectations, as all other costs except
+the operator evaluation itself do not depend on the actual operator.
 
 \textbf{From kernel to solver.} Figures~\ref{fig:rub_bkbp} and~\ref{fig:rub_bkbp_gh} show how much of the kernel speed the CG
 solver keeps in the saturated regime. On LUMI, the mass problems keep only 18 to 32\,\% at $p=2$ to $4$, but about 60\,\%
@@ -594,7 +598,7 @@ Laplace problem BP3 keeps 53 to 74\,\% on LUMI and 59 to 89\,\% on JUPITER.
 
 Table~\ref{tab:rub_kvs} separates the operator from the
 CG work at $p=4$. On LUMI, the operators of BP3 and BP5 keep about 70\,\% of the pure kernel speed and those of
-BP4 and BP6 49 to 60\,\%, but the mass operators only 25 to 38\,\%. For mass, the likely reason is that indirect reads and
+BP4 and BP6 49 to 60\,\%, but the mass operators only 25 to 38\,\%. For the mass problems, the likely reason is that indirect reads and
 atomic additions cost about the same per unknown in every problem, so they weigh more when the
 kernel itself is cheap. This makes the gather and scatter steps the most promising
 target for further optimization of BP1 and BP2 on LUMI.
@@ -633,7 +637,7 @@ No. & Kernel & Kernel, problem DoFs & Operator & of kernel & CG & of operator\\
 \end{table}
 
 \textbf{Machine comparison.} At $p=4$, CG is 2.9 to 4.3 times faster per rank on JUPITER than on LUMI (1.5 to 2.2 times per
-node, as a LUMI node has twice as many ranks). Each solver thus keeps at least the lead of its kernel, which is 2.1 to 3.8.
+node, as a LUMI node has twice as many ranks). Each solver thus keeps at least the speedup of its kernel, which is 2.1$\times$ to 3.8$\times$.
 The factor of the mass problems stays between 3.4 and 4.9 at all degrees run on both machines and falls clearly behind the kernel
 factor (above 5) only at $p=6$.
 
