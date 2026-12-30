@@ -16,9 +16,18 @@ the matrix-free hyperelasticity operators described in deliverable D1.10, and
 covers the cases of the ExaDG application: the Ogden material, symmetry and
 periodic boundary conditions with a prescribed macroscopic deformation
 gradient $\boldsymbol{F}$, constant surface tension and the dynamic surfactant
-model, on hexahedral and tetrahedral meshes. Besides the run times, the main
+model, on hexahedral and tetrahedral meshes. Porting the solver and making it
+fast had our highest priority in the reporting period, since the advancements
+of the model planned in this work package depend on simulations that can be
+repeated quickly. The problem is very challenging for a GPU solver: a
+nonlinear material under large deformations, a surface term with a
+history-dependent surfactant model, and thin-walled geometries that require
+unstructured meshes of low polynomial degree, on tetrahedra for the real
+tissue. Besides the run times, the main
 return of the port so far is that simulations of the real geometry with
-quadratic elements became cheap enough to be repeated many times with
+quadratic elements changed from a single large computation into a routine
+one: a complete breathing cycle with 12.8 million unknowns takes about 25
+minutes on four A100 GPUs. We could therefore repeat such runs many times with
 diagnostics, and these runs told us more about the model and the geometry than
 about the solver. This section is organized accordingly.
 
@@ -153,8 +162,15 @@ D1.10; the algebraic multigrid V-cycle takes 2\% of the iteration on 2 GPUs
 and 15\% on 32. Two limitations are visible: the number of CG iterations grows
 with the mesh size and under mesh refinement (592, 721 and 874 for the three
 meshes at equal strain), and the mesh is read and distributed serially, which
-takes longer than the solve for the largest mesh. Runs on JUPITER could not be
-made in the reporting period.
+takes longer than the solve for the largest mesh. A scalability study on these
+simpler geometries at the scale of the EuroHPC systems was postponed for two
+reasons. First, the port of the model had priority, as stated above. Second,
+JUPITER and LUMI, and JUPITER in particular, had extensive maintenance periods
+in November and December 2026, the most active period of the port. This
+decision proved to be the correct one: without it, we could not have
+delivered the results on the real tissue geometry reported above, which are
+the challenging and clinically important ones. The study will follow on these
+systems.
 
 \begin{table}[htbp]
 \centering
