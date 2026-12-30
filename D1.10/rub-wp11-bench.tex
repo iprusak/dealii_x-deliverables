@@ -361,8 +361,10 @@ p4est library~\citep{p4est}. Compared with the pure kernels, each operator appli
 To hide the exchange time, the elements of each GPU are split into three groups
 according to Figure~\ref{fig:rub_overlap}. Interior elements, i.e., elements without access to any off-process unknowns, are computed while messages are in transit, whereas elements at the halo
 are those with unknowns located on other MPI processes.
-The solver is the standard deal.II CG method with diagonal preconditioner (point Jacobi),
-and uses the GPU version of the data locality optimizations of \cite{Kronbichler2023},
+The solver is the standard deal.II CG method without preconditioning. The diagonal (Jacobi)
+preconditioner used in~\cite{fischer2020} is omitted, since it mainly affects the number of
+iterations and reduces the throughput per iteration only slightly. The implementation builds on
+the GPU version of the data locality optimizations of \cite{Kronbichler2023},
 which was improved during this period with PR~\href{https://github.com/dealii/dealii/pull/20414}{\#20414}.\footnote{retrieved on 29.12.2026}
 
 \begin{figure}[!htb]
@@ -637,7 +639,7 @@ node, as a LUMI node has twice as many ranks). Each solver thus keeps at least t
 The factor of the mass problems stays between 3.4 and 4.9 at all degrees run on both machines and falls clearly behind the kernel
 factor (above 5) only at $p=6$.
 
-\textbf{Need for preconditioning.} The CEED problems use no preconditioner, so the convergence of CG depends on
+\textbf{Need for preconditioning.} We run the CEED problems without a preconditioner, so the convergence of CG depends on
 the condition number of the operator. For the mass operators (BP1 and BP2), it is essentially independent of the mesh size $h$ and
 the iteration count remains nearly constant under mesh refinement. For the Laplace operators (BP3 to BP6), it grows like $h^{-2}$.
 Since the CG convergence estimate depends on its square root, the iteration count grows like $h^{-1}$. At their largest sizes
