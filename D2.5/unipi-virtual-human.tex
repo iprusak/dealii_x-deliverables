@@ -4,26 +4,22 @@
 \widowpenalty=10000
 \renewcommand{\arraystretch}{1.2}
 \setlength{\belowcaptionskip}{5pt}
-From August to December 2026, UNIPI extended the network benchmarks
-of D1.9 to study how two cardiac loading conditions propagate to
-distant organs.
-
 \subsection{From cardiac recordings to organs and cells}
 
-POLIMI (Section~\ref{sec:section3}) supplied two LifeX-iHeart recordings, one normotensive and one
-with severe hypertension. We prescribed the signed aortic valve flow,
-including short intervals of reverse flow, at the inlet of MetricFlowX.
-The systemic model computes pressure. Feeding the computed pressure back
-to the heart would require another cardiac solve. The present experiment
-uses one-way transfers between models, with two-way interaction between
-the vessels and the surrounding tissue inside the immersed liver and
-whole-brain problems.
+From August to December 2026, UNIPI extended the network benchmarks
+of D1.9 to trace how two cardiac loading conditions propagate to distant
+organs. POLIMI supplied two LifeX-iHeart recordings, one normotensive
+and one with severe hypertension (Section~\ref{sec:section3}).
+We prescribed the signed aortic flow, including brief reversals,
+without feeding the computed systemic pressure back to the heart.
+Within each liver and whole-brain solve, vessels and tissue interact
+in both directions (see Section~\ref{sec:section5} for the liver model).
 
 \begin{table}[htbp]
 \centering\small
-\caption{Transfers in the detailed experiment. Each row identifies the
-data used by the receiving solver and the numerical operation applied
-at that interface.}
+\caption{Physical quantities transferred between models in the detailed
+experiment. Figure~\ref{fig:coral-organs} shows the corresponding files
+in the Coral workflow.}
 \label{tab:unipi-transfer}
 \begin{tabularx}{\linewidth}{@{}p{.21\linewidth}*{2}{>{\raggedright\arraybackslash}X}@{}}
 \hline
@@ -49,22 +45,24 @@ all nine deformation-gradient entries to ExaDG \\
 \end{tabularx}
 \end{table}
 
-The atlas experiment complements the MRI-based load cases described
-by FAU in Section~\ref{sec:section4}. The two cerebral calculations use the last complete beat in each
-recording, starting at 7.200 and 10.182\,s, respectively. A single scale
-factor maps the M1 flow to the regional network in both cases. It gives
-mean inlet flows of 1.200 and 1.273\,mL/s. The perivascular calculation
-uses the area history independently. The pulmonary branch starts from
-pulmonary valve flow and left atrial pressure and uses the cardiac
-pulmonary venous pressure at the venous outlets. This separation prevents
-a systemic arterial trace from being used as pulmonary forcing.
+The atlas-based brain model in Table~\ref{tab:unipi-transfer}
+complements the MRI-based cases in Section~\ref{sec:section4}.
+For the last complete beats starting at 7.200\,s and 10.182\,s,
+the same M1 flow scaling gave mean regional inlet flows of 1.200 and
+1.273\,mL/s, respectively. The pulmonary circuit used pulmonary valve flow
+and left atrial pressure, with pulmonary venous pressure from the heart
+model prescribed at the venous outlets.
 
-\paragraph{From the heart to the cardiomyocyte.}
-MOX mapped tissue motion from each heart simulation to an idealised
-three-dimensional cardiomyocyte (WP2.2.6). UNIBS then used these
-displacements to solve the reaction and diffusion equations for
-receptors, ligands and bound complexes on the membrane. The cell response does
-not feed back into the cardiac solve.
+\paragraph{Comparing membrane fields at a common time.}
+UNIPI incorporated all eight UNIBS time series into the Virtual Human.
+In WP2.2.6 the heart supplies displacements to the cell without
+receiving feedback from it. Including the
+initial state, each membrane model has 81 baseline and 73 severe
+states. Figure~\ref{fig:cross_comp} in
+Section~\ref{sec:section6} compares total molecular amounts over time.
+Figure~\ref{fig:unipi-cell} shows where complexes accumulate for all
+four models at the last time common to both recordings. This instant
+falls at different phases of the two cycles.
 
 \begin{figure}[htbp]
 \centering
@@ -75,19 +73,6 @@ scale and show the actual displacement. Cell simulations by Mattia
 Serpelloni (UNIBS), driven by MOX (POLIMI) displacements.}
 \label{fig:unipi-cell}
 \end{figure}
-
-Figure~\ref{fig:unipi-cell} separates the effect of mobility from that of
-reaction speed. At instantaneous equilibrium, only receptors move in
-IFK, whereas all three species move in IFKd. The two finite-rate models
-retain full mobility and use mass action under dilute (FRd) or
-non-dilute (FR) conditions. These models test whether binding can keep
-pace with rapid cardiac deformation.
-
-UNIPI integrated all eight UNIBS series into the Virtual Human.
-At 10\,ms intervals, the baseline series contains 81 states through
-0.80\,s and the severe series 73 through 0.72\,s. The comparison uses
-the last time common to both series, which corresponds to different
-fractions of the two cycles.
 
 \subsection{Calibration and verification}
 
@@ -126,13 +111,12 @@ complete beat, we compared the change in lumen volume with integrated
 net inflow, normalising the difference by total arterial and portal
 inflow. Using the numerical fluxes gives residuals of $+0.227\%$ and
 $+0.026\%$. Using the physical traces gives $-2.398\%$ and $+35.771\%$.
-The severe discrepancy limits conclusions about hepatic perfusion.
-The two liver calculations also used different fluxes and time
-integration orders. The experiment establishes the transfer of loads
-and identifies a numerical issue to resolve before physiological
-interpretation.
+The discrepancy in the severe case limits conclusions about hepatic
+perfusion. Differences in the numerical flux and time integration order
+between the two runs also prevent us from attributing the change in
+residual to the loading condition alone.
 
-\subsection{Computational cost and reuse}
+\subsection{Computational cost of the organ simulations}
 
 Both models in Table~\ref{tab:unipi-cost} use SUNDIALS IDA and MUMPS.
 Condensation reduces the liver system from 555,365 to 546,500 rows
@@ -156,10 +140,9 @@ Whole brain & Severe & 0.727 & 5,590 & 347 & 47\% \\
 \end{tabular*}
 \end{table}
 
-These fixed-rank timings quantify the cost of factorization.
-In December 2026, we integrated the systemic circulation tutorial
-into MetricFlowX and the liver and whole-brain tutorials into ImmersX.
-Together they document the transfer from the calibrated circulation
-to both organ models. Section~\ref{sec:section7} reports
-separate short tests of the interactive workflow.
+Factorization accounted for over two thirds of the severe liver run
+and less than half of each of the other three runs.
+Table~\ref{tab:coral-runs} in Section~\ref{sec:section7} reports
+the separate short tests of the interactive workflow. D4.7 describes
+the tutorials for reproducing the transfers.
 \par\endgroup

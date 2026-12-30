@@ -4,23 +4,19 @@
 \widowpenalty=10000
 \renewcommand{\arraystretch}{1.2}
 \setlength{\belowcaptionskip}{5pt}
-By July 2026 the project had demonstrated distributed mesh input,
-non-matching coupling and an implicit solver for blood flow in networks.
-From August to December we used these developments to address a practical
-question for WP2. How can we retain the haemodynamic load on an organ
-without resolving the three-dimensional flow in every vessel? We reduced
-the vascular problem to a graph, coupled its wall variables to a solid
-on an independent mesh and tested which parts of the resulting linear
-systems benefit from block or low-rank approximations.
+From August to December 2026 we addressed a practical question for WP2.
+How can we retain the haemodynamic load on an organ without resolving
+three-dimensional flow in every vessel? We coupled a vascular graph to
+a solid on an independent mesh and tested block and low-rank
+preconditioners for the resulting systems.
 
 \subsection{Distributed meshes and coupling operators}
 
 \paragraph{WP1.2.1. Gmsh and milestone 5.}
 In September 2025, deal.II integrated the partitioned mesh reader
-described in D1.1 and D1.4. Gmsh partitions the mesh and writes separate files
-with ghost cells. In deal.II, \texttt{GridIn::read\_partitioned\_msh}
-uses the partitions to construct a fully distributed triangulation.
-This removes the need to repartition a serial mesh in the application.
+described in D1.1 and D1.4. \texttt{GridIn::read\_partitioned\_msh}
+builds a fully distributed triangulation directly from Gmsh partitions
+with ghost cells, avoiding serial mesh import and repartitioning.
 The regression suite covers partitioned input and step-40 variants
 on simplex and quadrilateral meshes. The first project review confirmed
 milestone 5. In November 2026, we corrected cell offsets in deal.II
@@ -41,26 +37,21 @@ the step-80 tutorial on immersed fluid--structure interaction.
 
 \href{https://github.com/luca-heltai/immersx}{ImmersX} is a deal.II-based
 library for coupling finite element fields on independent meshes.
-Its coupling operators and block solvers allow us to embed a vessel
-network in a tissue model without aligning the tissue mesh with the
-vessels. In November 2026, we extended assembly in ImmersX to partially
-supported coupling regions. The sampled support determines
-which multiplier constraints enter both the coupling and its transpose.
-This matters when an embedded vessel crosses a tissue boundary.
+In November 2026, we extended assembly to handle vessels that cross
+a tissue boundary. Where the tissue covers only part of a vessel,
+we use the sampled support to select the same multiplier constraints
+for the coupling operator and its transpose.
 
 \subsection{WP1.2.3. Model order reduction for the digital twins}
 
-In agreement with the application partners, we concentrated the
-reduced-order modelling task on dimensional reduction. The relevant
-outputs are flow rates, pressures and vessel areas at anatomical
-locations. \href{https://github.com/luca-heltai/metric-flow-x}{MetricFlowX}
+The application partners agreed on dimensional reduction for the
+vascular model. \href{https://github.com/luca-heltai/metric-flow-x}{MetricFlowX}
 is a deal.II-based library for solving flow equations on metric graphs.
-Each edge represents a one-dimensional vessel, and junction conditions
-couple the flow in adjacent vessels. The geometry and the conservation laws define
-the reduced variables before discretisation. This choice addresses
-the modelling objective of WP1.2.3 through geometric reduction in
-place of a snapshot basis obtained by principal component analysis
-or proper orthogonal decomposition.
+Each edge represents a vessel. Geometry and conservation laws determine
+the reduced variables before discretisation, without a snapshot basis
+from principal component analysis or proper orthogonal decomposition.
+The model provides flow rates, pressures and cross-sectional areas
+at the anatomical locations required by the organ models.
 
 D1.9 described the implicit hybridizable discontinuous Galerkin method
 and the 37-artery benchmark. \citet{DeviHeltaiMuller2026}
@@ -72,13 +63,10 @@ ranks in October and extended IDA controls and constraint handling in
 November. These operations matter for mixed-dimensional
 systems where a rank can own tissue cells and no vascular unknowns.
 
-In the detailed WP2 experiment a network of 9,086 segments supplied
-both the liver and the brain. At each embedded vessel, a small number
-of cross-sectional modes represents wall motion. A multiplier couples
-these modes to the surrounding three-dimensional tissue. The same
-systemic solution can therefore drive different tissue discretisations.
-D2.5 reports the pressure fits, the transferred quantities and the
-limits of the resulting volume balances.
+At each embedded vessel, a few cross-sectional modes represent wall
+motion. A Lagrange multiplier couples these modes to the surrounding
+three-dimensional tissue. D2.5 shows how the same systemic solution
+drives the liver and brain models.
 
 \subsection{WP1.2.4 and WP1.2.5. Low-rank and block preconditioning}
 
@@ -87,19 +75,12 @@ response to application needs. \citet{BenziEtAl2026Fictitious,BenziEtAl2026Inter
 developed augmented Lagrangian preconditioners for fictitious domain
 and elliptic interface problems. Their variational framework also
 covers mixed-dimensional constraints~\citep{BenziEtAl2026Unified}.
-In the final period we implemented block solvers for the reduced
-systems and tested the
-block low-rank (BLR) capability of MUMPS developed under WP1.5.
-Our contribution concerns its use in preconditioners for deal.II
-applications. Section~\ref{sec:section6} reports the complementary
-INPT studies of factorization and multigrid smoothing.
-
-\paragraph{Scope of the results.}
-For low-rank algebra we adopted the BLR option exposed by the direct
-solver. The geometric reduction controls the number of transverse modes
-in a vessel. BLR controls the accuracy of compressed matrix blocks during
-factorization. The two parameters govern different approximations and
-can be varied independently.
+We implemented block solvers in ImmersX and used the block low-rank
+(BLR) factorization in MUMPS as a preconditioner. The BLR tolerance
+controls the accuracy of compressed matrix blocks independently of the
+number of vessel wall modes. Sections~\ref{sec:section5}
+and~\ref{sec:section6} describe the complementary work on PSCToolkit
+and MUMPS, including BLR smoothing in algebraic multigrid.
 
 \paragraph{Separating the large tissue solve from the small constraints.}
 For a block Jacobian with primal block \(A\), off-diagonal blocks
@@ -108,12 +89,11 @@ elimination is
 \[
   \widetilde S v = Dv-C\widetilde A^{-1}Bv .
 \]
-ImmersX retains the linearisation during each application of the
-preconditioner. In November 2026, we added flexible GMRES with inner
-multigrid-preconditioned solves to the elastodynamics solver. The
-coupled solver now
-can store the columns of the small approximate Schur operator once
-per Jacobian and check the inner residual against the original action.
+In November 2026, we added flexible GMRES with inner
+multigrid-preconditioned solves to the ImmersX elastodynamics solver.
+For a fixed linearisation, the coupled solver can store the columns
+of the approximate Schur operator once per Jacobian and check the
+inner residual against the original action.
 A size limit bounds the replicated storage. For example, the large
 liver startup case has 256 multiplier unknowns among more than ten
 million coupled unknowns. The tissue matrix stays distributed.
@@ -136,12 +116,12 @@ Large & Iterative & 10,207,700 & 112 & 3,094.7 \\
 \end{tabular*}
 \end{table}
 
-Table~\ref{tab:unipi-startup} compares three spatial resolutions.
-The large startup test took two IDA steps and 14 Newton iterations.
-Its 16 linear solves required 1,689 outer iterations. Startup exercises
-consistent initialisation and the first transient steps. The longer
+The large case in Table~\ref{tab:unipi-startup} required two IDA steps
+and 14 Newton iterations for consistent initialisation and startup.
+Its 16 linear solves took 1,689 outer iterations. The longer
 Z-Anatomy trajectories reported in D2.5 use different meshes.
 
+\clearpage
 \subsection{Effect of the embedded geometry on solver choice}
 In November 2026, we added two preconditioners to the ImmersX solver
 for harmonic reinforcement. For the real
@@ -177,17 +157,11 @@ within the hour and the composed method reached the time limit.
 The preferred solver therefore depends on both available memory and
 the embedded geometry.
 
-\paragraph{Status at month 27.}
-WP1.2.1 and the coupling framework of WP1.2.2 met milestones 5
-and 7. The demonstrated coupling methods cover the non-matching
-interfaces needed by the applications. More general non-local
-operators, including the fractional and boundary integral operators
-identified for exploration, are outside this demonstration.
-WP1.2.3 delivered the agreed geometric reduced model. WP1.2.4
-provided low-rank solves through the external MUMPS interface,
-with no separate general-purpose hierarchical matrix library.
-WP1.2.5 delivered the block and reduced-system preconditioners
-in the deal.II-based applications. The imported-grid comparison
-identifies robustness at a bounded memory cost as the remaining
-challenge.
+\paragraph{Scope at month 27.}
+WP1.2.2 covered the non-matching interfaces required by the applications.
+The fractional and boundary integral operators identified for exploration
+remain outside this demonstration. WP1.2.4 used the external MUMPS
+interface without developing a separate hierarchical matrix library.
+For the WP1.2.5 block preconditioners, the remaining challenge is to
+retain robustness on imported grids within a fixed memory budget.
 \par\endgroup
