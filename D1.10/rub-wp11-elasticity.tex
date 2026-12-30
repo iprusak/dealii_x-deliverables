@@ -4,15 +4,16 @@
 % ExaDG) is reported in D2.5.
 
 The lung application of WP2.1 solves finite-strain elasticity problems on the
-alveolar microstructure with Ogden-type materials and a surface tension that
-depends on a dynamic surfactant model. A GPU solver for this application needs
+alveolar microstructure with Ogden-type materials~\cite{ogden1972large} and a
+surface tension that depends on a dynamic surfactant
+model~\cite{otis1994dynamic,wiechert2009modeling}. A GPU solver for this application needs
 matrix-free operators for vector-valued, nonlinear problems on hexahedral and
 tetrahedral meshes, which the portable matrix-free framework of \texttt{deal.II}
 did not provide at the time of D1.9. Since then, we have developed these
 operators in the \texttt{portable-multigrid} repository on top of the batched
 evaluation kernels described in Section~\ref{sec:rub-dg-mg}. This section
 describes the operators and their performance on single GPUs. The nonlinear solver
-that uses them, its validation against the CPU code ExaDG and the
+that uses them, its validation against the CPU code ExaDG~\cite{Arndt2020} and the
 application runs are reported in deliverable D2.5.
 
 \paragraph{Operators.}
@@ -191,7 +192,8 @@ transfer.
 
 \paragraph{Matrix assembly on the device.}
 The multigrid preconditioner of the application reduces the polynomial degree
-to 1 and continues with an algebraic multigrid method, which needs the matrix
+to 1 and continues with the algebraic multigrid method of
+MueLu~\cite{muelu2019guide}, which needs the matrix
 of the tangent on the lowest-degree level. An assembly on the host by a
 conventional cell loop took 9.4\,s per matrix for an alveolar mesh with about
 256\,000 unknowns on that level and dominated the run time of the solver on
