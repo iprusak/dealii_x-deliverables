@@ -235,7 +235,8 @@ For spatial discretization, we developed a new implementation based on
 Raviart--Thomas finite elements. These elements have excellent stability and
 conservation properties, but were traditionally considered too expensive for
 production computations. With the matrix-free algorithms developed in the RUB
-group, we could close this gap. A crucial ingredient in these developments is
+group, we could close this efficiency gap. A crucial ingredient to matrix-free algorithms,
+which evaluate integrals on the fly, is
 to construct a mapped from the reference to the physical cell via a
 contravariant Piola transformation
 \begin{equation*}
@@ -263,7 +264,7 @@ guess is computed by a least-squares projection from solutions at previous
 time steps~\citep{Lohner2004}. The overall steps of a mixed-precision
 Navier--Stokes solver based consistent splitting with Raviart--Thomas proposed
 in our work are thus:
-\begin{itemize}
+\begin{itemize}[nosep]
 \item Compute pressure right-hand side (FP64).
 \item Compute initial guess for the pressure Poisson using the projective
   procedure of \cite{Lohner2004} (FP32 for dot products, FP64 for vector).
