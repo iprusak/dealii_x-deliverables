@@ -432,7 +432,7 @@ eight times. BK and BP results are only compared after correcting for this
 \label{sec:rub_kernels}
 
 Figures~\ref{fig:rub_bk} and~\ref{fig:rub_bk_gh} show the throughput of all kernels as a function of problem size on LUMI and JUPITER, respectively.
-Figures~\ref{fig:rub_bkpeak} and~\ref{fig:rub_bkpeak_gh} present the corresponding peak throughputs as a function of the polynomial degree, illustrating the efficiency of different polynomial degrees in a more compact form that the two previous figures.
+Figures~\ref{fig:rub_bkpeak} and~\ref{fig:rub_bkpeak_gh} present the corresponding peak throughputs as a function of the polynomial degree, illustrating the efficiency of different polynomial degrees in a more compact form than the two previous figures.
 
 \begin{figure}[!htb]
 \centering
@@ -491,7 +491,7 @@ down as $p$ is increased. At $p=1$ and $2$, the batches give every thread block 
 BK1 and BK3 are primarily limited by memory bandwidth.
 Calculated from the data they must read and write, both move about 1.1~TB/s
 at $p=2$, which is 70\,\% of the 1.6~TB/s nominal memory bandwidth of one die~\citep{mi250}. At high
-degree this rate falls to 0.2~TB/s ($p=8$), so memory transfer is no longer the limit. There, a higher number of arithmetic per unknown needs to be performed. Furthermore, the local data arrays exceeds the 10~kB budget of shared memory, so a
+degree this rate falls to 0.2~TB/s ($p=8$), so memory transfer is no longer the limit. There, a higher number of arithmetic operations per unknown needs to be performed. Furthermore, the local data arrays exceed the 10~kB budget of shared memory, so a
 thread block holds only one element. BK3 at $p=8$ reaches 26\,\% of its best value,
 while the collocated BK5 keeps 57\,\%.
 The main reason for this drop is the small shared memory: an MI250X compute unit has 64~kB~\citep{lumi} and holds only one
