@@ -37,8 +37,10 @@ coefficients $C^c_{jl}$ need the material tangent for only nine directions per
 quadrature point, independent of the degree, and the products
 $\partial_j\varphi_i\,\partial_l\varphi_i$ are tensor products of the
 entrywise squares of the one-dimensional shape matrices, so that the sum over
-the quadrature points is a sum-factorized integration. The diagonal thus costs
-about as much as a few operator applications. The operators further provide
+the quadrature points is a sum-factorized integration. In the measurements
+reported below, the diagonal costs as much as 1.4 to 3.9 applications of the
+tangent, depending on the material and the storage level. The operators
+further provide
 integrals of the stress, the volume and $\det \ve{F}$ for the macroscopic
 stress of a representative volume, and the interpolation between polynomial
 degrees for the displacement.
@@ -78,6 +80,8 @@ The stored data can be kept in single precision while the
 operator works in double precision, which halves this memory and makes the
 tangent of the Ogden material up to 1.4 times faster on tetrahedra at $p=2$,
 because its application is limited by the memory traffic of the stored data.
+On hexahedra at $p=4$ on the GH200 GPUs, the gain is 9\% for the Ogden tangent
+at level 5 (8.05 instead of 7.40\,GDoF/s) and 13\% for the SVK tangent.
 For linear elasticity nothing is stored.
 
 \begin{table}[htbp]
@@ -118,7 +122,7 @@ $p$ & material, level & residual & linearize & tangent & residual & linearize & 
 \paragraph{Performance on hexahedra.}
 The residual of the linear and the SVK model reaches 4.7--4.8\,GDoF/s at
 $p=2$ and 6.4--6.5\,GDoF/s at $p=4$ in double precision on an A100 GPU, and
-8.4--11.1\,GDoF/s in single precision. The Ogden residual costs a factor of 2.2
+8.4--8.5 and 10.9--11.1\,GDoF/s in single precision. The Ogden residual costs a factor of 2.2
 more because of the eigensolver. On the GH200 GPUs of JUPITER, the residuals
 are 1.8--2.0 times faster per GPU: 8.6 and 11.9\,GDoF/s for linear elasticity at
 $p=2$ and $p=4$, and 5.1 and 7.4\,GDoF/s for the Ogden tangent at level 5. On the A100 GPU and the same mesh, the non-batched cell
@@ -139,8 +143,9 @@ $p \le 2$, and one thread per element and quadrature point within a team, which
 is faster for $p=3$ in double precision. Elements with affine geometry store
 one Jacobian per element. Table~\ref{tab:rub-elast-tet} lists the throughput at
 the largest size that fits on the GPU. At $p=2$, the residual on tetrahedra
-reaches 4.6\,GDoF/s for linear elasticity, 96\% of the throughput on
-hexahedra, and the Ogden tangent at level 5 reaches 1.4\,GDoF/s in double and
+reaches 4.6\,GDoF/s for linear elasticity, compared to 4.8\,GDoF/s on
+hexahedra in Table~\ref{tab:rub-elast-hex}, which was measured on the A100
+model with 40\,GB and a lower memory bandwidth, and the Ogden tangent at level 5 reaches 1.4\,GDoF/s in double and
 2.9\,GDoF/s in single precision.
 
 \begin{table}[htbp]
@@ -216,7 +221,11 @@ With these developments, residual, tangent, diagonal, surface terms and the
 lowest-order matrix of finite-strain elasticity are evaluated on the GPU, on
 hexahedral and tetrahedral meshes, in double, single and mixed precision. The
 operators are covered by tests against reference implementations based on the
-CPU classes of \texttt{deal.II}. The operators currently reside in the
+CPU classes of \texttt{deal.II}. They also run on the AMD MI250X GPUs of
+LUMI, where the macroscopic stresses of 15 static test cases agree with those
+computed on A100 GPUs to a relative difference of $3.3\cdot10^{-10}$; a
+performance analysis of the elasticity kernels on this architecture is
+outstanding. The operators currently reside in the
 \texttt{portable-multigrid} repository; the batched evaluation kernels and the
 periodic constraints they rely on are part of the development version of
 \texttt{deal.II}.
