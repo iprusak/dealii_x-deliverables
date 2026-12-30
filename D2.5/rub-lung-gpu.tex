@@ -147,17 +147,30 @@ currently depends on round-off, since runs on the GPU are not bitwise
 reproducible: of two identical runs, one failed there. We consider this an
 artefact of cutting the sample out of the tissue; it is not solved.
 \end{itemize}
-With these measures, three breathing cycles with the surfactant model and
-quadratic elements on the real geometry have been computed, in four runs
-connected by restart files and all in double precision. The third cycle
-(32 load steps) takes 1475\,s on 4 A100 GPUs. Apart from the two difficult
-phases above, which return in every cycle, a load step needs 3 to 39 Newton
-iterations. The macroscopic stress at the peak and at the end of a cycle drops
-by 1.5\% from the first to the second cycle and by 0.5\% from the second to
-the third: the response approaches a periodic state, with the change shrinking
-by about a factor of three per cycle, but has not reached it yet. The peak
-stress of the first cycle, recomputed on 8 graphics compute dies of the AMD
-MI250X GPUs of LUMI, agrees with the one on the A100 GPUs to $2\cdot10^{-6}$.
+With these measures, five breathing cycles with the surfactant model and
+quadratic elements on the real geometry have been computed, in five runs
+connected by restart files and all in double precision
+(Figure~\ref{fig:rub-lung-cycles}). A cycle of 32 load steps takes 22 to 25
+minutes on 4 A100 GPUs. Apart from the two difficult phases above, which
+return in every cycle, a load step of the third cycle needs 3 to 39 Newton
+iterations. The macroscopic stress at the peak of inhalation is 650.4, 640.4,
+637.2, 635.8 and 635.2\,Pa in the five cycles; it drops by 1.5\%, 0.5\%,
+0.2\% and 0.1\% from one cycle to the next, and the stress at the end of the
+cycle behaves in the same way. The response is thus periodic to about 0.1\%
+after five cycles. The first cycle, recomputed on 8 graphics compute dies of
+the AMD MI250X GPUs of LUMI, agrees with the one on the A100 GPUs to
+$2\cdot10^{-6}$ at the peak and to $2\cdot10^{-5}$ at the end of the cycle.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{rub-lung-cycles.pdf}
+\caption{Real tissue geometry with quadratic tetrahedra (12.8 million
+unknowns), Ogden material and dynamic surfactant model on 4 NVIDIA A100 GPUs:
+macroscopic stress $P_{11}$ over time for the inflation and five breathing
+cycles (left), and over the stretch for the five cycles, from light to dark
+(right).}
+\label{fig:rub-lung-cycles}
+\end{figure}
 
 \paragraph{Performance.}
 For the hexahedral TKD meshes without surface tension, we measured the
@@ -201,7 +214,7 @@ unknowns & 2 GPUs & 4 GPUs & 8 GPUs & 16 GPUs & 32 GPUs \\
 \paragraph{Status.}
 The GPU solver reproduces ExaDG for all case classes of the TKD campaign and
 for the real geometry with linear elements. With quadratic elements on the
-real geometry, the inflation and three breathing cycles with the surfactant model
+real geometry, the inflation and five breathing cycles with the surfactant model
 have been computed, not yet robustly in a single run; the remaining
 difficulties are properties of the model and of the cut-out geometry that linear elements do not resolve. The solver
 resides in the \texttt{portable-multigrid} repository; the diagnostics and the
