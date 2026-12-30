@@ -213,6 +213,31 @@ Future work concerns communication-avoiding and asynchronous
 coarse-level strategies, device-initiated communication, and the application of the solver
 in incompressible flow solvers.
 
+\subsection{Collaboration with the POP Centre of Excellence}
+\label{sec:rub-pop}
+
+Following the recommendation of the intermediate review, dealii-X established a
+collaboration with the POP3 (Performance Optimisation and Productivity) Centre of
+Excellence on the scalability of the multigrid solver on JUPITER, as reported in
+deliverables D1.3 and D5.3. The interaction has been close throughout the reporting
+period. Members of POP3 took part in the dealii-X workshop in Garching in October 2026,
+where we discussed the solver and its measurements in a face-to-face meeting.
+
+The performance assessment report of POP3 is not yet available. Two circumstances
+have delayed it: the complexity of \texttt{deal.II} and of its software dependencies,
+which makes the installation on a new system laborious, and the limited availability
+of JUPITER, which was down for large parts of the recent months. In the meantime, we
+resolved many of the scalability issues ourselves. The measures of
+Section~\ref{sec:rub-dg-mg}, namely the ghost exchange with a single packing kernel
+and a single device synchronization, the overlap of communication and computation,
+and the coarse levels on the CPU cores, address the communication latency on the
+coarse levels of the multigrid hierarchy that motivated the assessment.
+
+The collaboration is ongoing and continues beyond this report. An independent
+assessment of the communication behavior remains important for the sustainability of
+the project results and for their impact on the \texttt{deal.II} library and on the
+applications that build on it.
+
 \subsection{Raviart--Thomas discretization of the Navier--Stokes equations and mixed precision}
 \label{sec:rub-rt-ns}
 
