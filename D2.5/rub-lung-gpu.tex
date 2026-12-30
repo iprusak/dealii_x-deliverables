@@ -24,7 +24,7 @@ unstructured meshes of low polynomial degree, on tetrahedra for the real
 tissue. Besides the run times, the main
 return of the port so far is that simulations of the real geometry with
 quadratic elements changed from a single large computation into a routine
-one: a complete breathing cycle with 12.8 million unknowns takes 18 to 25
+one: a complete breathing cycle with 12.8 million unknowns takes 14 to 32
 minutes on four A100 GPUs. We could therefore repeat such runs many times with
 diagnostics, and these runs told us more about the model and the geometry than
 about the solver. This section is organized accordingly.
@@ -100,8 +100,13 @@ real         & surfactant, 104 steps      & 1    & 1  & $\le 2\cdot10^{-8}$ in s
 
 \paragraph{What the real geometry showed at degree 2.}
 ExaDG reference solutions on the real geometry exist for linear elements
-only. With quadratic elements the problem has 12.8 million unknowns, and one
-load step takes about 20 seconds on four A100 GPUs, so that we could run the inflation
+only. With quadratic elements the problem has 12.8 million unknowns. On four A100
+GPUs a typical load step takes about 8 seconds, with 2 to 3 Newton
+iterations, and a breathing cycle of 32 load steps takes 14 to 32 minutes.
+The cycle time is not set by the typical step: in every cycle the three most
+expensive steps, the worst of them with more than 100 Newton iterations, take
+50 to 70\% of the time. They belong to the two difficult phases described
+below. With these run times we could run the inflation
 and the breathing protocol repeatedly with different diagnostics. The findings
 are the following.
 \begin{itemize}
@@ -150,8 +155,7 @@ artifact of cutting the sample out of the tissue; it is not solved.
 With these measures, eight breathing cycles with the surfactant model and
 quadratic elements on the real geometry have been computed, in six runs
 connected by restart files and all in double precision
-(Figure~\ref{fig:rub-lung-cycles}). A cycle of 32 load steps takes 18 to 25
-minutes on 4 A100 GPUs. Apart from the two difficult phases above, which
+(Figure~\ref{fig:rub-lung-cycles}). Apart from the two difficult phases above, which
 return in every cycle, a load step of the third cycle needs 3 to 39 Newton
 iterations. The macroscopic stress at the peak of inhalation decreases from
 650.4\,Pa in the first cycle to 634.5\,Pa in the eighth. It drops by 1.5\%
@@ -164,6 +168,20 @@ cycle, recomputed on 8 graphics compute dies of the AMD MI250X GPUs of LUMI,
 agrees with the one on the A100 GPUs to $2\cdot10^{-6}$ at the peak and to
 $2\cdot10^{-5}$ at the end of the cycle.
 
+The linear solver is not what limits these runs. During the breathing cycles
+GMRES needs about 20 iterations per Newton iteration (11 to 27 for 80\% of
+the load steps), without a trend over the eight cycles, and one GMRES
+iteration costs 73 to 75\,ms in all runs. In the expensive load steps the
+count per Newton iteration stays in this range, for example 14 in a step with
+121 Newton iterations; the cost of a cycle is thus set by the number of
+Newton iterations. Two exceptions occurred. The inflation is harder for the
+linear solver, with 56 iterations per Newton iteration on average and one
+solve that reached the limit of 2000 iterations, after which the load step
+was halved. In a run without the safeguards above, one load step of the
+inhalation needed 43 iterations per Newton iteration. These numbers are for
+one mesh and one degree; we have not yet studied how they change with the
+mesh size on the tissue geometry.
+
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{rub-lung-cycles.pdf}
@@ -173,6 +191,24 @@ macroscopic stress $P_{11}$ over time for the inflation and eight breathing
 cycles (left), over the stretch for the eight cycles, from light to dark
 (center), and at the peak of inhalation of each cycle (right).}
 \label{fig:rub-lung-cycles}
+\end{figure}
+
+Figure~\ref{fig:rub-lung-displacement} shows the deformed tissue sample in
+three states of this run, in the layout of the hexahedral results of
+Figure~\ref{fig:PictureTUM3}. The end of the inflation and the end of
+exhalation of the eighth cycle have the same macroscopic stretch and differ
+only in the state of the surfactant film; the displacements are almost the
+same.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{rub-lung-displacement.png}
+\caption{Real tissue geometry with quadratic tetrahedra on GPUs: deformed
+configuration, colored by the displacement magnitude, at the end of the
+inflation (a), at the peak of inhalation of the eighth cycle (b) and at the
+end of exhalation of the eighth cycle (c). One corner of the box is fixed, so
+that the magnitude grows with the distance from this corner.}
+\label{fig:rub-lung-displacement}
 \end{figure}
 
 Figure~\ref{fig:rub-lung-surface} shows the solution on the alveolar surface
