@@ -5,7 +5,7 @@
 \renewcommand{\arraystretch}{1.2}
 \setlength{\belowcaptionskip}{5pt}
 From August to December 2026 we addressed a practical question for WP2.
-How can we retain the haemodynamic load on an organ without resolving
+How can we retain the hemodynamic load on an organ without resolving
 three-dimensional flow in every vessel? We coupled a vascular graph to
 a solid on an independent mesh and tested block and low-rank
 preconditioners for the resulting systems.
@@ -20,7 +20,7 @@ with ghost cells, avoiding serial mesh import and repartitioning.
 The regression suite covers partitioned input and step-40 variants
 on simplex and quadrilateral meshes. The first project review confirmed
 milestone 5. In November 2026, we corrected cell offsets in deal.II
-when serialising fully distributed triangulations for restart.
+when serializing fully distributed triangulations for restart.
 
 \paragraph{WP1.2.2. Non-matching meshes and milestone 7.}
 The common infrastructure with RUB uses remote point evaluation and
@@ -46,11 +46,11 @@ for the coupling operator and its transpose.
 
 The organ models require flow rates, pressures and cross-sectional
 areas at specific anatomical locations. To provide these quantities,
-we agreed with the application partners to prioritise geometric
+we agreed with the application partners to prioritize geometric
 reduction. In \href{https://github.com/luca-heltai/metric-flow-x}{MetricFlowX},
 a deal.II-based library for flow on metric graphs, each edge represents
 a vessel. Geometry and conservation laws determine the reduced variables
-before discretisation. UNIPI did not implement the planned snapshot-based
+before discretization. UNIPI did not implement the planned snapshot-based
 reduction using principal component analysis or proper orthogonal
 decomposition.
 
@@ -58,7 +58,7 @@ D1.9 described the implicit hybridizable discontinuous Galerkin method
 and the 37-artery benchmark. \citet{DeviHeltaiMuller2026}
 describe how Riemann problems couple the vessels at junctions. In October 2026,
 MetricFlowX gained support for tabulated inflow and terminal traces.
-In November we added a mass conservation check using the derivative
+In November 2026, we added a mass conservation check using the derivative
 supplied by IDA. In deal.II, we fixed the vector minimum on empty MPI
 ranks in October and extended IDA controls and constraint handling in
 November. These operations matter for mixed-dimensional
@@ -92,7 +92,7 @@ elimination is
 \]
 In November 2026, we added flexible GMRES with inner
 multigrid-preconditioned solves to the ImmersX elastodynamics solver.
-For a fixed linearisation, the coupled solver can store the columns
+For a fixed linearization, the coupled solver can store the columns
 of the approximate Schur operator once per Jacobian and check the
 inner residual against the original action.
 A size limit bounds the replicated storage. For example, the large
@@ -118,7 +118,7 @@ Large & Iterative & 10,207,700 & 112 & 3,094.7 \\
 \end{table}
 
 The large case in Table~\ref{tab:unipi-startup} required two IDA steps
-and 14 Newton iterations for consistent initialisation and startup.
+and 14 Newton iterations for consistent initialization and startup.
 Its 16 linear solves took 1,689 outer iterations. The longer
 Z-Anatomy trajectories reported in D2.5 use different meshes.
 
@@ -141,7 +141,7 @@ count unknown.}
 \label{tab:unipi-blr}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
 \hline
-Fibre grid & Preconditioner & Iterations & Time (s) & GiB \\
+Fiber grid & Preconditioner & Iterations & Time (s) & GiB \\
 \hline
 Original & Composed & 81 & 206 & 18.46 \\
 Original & MUMPS-BLR & 3 & 731 & 222.15 \\
@@ -153,7 +153,7 @@ Imported & MUMPS-BLR & 59 & 802 & 237.40 \\
 
 On the original grid the composed method finished sooner and used less
 memory. The two solutions agreed to \(2.78\times 10^{-6}\) in relative
-Euclidean norm. When only the fibre grid changed, BLR reached the target
+Euclidean norm. When only the fiber grid changed, BLR reached the target
 within the hour and the composed method reached the time limit.
 The preferred solver therefore depends on both available memory and
 the embedded geometry.

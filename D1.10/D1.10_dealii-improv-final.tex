@@ -10,7 +10,6 @@
 \defcitealias{d13}{D1.3}
 \defcitealias{d17}{D1.7}
 \usepackage{xspace}
-\usepackage{lipsum}
 \usepackage{float}
 
 \usepackage{multirow}
@@ -101,145 +100,30 @@ Approval Date: [Date]
 
 \section{{Introduction}}
 
-
-
 \subsection{{Purpose of the Document}}
 
 \subsection{{Structure of the Document}}
 \begin{itemize}
-    \item Section \ref{sec:section2}: WP1.1: Extending and improving the exascale capabilities of deal.II (RUB)
-    \item Section \ref{sec:section3}: WP1.2: Improvement of pre-exascale modules of the deal.II library (UNIPI)
-    \item Section \ref{sec:section4}: WP1.3: Experimental polygonal discretization module for deal.II (SISSA)
-    \item Section \ref{sec:section5}: WP1.4: Integration of PSCToolkit within deal.II (UNITOV)
-    \item Section \ref{sec:section6}: WP1.5: Integration of MUMPS within deal.II (INPT)
+    \item Section~\ref{sec:section2}: WP1.1: Extending and improving the exascale capabilities of deal.II (RUB)
+    \item Section~\ref{sec:section3}: WP1.2: Improvement of pre-exascale modules of the deal.II library (UNIPI)
+    \item Section~\ref{sec:section4}: WP1.3: Experimental polygonal discretization module for deal.II (SISSA)
+    \item Section~\ref{sec:section5}: WP1.4: Integration of PSCToolkit within deal.II (UNITOV)
+    \item Section~\ref{sec:section6}: WP1.5: Integration of MUMPS within deal.II (INPT)
 \end{itemize}
 
-
-
-
-
-
-
-
-
-
 \newpage
-
 
 \section{{WP1.1: Extending and improving the exascale capabilities of deal.II (RUB)}}
 \label{sec:section2}
 
-
 \input{rub-wp11}
 
-
-
-
-
-
-
-
-
 \newpage
-
 
 \section{{WP1.2: Improvement of pre-exascale modules of the deal.II library (UNIPI)}}
 \label{sec:section3}
 
 \input{unipi-wp12}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 \newpage
 
@@ -292,7 +176,6 @@ To the best of our knowledge, this is the first such $p$-independent discrete in
 
 \subsubsection{Space--time DG on moving domains}
 \label{sec:sissa-spacetime}
-
 
 \noindent\textbf{Optimal convergence in the $s$-norm.}
 We proved a strip lemma that recovers the optimal temporal order $q+1/2$ for our unfitted space--time discontinuous Galerkin (DG) method on moving domains.
@@ -421,7 +304,6 @@ Demonstrated in the project code. D1.8, Section~3, documents the MPI-parallel mu
 \end{tabularx}
 \end{center}
 
-
 \newpage
 
 \section{{WP1.4: Integration of PSCToolkit within deal.II (UNITOV)}}
@@ -443,8 +325,6 @@ duplicated entries until assembly time.
 All new functionalities, including those described below, are now
 available in the development version of PSCToolkit and will be
 published in a forthcoming release.
-
-
 
 \subsection{{Adding support for block matrices in PSCToolkit}}
 
@@ -537,7 +417,7 @@ factorizing PSBLAS sparse matrices with MUMPS. The proposed wrappers
 allow users to perform this factorization from deal.II applications
 without calling MUMPS routines directly.
 
-\subsubsection{Validation of interface for block matrices}
+\subsubsection{Validation of the interface for block matrices}
 
 The implementation of PSBLAS block matrices and vectors in the deal.II
 interface was validated by solving the Stokes problem in a lid-driven cavity. The equations were discretized using Taylor--Hood
@@ -597,7 +477,6 @@ full-rank diagonal blocks occupy $O(b^2)$ storage per block,
 and low-rank off-diagonal blocks occupy $O(br)$ storage, a
 significant reduction when $r \ll b$.
 
-
 The multifrontal method with BLR compression computes an approximate
 factorization $A_L \approx LU$ by exploiting the low-rank structure
 during the factorization process. MUMPS implements
@@ -648,8 +527,6 @@ performance and efficiency purposes, so a proper interfacing was
 necessary to avoid an excessive amount of work in the data handling
 part.
 
-
-
 \begin{figure}[htbp]
     \centering
     \begin{subfigure}[t]{\textwidth}
@@ -668,7 +545,6 @@ part.
         with initial mode $\sin(\pi kx)\sin(\pi ky)$, $k=40$, and relaxation parameter $\omega=1$.}
     \label{fig:blr-eps-comparison}
 \end{figure}
-
 
 Figure~\ref{fig:blr-eps-comparison} compares the spatial error snapshots for the two
 compression tolerances. In this test, both settings damp high-frequency content rapidly,
@@ -761,10 +637,8 @@ In this section, we provide further performance studies using approximate comput
 In the second part, we discuss an indirect usage via the utilization of BLR as a smoother for an AMG preconditioner for elliptic problems. This work is done in collaboration with researchers at the University of Pisa and University of Rome Tor Vergata. These tests have been performed on the MareNostrum (MN5) cluster at the Barcelona Supercomputing Center (BSC).
 Finally, we present some discussions around GPU acceleration with MUMPS. We briefly describe the GPU offloading algorithm used in MUMPS and present some initial results with the matrices arising from the brain and heart applications. 
 
-
 \subsection{Theoretical Background}
 We refer the reader to the Deliverable report D1.9 for a detailed background on the approximate computing techniques used with the latest MUMPS version. Specifically, we focus on the block low rank (BLR) approximation for compressing data-sparse matrices~\citep{amestoy2015improving}. This helps us reduce the size of the factors, peak memory consumption, volume of data being transferred, and consequently, the factorization and solve time. Secondly, we utilize mixed precision computing, where we perform the factorization step at single precision and the update steps at double precision to reduce the memory footprint and enhance the efficiency of the solver. Finally, iterative refinement allows us to recover the accuracy lost due to the above approximate computing approaches, without adding significant costs~\citep{c.h:18, a.b.h.l.:22}.
-
 
 \subsection{MUMPS as a Direct Solver}
 In this sub-section, we discuss the usage of MUMPS as a direct solver for \texttt{deal.II}-based organ simulation problems. We analyze the various approximate computing techniques available in MUMPS to reduce the memory footprint and computational costs of these large-scale simulations (for sub work package WP1.5.3).
@@ -800,7 +674,7 @@ We follow up on the discussions presented in Deliverable D1.9 on the brain inden
 \label{table:24M_SinD-IR}
 \end{table}
 
-Table \ref{table:24M_SinD-IR} provides the comparison between performing double precision and single precision factorization for different quantities of interest. These results are obtained on 10 compute nodes with $24\text{MPI}\times8\text{th}$ per node. In the last two columns, we can observe that iterative refinement helps us recover the loss in accuracy due to approximate computing. Performing the numerical factorization in single precision, directly reduces the memory consumption by $50\%$. Combining single precision factorization with block low rank approximation, results in $85\%$ reduction in the size of factors and $75\%$ reduction in factorization time. Such large gains in memory efficiency point to the fact that we can probably get away with using fewer computational resources compared to the double precision full rank case. To further reduce the memory consumption and communication volume, we can activate compression of the contribution blocks of the frontal matrices; these correspond to temporary data that are produced in the course of the factorization. The large time taken up by the iterative refinement procedure is due to the fact that we are using a centralized matrix currently, which slows down the step of computing $(b-Ax)$, involving a sparse matrix-vector product. This can be improved by providing a distributed matrix as input, as shown in the next table. 
+Table~\ref{table:24M_SinD-IR} provides the comparison between performing double precision and single precision factorization for different quantities of interest. These results are obtained on 10 compute nodes with $24\text{MPI}\times8\text{th}$ per node. In the last two columns, we can observe that iterative refinement helps us recover the loss in accuracy due to approximate computing. Performing the numerical factorization in single precision directly reduces the memory consumption by $50\%$. Combining single precision factorization with block low rank approximation results in an $85\%$ reduction in the size of factors and a $75\%$ reduction in factorization time. Such large gains in memory efficiency point to the fact that we can probably get away with using fewer computational resources compared to the double precision full rank case. To further reduce the memory consumption and communication volume, we can activate compression of the contribution blocks of the frontal matrices; these correspond to temporary data that are produced in the course of the factorization. The large time taken up by the iterative refinement procedure is due to the fact that we are using a centralized matrix currently, which slows down the step of computing $(b-Ax)$, involving a sparse matrix-vector product. This can be improved by providing a distributed matrix as input, as shown in the next table. 
 
 \begin{table}[htbp]
 \centering  
@@ -848,11 +722,11 @@ We present results for the strong scaling tests on this matrix. The factorizatio
         \label{scaling_tfac}
     \end{subfigure}
     \centering
-    \caption{Variation of (a) peak memory usage across all processors and (b) time spent in factorization for different number of processors across four different scenarios for the heart problem. In the legends, the first term refers to the precision and the second term denotes if the case is full rank or BLR. All cases are run with 8 OpenMP threads for each MPI rank and BLR cases are run with $\varepsilon=10^{-7}$.}
+    \caption{Variation of (a) peak memory usage across all processors and (b) time spent in factorization for different numbers of processors across four different scenarios for the heart problem. In the legends, the first term refers to the precision and the second term denotes if the case is full rank or BLR. All cases are run with 8 OpenMP threads for each MPI rank and BLR cases are run with $\varepsilon=10^{-7}$.}
     \label{fig:heart_scaling_bar}
 \end{figure}
 
-Figure \ref{fig:heart_scaling_bar} illustrates the variation of peak memory usage and factorization time for different number of processors for four different cases. The reduction in memory consumption and factorization time from both BLR compression and single precision factorization is clearly illustrated in these plots. We can observe a gradual increase in memory consumption with increase in number of processors. This is due to the allocation of more temporary memory for higher number of workers. On the other hand, the factorization time scales nicely with the number of processors. In both figures, we can observe that the gain from BLR compression in terms of memory and performance is much better for lower MPI ranks. This can be attributed to the fact that the arithmetic intensity becomes worse with increasing number of processors, thus reducing the efficacy of BLR. The size of the computed factors does not depend on the number of processors, and hence has not been plotted here.
+Figure~\ref{fig:heart_scaling_bar} illustrates the variation of peak memory usage and factorization time for different numbers of processors for four different cases. The reduction in memory consumption and factorization time from both BLR compression and single precision factorization is clearly illustrated in these plots. We can observe a gradual increase in memory consumption with increase in number of processors. This is due to the allocation of more temporary memory for higher number of workers. On the other hand, the factorization time scales nicely with the number of processors. In both figures, we can observe that the gain from BLR compression in terms of memory and performance is much better for fewer MPI ranks. This can be attributed to the fact that the arithmetic intensity becomes worse with increasing number of processors, thus reducing the efficacy of BLR. The size of the computed factors does not depend on the number of processors, and hence has not been plotted here.
 
 \begin{figure}
     \centering
@@ -861,16 +735,14 @@ Figure \ref{fig:heart_scaling_bar} illustrates the variation of peak memory usag
     \label{fig:heart_scaling_speedup}
 \end{figure}
 
-The results for strong scaling speedup obtained for the different cases are plotted in Fig. \ref{fig:heart_scaling_speedup}. The speedup has been computed with respect to the baseline case of $1\text{MPI} \times 8\text{th}$ on 1 compute node. The plot indicates that the gain in performance does not depend on the precision of factorization, but rather depends on whether the factors are represented in full rank or block low rank format. FR presents much better strong scalability than BLR. This poorer scalability can be again attributed to the higher relative weight of communications in BLR compared to FR.
-
+The results for strong scaling speedup obtained for the different cases are plotted in Figure~\ref{fig:heart_scaling_speedup}. The speedup has been computed with respect to the baseline case of $1\text{MPI} \times 8\text{th}$ on 1 compute node. The plot indicates that the gain in performance does not depend on the precision of factorization, but rather depends on whether the factors are represented in full rank or block low rank format. FR presents much better strong scalability than BLR. This poorer scalability can be again attributed to the higher relative weight of communications in BLR compared to FR.
 
 \subsection{BLR as a Smoother for AMG Preconditioning}
 \label{sec:inpt-blr-smoother}
 In this sub-section, we explore an indirect usage of the block low rank approximation of MUMPS as a smoother for AMG preconditioning strategies (for sub work package WP1.5.2). This study is carried out on the AMG implementation available in the PSCToolkit library~\citep{d2021amg}, with our collaborators at the University of Pisa and University of Rome Tor Vergata. The idea is to use the BLR feature of MUMPS as a global, distributed smoother to generate the approximate factors of a symmetric positive definite matrix for the AMG preconditioner. Tests have been performed on the 2D elasticity problem in \texttt{deal.II} for different material choices and compared with other smoother options available in PSCToolkit.
 
-
 \subsubsection{2D elasticity problem}
-A parallelized version of step-8 of the \texttt{deal.II} tutorial on linear elasticity has been adapted as a benchmark test for this study. We solve for the displacement field of a 2D plate subject to body forces. The mesh is generated by discretizing the domain with Q1 elements. The two representative materials and their corresponding physical properties have been summarized in Table \ref{table:coefficients}. Nearly incompressible materials ($\nu \to 0.5$) usually result in numerically challenging problems. The \texttt{deal.II}-based tester utilizes PSCToolkit as a backend, which eventually interfaces with MUMPS to supply the global, distributed SPD matrix for factorization. Other smoother choices considered for comparison include Block Jacobi (BJAC), Additive Schwarz (AS), and L1-Jacobi. ILU with zero fill is used as a subsolver for BJAC and AS smoothers. MUMPS is used as the coarsest level solver for all cases.
+A parallelized version of step-8 of the \texttt{deal.II} tutorial on linear elasticity has been adapted as a benchmark test for this study. We solve for the displacement field of a 2D plate subject to body forces. The mesh is generated by discretizing the domain with Q1 elements. The two representative materials and their corresponding physical properties have been summarized in Table~\ref{table:coefficients}. Nearly incompressible materials ($\nu \to 0.5$) usually result in numerically challenging problems. The \texttt{deal.II}-based tester utilizes PSCToolkit as a backend, which eventually interfaces with MUMPS to supply the global, distributed SPD matrix for factorization. Other smoother choices considered for comparison include Block Jacobi (BJAC), Additive Schwarz (AS), and L1-Jacobi. ILU with zero fill is used as a subsolver for BJAC and AS smoothers. MUMPS is used as the coarsest level solver for all cases.
 
 \begin{table}[htbp]
     \centering
@@ -910,76 +782,67 @@ We perform strong scaling tests with a matrix of size 526,338 degrees of freedom
         \centering
         \includegraphics[width=1\textwidth]{smoother_2D_steel_soc_node.pdf}
         \caption{}
-        \label{}
     \end{subfigure}
     \hfill
     \begin{subfigure}[h]{0.48\textwidth}
         \centering
         \includegraphics[width=1\textwidth]{cg_2D_steel_soc_node.pdf}
         \caption{}
-        \label{}
     \end{subfigure}
     \vfill
     \begin{subfigure}[h]{0.48\textwidth}
         \centering
         \includegraphics[width=1\textwidth]{iter_2D_steel_soc_node.pdf}
         \caption{}
-        \label{}
     \end{subfigure}
     \hfill
     \begin{subfigure}[h]{0.48\textwidth}
         \centering
         \includegraphics[width=1\textwidth]{elapsed_2D_steel_soc_node.pdf}
         \caption{}
-        \label{}
     \end{subfigure}
     \centering
-    \caption{Comparison of (A) time to build the smoother, (B) time taken by the CG solve, (C) number of CG iterations, and (D) total elapsed time for steel.}
+    \caption{Comparison of (a) time to build the smoother, (b) time taken by the CG solve, (c) number of CG iterations, and (d) total elapsed time for steel.}
     \label{fig:2D_steel_soc_node}
 \end{figure}
 
-We can observe in Fig.~\ref{fig:2D_steel_soc_node} that the time taken to build the BLR smoother is much higher compared to the other smoothers. This is due to the large amount of time spent in the analysis phase of the direct solver. But, this eventually pays off, as the time for solution is lower with the BLR smoother due to very few CG iterations. Hence, the total elapsed time comes out to be similar with the other smoothers.
+We can observe in Figure~\ref{fig:2D_steel_soc_node} that the time taken to build the BLR smoother is much higher compared to the other smoothers. This is due to the large amount of time spent in the analysis phase of the direct solver. But this eventually pays off, as the time for solution is lower with the BLR smoother due to very few CG iterations. Hence, the total elapsed time comes out to be similar to that of the other smoothers.
 
 \begin{figure}[htbp]
     \begin{subfigure}[h]{0.48\textwidth}
         \centering
         \includegraphics[width=1\textwidth]{smoother_2D_elastomer_soc_node.pdf}
         \caption{}
-        \label{}
     \end{subfigure}
     \hfill
     \begin{subfigure}[h]{0.48\textwidth}
         \centering
         \includegraphics[width=1\textwidth]{cg_2D_elastomer_soc_node.pdf}
         \caption{}
-        \label{}
     \end{subfigure}
     \vfill
     \begin{subfigure}[h]{0.48\textwidth}
         \centering
         \includegraphics[width=1\textwidth]{iter_2D_elastomer_soc_node.pdf}
         \caption{}
-        \label{}
     \end{subfigure}
     \hfill
     \begin{subfigure}[h]{0.48\textwidth}
         \centering
         \includegraphics[width=1\textwidth]{elapsed_2D_elastomer_soc_node.pdf}
         \caption{}
-        \label{}
     \end{subfigure}
     \centering
-    \caption{Comparison of (A) time to build the smoother, (B) time taken by the CG solve, (C) number of CG iterations, and (D) total elapsed time for elastomer.}
+    \caption{Comparison of (a) time to build the smoother, (b) time taken by the CG solve, (c) number of CG iterations, and (d) total elapsed time for elastomer.}
     \label{fig:2D_elastomer_soc_node}
 \end{figure}
 
-For the case of elastomer, BJAC and AS smoothers did not converge, so we have only plotted the results with BLR and Jacobi smoothers. Since elastomer is a nearly incompressible material ($\nu=0.49$), it requires a more robust smoother. Hence, the benefit of using the BLR smoother is clearly illustrated in this case. As observed in Fig. \ref{fig:2D_elastomer_soc_node}, although it takes a larger time to build the BLR smoother compared to L1-Jacobi, it results in very few CG iterations during the solve phase, and hence much less time for the CG iterations. The total elapsed time for the full simulation is also much lesser than that of L1-Jacobi.
+For the case of elastomer, BJAC and AS smoothers did not converge, so we have only plotted the results with BLR and Jacobi smoothers. Since elastomer is a nearly incompressible material ($\nu=0.49$), it requires a more robust smoother. Hence, the benefit of using the BLR smoother is clearly illustrated in this case. As observed in Figure~\ref{fig:2D_elastomer_soc_node}, although it takes a longer time to build the BLR smoother compared to L1-Jacobi, it results in very few CG iterations during the solve phase, and hence much less time for the CG iterations. The total elapsed time for the full simulation is also much lower than that of L1-Jacobi.
 
 We plan to extend this study for more complex cases such as anisotropic diffusion and 3D elasticity problems in the future.
 
-
 \subsection{GPU Acceleration}
-In this sub-section, we elaborate on GPU acceleration with MUMPS, in accordance with sub work package WP1.5.4. For GPU usage in MUMPS, external libraries such as XKBlas \cite{gautier2020xkblas} take care of tiling, memory management on GPU and data transfers between CPU and GPU. The GPU offload algorithm for MUMPS can be summarized as shown in Algorithm \ref{algorithm_2}. $\text{AI}_{\text{threshold}}$ depends on the external GPU library, GPU type, and the number of CPU cores.
+In this sub-section, we elaborate on GPU acceleration with MUMPS, in accordance with sub work package WP1.5.4. For GPU usage in MUMPS, external libraries such as XKBlas~\citep{gautier2020xkblas} take care of tiling, memory management on GPU and data transfers between CPU and GPU. The GPU offload algorithm for MUMPS can be summarized as shown in Algorithm~\ref{algorithm_2}. $\text{AI}_{\text{threshold}}$ depends on the external GPU library, GPU type, and the number of CPU cores.
 
 \begin{algorithm}
 	\caption{GPU offloading}
@@ -1026,10 +889,7 @@ We present results with GPU acceleration for the medium resolution brain matrix 
 \label{table:gpu}
 \end{table}
 
-Table \ref{table:gpu} illustrates the results obtained on multi-GPU configurations for double and single precision factorization cases. These are run on 1 node with $4\text{MPI} \times 72 \text{th}$ per node. We achieve very good GPU utilization with $97-98\%$ of the operations being performed on the GPU and a speedup of between $1.6-1.8$ for the various cases.
-
-
-
+Table~\ref{table:gpu} illustrates the results obtained on multi-GPU configurations for double and single precision factorization cases. These are run on 1 node with $4\text{MPI} \times 72 \text{th}$ per node. We achieve very good GPU utilization with $97$--$98\%$ of the operations being performed on the GPU and a speedup between $1.6$ and $1.8$ for the various cases.
 
 \newpage 
 

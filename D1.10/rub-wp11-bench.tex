@@ -2,7 +2,7 @@
 \subsection{Bake-off kernels and problems and the use of tensor cores}
 \label{sec:rub_benchmarking}
 
-A core activity of the RUB group were optimizations to the node-level
+A core activity of the RUB group was the optimization of the node-level
 performance of high-order finite element algorithms on GPUs. We
 developed three codes that measure the building blocks of the
 matrix-free infrastructure of deal.II.
@@ -776,7 +776,7 @@ one MI250X die on LUMI and one GH200 GPU on JUPITER.}
 \textbf{Asymmetric bandwidth.} The two directions move the same amount of
 data. For large halos on a single node, \texttt{update} is the faster direction on both machines, most likely because
 \texttt{compress} also has to add the received values to the owned ones. On four LUMI nodes (32 ranks) with the
-active set, however the order is reversed, which the add operation cannot explain. At $p=4$,
+active set, however, the order is reversed, which the add operation cannot explain. At $p=4$,
 \texttt{compress} keeps the 14~GB/s per rank of the single-node run, while
 \texttt{update} stays at 6 to 8~GB/s. At $p=8$, \texttt{update} peaks at 6.2~GB/s per rank
 and drops to 3.2~GB/s at the largest size, while \texttt{compress} peaks at 14.8~GB/s. The
