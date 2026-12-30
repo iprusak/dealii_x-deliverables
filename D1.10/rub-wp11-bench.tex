@@ -2,42 +2,39 @@
 \subsection{Bake-off kernels and problems and the use of tensor cores}
 \label{sec:rub_benchmarking}
 
-\subsubsection{{Summary}}
-
-This section presents three GPU codes for high-order finite element simulations and
-their measured performance. These codes measure the building blocks of the
+A core activity of the RUB group were optimizations to the node-level
+performance of high-order finite element algorithms on GPUs. We
+developed three codes that measure the building blocks of the
 matrix-free infrastructure of deal.II.
 All three are written in C++ with Kokkos~\citep{kokkos}, so the same source runs on AMD and NVIDIA GPUs. This section
-compares LUMI (AMD MI250X) with JUPITER (NVIDIA GH200).
+compares the achieved performance on the LUMI (AMD MI250X) and JUPITER (NVIDIA GH200) systems of EuroHPC.
 \texttt{CEED\_BK} measures the element computation on one GPU, \texttt{CEED\_BPs}
 measures complete solvers on many GPUs and \texttt{p-halox} measures the data exchange
-between GPUs. They are the main benchmarks in the public repository
+between GPUs. These three benchmarks form the main content of the public repository
 \url{https://github.com/dealii-X/benchmarks/}. Throughput is given in GDoF/s, billions of unknowns (degrees of
-freedom, DoFs) per second. For conjugate gradient (CG) solvers the unit is GDoF$\cdot$iter/s, the unknowns times the CG iterations per second. The kernels BK1 to BK6 and the solver problems BP1 to BP6 are introduced in Section~\ref{sec:rub_background}. The main results are:
+freedom, DoFs) processed per second, which is derived from measurements of the run time at a certain problem size. For conjugate gradient (CG) solvers the unit is GDoF$\cdot$iter/s, the unknowns times the CG iterations per second. The kernels BK1 to BK6 and the solver problems BP1 to BP6 are introduced in Section~\ref{sec:rub_background}, see also \cite{fischer2020}. The main results are:
 
 \begin{itemize}[nosep]
   \item \textbf{Kernel design.} Each thread block computes a batch of elements, so one design covers $p=1$ to $8$ on both machines.
         On one MI250X die, BK1 (mass) reaches 35.9 and BK3 (Laplace) 8.6~GDoF/s, counted in element DoFs
-        (Section~\ref{sec:rub_metrics}). On one GH200, they reach 95.3 and 23.2~GDoF/s.
+        according to Section~\ref{sec:rub_metrics}. On one GH200, they reach 95.3 and 23.2~GDoF/s, respectively.
   \item \textbf{Solver speed.} On LUMI, the mass solver BP1 reaches
         5.1~GDoF$\cdot$iter/s per GPU die. The Laplace solver reaches
-        2.5~GDoF$\cdot$iter/s (BP3) or with collocated
-        quadrature 3.8~GDoF$\cdot$iter/s (BP5). On JUPITER, the same solvers reach 18.5, 9.2 and 12.2~GDoF$\cdot$iter/s per GPU.
+        2.5~GDoF$\cdot$iter/s (BP3). With collocated
+        quadrature at $(p+1)^3$ instead of $(p+2)^3$ quadrature points per cell (BP5), the result is 3.8~GDoF$\cdot$iter/s. On JUPITER, the same solvers reach 18.5, 9.2 and 12.2~GDoF$\cdot$iter/s per GPU.
   \item \textbf{Scaling.} From 8 to 64 GPUs at a constant $5.4\times10^8$ unknowns per GPU, BP1 with $p=4$ keeps
         99\,\% of its throughput per GPU on LUMI (each die counts as one GPU) and 96\,\% on JUPITER.
   \item \textbf{Best polynomial degree.} The solvers are fastest at $p=4$ to $7$,
-        depending on the problem and the machine. Low order ($p=1$) is 2.5 to 6 times slower per unknown.
-  \enlargethispage{\baselineskip} % keeps Tables 1 and 2 on the next page
+        depending on the problem and the machine. Low order ($p=1$) is 2.5 to 6 times slower per unknown, which is because more DoFs are shared between cells compared to higher-order elements.
   \item \textbf{Halo exchange.} Exchanging only the ghost DoFs of the owned cells (active set) is almost always faster
         than exchanging all DoFs of the ghost cells (relevant set). For large problems of the same size, the data volume of the
         active set is independent of the polynomial degree, while the relevant set sends more data as the degree increases.
 \end{itemize}
 
 These results cover three levels: the kernels (BK), the operators of the solver problems (BP) and their full CG solves in FP64 precision.
-Table~\ref{tab:rub_key} gives the best value of each level and Table~\ref{tab:rub_coverage} all runs. Kernel and operator
-throughput are both in GDoF/s but not directly comparable: kernels count element DoFs, whereas operators count
-problem DoFs, which include shared unknowns only once (Section~\ref{sec:rub_metrics}).
-The rest of this section is structured as follows. Sections~\ref{sec:rub_background} to~\ref{sec:rub_metrics} explain the method, our kernel design, the codes and the measurements. The results then go from
+Table~\ref{tab:rub_key} gives the best value of each level and Table~\ref{tab:rub_coverage} all runs. The
+throughput numbers of BK and BP problems are both expressed in GDoF/s, but refer to a different metric: kernels count element DoFs, whereas operators count the DoFs actually present in the solution vectors of a continuous finite element problem, thus counting unknowns appearing on multiple cells only once (Section~\ref{sec:rub_metrics}).
+This subsection explains the method, our kernel design, the codes and the measurements in Secs.~\ref{sec:rub_background} to~\ref{sec:rub_metrics}. The results then go from
 a single kernel (Section~\ref{sec:rub_kernels}) to the solver on one and on several nodes
 (Sections~\ref{sec:rub_solver} and~\ref{sec:rub_scaling}) and to the halo exchange
 (Section~\ref{sec:rub_halo}).
@@ -98,16 +95,17 @@ Halo exchange & 8 dies (1 node) and 32 dies (4 nodes) & 4 GPUs (1 node)\\
 \clubpenalty=10000 \makeatletter\@clubpenalty=10000 \makeatother \widowpenalty=10000 \displaywidowpenalty=10000
 
 \textbf{Matrix-free operators.} Matrix-free methods avoid the costly assembly and storage of the global finite
-element matrix $A$, since iterative solvers such as conjugate gradients (CG) require only the action of $A$ on a
-vector $u$. This action can be computed element by element:
+element matrix $A$, which leads to memory-limited execution. The motivation is that iterative solvers such as conjugate gradients (CG) require only the action of $A$ on a
+vector $u$, but not the matrix entries directly. This action can be computed element by element,
+see also \cite{KronbichlerKormann2012,KronbichlerKormann2019},
 \begin{equation}
   A\,u \;=\; \sum_{e} P_e^{T}\, B^{T} D_e\, B\, P_e\, u ,
   \label{eq:rub_op}
 \end{equation}
 where $P_e$ extracts the degrees of freedom associated with element $e$, $B$ evaluates the basis functions or their
-gradients at the quadrature points and $D_e$ applies the geometric factors and quadrature weights.
+gradients at the quadrature points, and $D_e$ applies the geometric factors as well as quadrature weights.
 
-On hexahedral elements, the basis-evaluation operator $B$ has a tensor-product structure, formed from
+On hexahedral elements with tensor-product shape functions integrated with a tensor-product quadrature formula (the common case), the basis-evaluation operator $B$ has a tensor-product structure, formed from
 one-dimensional matrices. \emph{Sum factorization} exploits this structure by applying the one-dimensional matrices
 successively, one coordinate direction at a time. With $\mathcal{O}(p)$ quadrature points per direction, this
 reduces the work per element from $\mathcal{O}(p^6)$ to $\mathcal{O}(p^4)$.
@@ -118,7 +116,7 @@ element-level operator $B^{T}D_eB$, whereas \emph{bake-off problems} (BPs) measu
 conjugate-gradient (CG) solve. BK1 and BK2 use the mass matrix; BK3--BK6 use the Laplace (stiffness) matrix.
 Odd-numbered kernels are scalar, while even-numbered kernels have three vector components. BK1--BK4 use ${q=p+2}$
 Gauss points in each direction. BK5 and BK6 use ${q=p+1}$ Gauss--Lobatto points, which coincide with the nodes
-and therefore eliminate the interpolation step. Hereafter, we refer to BK3 and BK4 as \emph{Laplace} and BK5
+and therefore eliminate the interpolation step between nodal values and the solution at quadrature points. Hereafter, we refer to BK3 and BK4 as \emph{Laplace} and BK5
 and BK6 as \emph{collocated}. The same definitions and names apply to BP1--BP6.
 
 \subsubsection{{Algorithm design}}
@@ -139,18 +137,19 @@ interpolation step and therefore need only the contractions with the derivative 
 For the kernels that do interpolate, BK1--BK4, \texttt{CEED\_BK} reads $u$ from global memory and the interpolation
 matrix from constant memory, so shared memory is used primarily for intermediate results. Constant-memory accesses
 are especially efficient when all threads in a warp or wavefront read the same address, since the value can be
-broadcast to the threads at a speed closer to register access.
+broadcast to the threads at a speed closer to register access. This layout is the result of
+a thorough benchmarking-and-optimization workflow.
 
 \textbf{Mapping to the GPU.} A GPU kernel launches a \emph{grid} of \emph{thread blocks}. Threads within a block can
 cooperate and share access to a small, fast on-chip memory called \emph{shared memory}. In Kokkos, a thread block is
 called a team and its shared memory is called team scratch memory. A key design choice is how many elements to assign
 to each block (team). Figures~\ref{fig:rub_single} and~\ref{fig:rub_batched} illustrate the two mappings considered
-here and Tables~\ref{tab:rub_map_single} and~\ref{tab:rub_map_batched} summarize the mapping parameters for each design.
+here, and Tables~\ref{tab:rub_map_single} and~\ref{tab:rub_map_batched} summarize the mapping parameters for each design.
 
 \textbf{One element per thread block.} Our earlier kernels (Deliverable~\citetalias{d17}, folder
 \texttt{sum\_factorization} of the benchmark repository) follow \citet{swirydowicz2019}: each block computes one element and keeps $\varphi$, $u$ and $v$ in shared
 memory, while each thread copies one row of $\varphi$ into its registers and reuses it for a whole line of $v$.
-This design works well at high degree, but at low degree
+This design works well at high degrees, but at low degree
 the blocks become too small: at $p=1$ a block has only 9~threads, although AMD and NVIDIA GPUs execute threads in groups of
 64 and 32, respectively. More blocks do not help either, because an NVIDIA GPU keeps at most 32~blocks active per streaming
 multiprocessor~\citep{nvidia_hopper}. Registers and shared memory therefore remain partly unused.
@@ -216,7 +215,8 @@ crosses mark a two-dimensional thread layout on one face of each element.}
 inside the block changes from 3D to 2D, while the grid scope and the matrix-vector product of each thread stay the same
 (Table~\ref{tab:rub_map_2d}). However, each element has only $p+1$ lines of $u$ instead of $(p+1)^2$ and thus gives a block
 even fewer threads. Batching compensates for this: with $p+1$ times as many elements, a batch has as many lines and
-therefore the same workload as in 3D.
+therefore the same workload as in 3D, making the developments also relevant
+for two-dimesional PDE models with \texttt{deal.II}.
 
 \begin{table}[!htb]
 \setlength{\belowcaptionskip}{6pt}
@@ -318,7 +318,7 @@ Table~\ref{tab:rub_batch} belong to the Kokkos version.
 
 \subsubsection{{The three codes}}
 \label{sec:rub_codes}
-Table~\ref{tab:rub_codes} gives an overview of the codes. They answer three separate questions, so that
+Table~\ref{tab:rub_codes} gives an overview of the codes. They represent steps of integration into a full solver stack, so that
 a slow full solver can be traced back to its kernel or to its communication.
 
 \begin{table}[!htb]
@@ -340,27 +340,30 @@ Result & GDoF/s, GB/s & GDoF/s, GDoF$\cdot$iter/s & time and GB/s\\
 \end{tabular}
 \end{table}
 
-\paragraph{\texttt{CEED\_BK}: element kernels.}
+\paragraph{\texttt{CEED\_BK} -- element kernels.}
 \texttt{CEED\_BK} contains the six kernels in Kokkos, plus serial versions for
 verification and CUDA versions of BK1, BK3, BK4 and BK5 for comparison. The results shown
 here come from the batched Kokkos version described in Section~\ref{sec:rub_algorithm}, on both machines.
 The mass kernels load one geometry value per quadrature point and all
-other kernels load six (a symmetric $3\times3$ tensor). The vector kernels reuse the same
+other kernels load six values from a symmetric $3\times3$ tensor. The vector kernels reuse the same
 geometry data for all three components.
 
-\paragraph{\texttt{CEED\_BPs}: complete solvers.}
+\paragraph{\texttt{CEED\_BPs} -- complete solvers.}
 \texttt{CEED\_BPs} ports the same six kernels, with the same batched design, into a distributed solver based on
-deal.II~\citep{dealii}. The mesh is a uniformly refined box, distributed with
-p4est~\citep{p4est}. Compared with the pure kernels, each operator application also:
+\texttt{deal.II}~\citep{dealii}. The mesh is a uniformly refined box, distributed across multiple compute devices via MPI with the
+p4est library~\citep{p4est}. Compared with the pure kernels, each operator application also:
 \begin{itemize}[nosep]
   \item masks Dirichlet boundary values (BP3 to BP6),
-  \item copies the global unknowns to the elements through an index table (\emph{scatter}),
-  \item adds the element results to the global vector with atomic operations (\emph{gather}),
+  \item copies the global unknowns to the elements through an index table (called \emph{scatter} when seen from the perspective of the global vector, or \emph{gather} when interpreted from one element at a time),
+  \item adds the element results to the global vector with atomic operations (called \emph{gather} when seen from the perspective of the global vector, or \emph{gather} when interpreted from one element),
   \item exchanges the values shared between GPUs through GPU-aware MPI.
 \end{itemize}
 To hide the exchange time, the elements of each GPU are split into three groups
-(Figure~\ref{fig:rub_overlap}). Interior elements are computed while messages are in transit.
-The solver is the standard deal.II CG method without preconditioner.
+according to Figure~\ref{fig:rub_overlap}. Interior elements, i.e., elements without access to any off-process unknowns, are computed while messages are in transit, whereas elements at the halo
+are those with unknowns located on other MPI processes.
+The solver is the standard deal.II CG method with diagonal preconditioner (point Jacobi),
+and uses the GPU version of the data locality optimizations of \cite{Kronbichler2023},
+which was improved during this period with PR~\href{https://github.com/dealii/dealii/pull/20414}{\#20414}.\footnote{retrieved on 29.12.2026}
 
 \begin{figure}[!htb]
 \centering
@@ -372,7 +375,7 @@ overlaps with both halo exchanges.}
 
 \paragraph{\texttt{p-halox}.}
 In \texttt{CEED\_BPs} the exchange overlaps with the computation (Figure~\ref{fig:rub_overlap}), so the solver
-timings do not show what it costs. \texttt{p-halox} (\emph{portable halo exchange}) therefore times the exchange alone,
+timings do not directly show the exchange cost. \texttt{p-halox} (\emph{portable halo exchange}) therefore times the exchange alone,
 without any element computation. Each DoF is owned by exactly one GPU. Elements next to those of another GPU
 can also need DoFs that are owned there, so their own GPU stores copies of these DoFs, called \emph{ghost DoFs}. Together, they
 form its \emph{halo}. In every operator
@@ -384,7 +387,7 @@ The amount of data depends on which DoFs are stored as ghosts, so \texttt{p-halo
 \textbf{relevant} set, used by the GPU matrix-free class of deal.II, contains all DoFs of the \emph{ghost elements}, which are the
 elements of other GPUs that touch the GPU's own elements. The element computation, however, needs only the DoFs of the GPU's own
 elements. The \textbf{active} set, used by \texttt{CEED\_BPs}, is therefore limited to the ghost DoFs on the faces, edges
-and corners shared with other GPUs. Section~\ref{sec:rub_halo} shows what the larger set costs.
+and corners shared with other GPUs. Section~\ref{sec:rub_halo} quantifies the costs of a larger set.
 
 \subsubsection{{Setup and metrics}}
 \label{sec:rub_metrics}
