@@ -45,6 +45,15 @@ precision. The tangent of the surface tension enters the smoothers and the
 matrix of the lowest-degree level, which is assembled on the device and
 rebuilt only when the iteration counts grow.
 
+Algebraic multigrid applied directly to the matrix of the quadratic elements
+was not a viable alternative on GPUs for the tissue sample considered below.
+With 12.8 million unknowns in double precision, the setup of MueLu with
+default settings did not fit into four A100 GPUs with 40\,GB, on which the
+$p$-multigrid solver runs the whole simulation. On eight GPUs the setup fit,
+but GMRES needed 387 iterations in the first Newton iteration and did not
+converge within 2000 in the second, whereas the $p$-multigrid solver needs 20
+to 65 iterations per solve for the same load step.
+
 \paragraph{Validation against ExaDG.}
 We compared the solver with ExaDG on the tetrakaidecahedral (TKD) unit cell,
 meshed with 55\,200 hexahedra or 331\,200 tetrahedra (0.26 and 1.69 million
