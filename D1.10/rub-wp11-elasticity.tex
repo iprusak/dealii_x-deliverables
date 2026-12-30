@@ -80,8 +80,10 @@ The stored data can be kept in single precision while the
 operator works in double precision, which halves this memory and makes the
 tangent of the Ogden material up to 1.4 times faster on tetrahedra at $p=2$,
 because its application is limited by the memory traffic of the stored data.
-On hexahedra at $p=4$ on the GH200 GPUs, the gain is 9\% for the Ogden tangent
-at level 5 (8.05 instead of 7.40\,GDoF/s) and 13\% for the SVK tangent.
+On hexahedra on the GH200 GPUs, the stored data is halved as well, but the
+tangent gains less: 9\% for the Ogden material at level 5 at $p=4$ (8.05
+instead of 7.40\,GDoF/s) and nothing at $p=2$, because the tangent is not
+limited by the memory bandwidth on this GPU.
 For linear elasticity nothing is stored.
 
 \begin{table}[htbp]
